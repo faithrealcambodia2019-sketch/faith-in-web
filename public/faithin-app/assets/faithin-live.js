@@ -10,7 +10,7 @@
     const name = user?.name || user?.displayName || 'Faith In Member';
     const url = user?.avatar_url || user?.avatar || user?.photo_url || '';
     if (url) return `<img class="${classes} object-cover" src="${esc(url)}" alt="${esc(name)}">`;
-    return `<span class="${classes}" style="background:linear-gradient(135deg,#2f5bea,#1e40af)">${esc(api.initials(name))}</span>`;
+    return `<span class="${classes}" style="background:#2f5bea">${esc(api.initials(name))}</span>`;
   }
 
   function verificationBadgeMarkup(user, variant = 'inline') {
@@ -2481,7 +2481,7 @@
       const items = users.filter(user => !query || [user.name, user.role, user.bio, user.church, user.location, user.ministry].some(value => String(value || '').toLowerCase().includes(query)));
       grid.innerHTML = items.length
         ? items.map(user => `<article class="card overflow-hidden flex flex-col relative animate-fade-up" data-user-uid="${esc(user.uid)}">
-            <div class="h-16 bg-[linear-gradient(110deg,#60a5fa,#4f46e5)]"></div>
+            <div class="h-16 bg-[#dfe6f6] dark:bg-[#1d2a4f]"></div>
             <div class="px-3 pb-4 -mt-8 flex flex-col items-center text-center flex-1">
               ${avatarMarkup(user, 'avatar w-16 h-16 text-[17px] ring-4 ring-surface object-cover')}
               <a href="/profile?uid=${encodeURIComponent(user.uid)}" class="mt-2 text-[14.5px] font-semibold hover:text-brand transition inline-flex items-center justify-center">${esc(user.name)}${verificationBadgeMarkup(user)}</a>
@@ -4167,9 +4167,9 @@
     }
     if (!list) return;
     if (!session) {
-      list.innerHTML = '';
+      list.innerHTML = '<p class="text-[13px] text-muted">Sign in to see community prayer requests.</p>';
       const count = $('[data-prayer-count]');
-      if (count) count.textContent = 'Sign in to see real prayer requests.';
+      if (count) count.textContent = '';
       return;
     }
     try {

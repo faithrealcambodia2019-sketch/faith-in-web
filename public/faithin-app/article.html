@@ -7,8 +7,8 @@
   <link rel="icon" type="image/svg+xml" href="/favicon.svg"/>
   <link href="/faithin-app/assets/faithin-fonts.css" rel="stylesheet"/>
   <link href="/faithin-app/assets/faithin-icons.css" rel="stylesheet"/>
-  <link href="/faithin-app/assets/faithin-tw.css?v=20261130" rel="stylesheet"/>
-  <link href="/faithin-app/assets/faithin.css?v=20261130" rel="stylesheet"/>
+  <link href="/faithin-app/assets/faithin-tw.css?v=20261130b" rel="stylesheet"/>
+  <link href="/faithin-app/assets/faithin.css?v=20261130b" rel="stylesheet"/>
   <style>
     .editor-content::-webkit-scrollbar { width: 8px; }
     .editor-content::-webkit-scrollbar-track { background: transparent; }
@@ -125,7 +125,7 @@
 
           <!-- Article Metadata -->
           <div class="flex items-center gap-3 mb-8 text-sm text-gray-500 dark:text-gray-400 border-b border-gray-100 dark:border-gray-800 pb-4">
-            <span id="article-author-avatar" class="avatar w-8 h-8 rounded-full text-xs font-semibold" style="background:linear-gradient(135deg,#2f5bea,#1e40af)">FI</span>
+            <span id="article-author-avatar" class="avatar w-8 h-8 rounded-full text-xs font-semibold" style="background:#2f5bea">FI</span>
             <div>
               <p class="font-medium text-gray-900 dark:text-white" id="article-author-name">By You</p>
               <p class="text-xs">Draft • Just now</p>
@@ -163,7 +163,7 @@
       <!-- Preview Header -->
       <header class="flex items-center justify-between px-4 sm:px-6 py-3 border-b border-[#e5e7eb] dark:border-[#374151] bg-white dark:bg-[#111827] rounded-t-2xl z-10 shrink-0">
         <div class="flex items-center gap-2">
-          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-raised text-muted border border-emerald-500/20">
             <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
             Article Preview
           </span>
@@ -195,7 +195,7 @@
 
           <!-- Preview Author Card -->
           <div class="flex items-center gap-3.5 mb-8 pb-6 border-b border-gray-100 dark:border-gray-800">
-            <span id="pv-author-avatar" class="avatar w-11 h-11 rounded-full text-sm font-semibold shadow-sm" style="background:linear-gradient(135deg,#2f5bea,#1e40af)">FI</span>
+            <span id="pv-author-avatar" class="avatar w-11 h-11 rounded-full text-sm font-semibold shadow-sm" style="background:#2f5bea">FI</span>
             <div>
               <div class="flex items-center gap-2">
                 <h4 id="pv-author-name" class="font-bold text-gray-900 dark:text-white text-[15px]">By You</h4>
@@ -213,10 +213,10 @@
 
   </div>
 
-  <script src="/faithin-app/assets/faithin-runtime.js?v=20261130"></script>
-  <script src="/assets/js/faith-in-backend.js?v=20261130"></script>
-  <script src="/faithin-app/assets/faithin.js?v=20261130"></script>
-  <script src="/faithin-app/assets/faithin-live.js?v=20261130"></script>
+  <script src="/faithin-app/assets/faithin-runtime.js?v=20261130b"></script>
+  <script src="/assets/js/faith-in-backend.js?v=20261130b"></script>
+  <script src="/faithin-app/assets/faithin.js?v=20261130b"></script>
+  <script src="/faithin-app/assets/faithin-live.js?v=20261130b"></script>
   <script>
     document.addEventListener('DOMContentLoaded', () => {
       const headlineEl = document.getElementById('article-headline');
@@ -365,7 +365,7 @@
             content: text || title,
             visibility: 'public'
           }, files);
-          alert('Article published successfully! ✨');
+          alert('Your article has been published.');
           location.href = '/home';
         } catch (err) {
           alert(err.message || 'Failed to publish article.');

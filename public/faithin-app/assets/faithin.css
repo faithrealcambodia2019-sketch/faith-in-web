@@ -4748,3 +4748,41 @@ body.fi-auth-locked, body.fi-logged-out, .fi-auth, .fi-auth.is-locked{ backgroun
 .fi-auth__social,.fi-auth__social--facebook,.fi-auth__social--phone{ border-color:#cbd5e1; color:#1e293b; }
 .fi-auth__social:hover,.fi-auth__social--facebook:hover,.fi-auth__social--phone:hover{ border-color:#94a3b8; background:#f8fafc; color:#0f172a; }
 .dark .fi-auth__social{ color:#f1f5f9; border-color:#475569; background:transparent; }
+
+/* ==========================================================================
+   Classic app style (Nov 2026)
+   One calm look across the member pages: solid bars instead of frosted
+   glass, flat bordered cards, grey icons with blue for the active item, and
+   no hover zoom. Semantic colours (errors, likes, success) are left alone.
+   ========================================================================== */
+
+/* Top bar and phone tab bar: solid, no blur */
+body > header, body > nav{ background: rgb(var(--surface)) !important; -webkit-backdrop-filter:none !important; backdrop-filter:none !important; }
+.backdrop-blur-xl, .backdrop-blur-md, .backdrop-blur-sm, .backdrop-blur{ -webkit-backdrop-filter:none !important; backdrop-filter:none !important; }
+
+/* Flat cards: a border, no drop shadow */
+.card{ box-shadow:none; }
+.shadow-card, .shadow-sm, .shadow-md, .shadow-lift,
+.hover\:shadow-lift:hover, .hover\:shadow-sm:hover, .hover\:shadow-md:hover{ box-shadow:none !important; }
+/* Floating menus and dialogs keep one soft shadow so they sit above the page */
+.shadow-pop{ box-shadow: 0 6px 20px rgb(16 24 40 / .12) !important; }
+
+/* Left menu: grey icons, quiet highlight for the current page */
+.nav-item i, .side-link i{ color: rgb(var(--muted)); }
+.nav-item:hover i{ transform:none; }
+.nav-item.is-active{
+  background: rgb(var(--brand-soft)); color: rgb(var(--brand-strong));
+  font-weight:600; box-shadow:none;
+}
+html.dark .nav-item.is-active{ color: rgb(var(--brand-strong)); }
+.nav-item.is-active i, .side-link.is-active i, .side-link[aria-current="page"] i{ color: currentColor !important; }
+
+/* Post box and post actions: one grey for every action */
+.action-btn i{ color: rgb(var(--muted)); }
+.action-btn.is-on i{ color: inherit; }
+
+/* Small dropdown menus (sort, more options) */
+[data-menu] .side-link i, [role="menu"] i{ color: rgb(var(--muted)); }
+
+/* No hover zoom on tiles and buttons */
+.hover\:scale-105:hover, .group:hover .group-hover\:scale-110, .group:hover .group-hover\:scale-105{ transform:none !important; }

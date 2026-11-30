@@ -18,17 +18,17 @@
 <link rel="dns-prefetch" href="https://bible-api.com">
 <link href="/faithin-app/assets/faithin-fonts.css" rel="stylesheet"/>
 <link href="/faithin-app/assets/faithin-icons.css" rel="stylesheet"/>
-<link href="/faithin-app/assets/faithin-tw.css?v=20261130" rel="stylesheet"/>
-<link href="/faithin-app/assets/faithin.css?v=20261130" rel="stylesheet"/>
+<link href="/faithin-app/assets/faithin-tw.css?v=20261130b" rel="stylesheet"/>
+<link href="/faithin-app/assets/faithin.css?v=20261130b" rel="stylesheet"/>
 </head>
 <body class="font-sans min-h-screen pb-16 lg:pb-0" data-page="home" data-search="Search Faith In">
 <main class="max-w-[1200px] mx-auto px-3 sm:px-4 py-5 grid gap-5 lg:grid-cols-[232px_minmax(0,1fr)] xl:grid-cols-[232px_minmax(0,600px)_312px] items-start" id="main">
 <!-- ───── LEFT RAIL ───── -->
 <aside class="hidden lg:block sticky top-[72px] space-y-4 rail-scroll pb-4">
 <section class="card overflow-hidden">
-<div class="h-[62px] bg-[linear-gradient(120deg,#2f5bea,#5b7cf5_45%,#1e3a8a)] bg-cover bg-center" data-current-user-cover></div>
+<div class="h-[62px] bg-[#dfe6f6] dark:bg-[#1d2a4f] bg-cover bg-center" data-current-user-cover></div>
 <div class="px-4 pb-4 -mt-8 flex flex-col items-center text-center">
-<span class="avatar w-16 h-16 text-[20px] ring-4 ring-surface" data-current-user-avatar style="background:linear-gradient(135deg,#2f5bea,#1e40af)">FI</span>
+<span class="avatar w-16 h-16 text-[20px] ring-4 ring-surface" data-current-user-avatar style="background:#2f5bea">FI</span>
 <a class="mt-2.5 font-bold text-[15px] hover:underline inline-flex items-center" href="/profile" data-current-user-name>Faith In<span class="fi-verified-tick" title="First 20 Member (Free Purple Tick)" aria-label="First 20 Member (Free Purple Tick)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="20 6 9 17 4 12"></polyline></svg></span></a>
 <p class="text-[12.5px] text-muted mt-0.5" data-current-user-headline>Christian community</p>
 </div>
@@ -46,13 +46,13 @@
 <nav aria-label="Sections" class="space-y-1">
 <a aria-current="page" class="nav-item is-active" href="/home"><i class="fa-solid fa-house"></i>Home Feed</a>
 <a class="nav-item" href="/bible"><i class="fa-solid fa-book-bible text-[#2F5BEA]"></i>Bible Studio • ព្រះគម្ពីរ</a>
-<a class="nav-item" href="/profile"><i class="fa-solid fa-user text-blue-500"></i>Profile</a>
+<a class="nav-item" href="/profile"><i class="fa-solid fa-user text-muted"></i>Profile</a>
 <a class="nav-item" href="/studio"><i class="fa-solid fa-chart-line text-brand"></i>Creator Studio</a>
 <a class="nav-item" href="/home#prayer-wall"><i class="fa-solid fa-hands-praying text-rose"></i>Prayer Wall
         <span class="ml-auto hidden text-[11px] font-bold text-rose bg-rose/10 px-1.5 py-0.5 rounded-full" data-prayer-badge="">0</span></a>
-<a class="nav-item" href="/jobs"><i class="fa-solid fa-briefcase text-emerald-600"></i>Find Jobs</a>
-<a class="nav-item" href="/network"><i class="fa-solid fa-globe text-indigo-500"></i>Find Users</a>
-<a class="nav-item" href="/library"><i class="fa-solid fa-book-open text-amber-500"></i>Library</a>
+<a class="nav-item" href="/jobs"><i class="fa-solid fa-briefcase text-muted"></i>Find Jobs</a>
+<a class="nav-item" href="/network"><i class="fa-solid fa-globe text-muted"></i>Find Users</a>
+<a class="nav-item" href="/library"><i class="fa-solid fa-book-open text-muted"></i>Library</a>
 </nav>
 </aside>
 <!-- ───── CENTER ───── -->
@@ -61,8 +61,8 @@
 <div class="relative group/rail">
 <div class="flex gap-3 overflow-x-auto no-scrollbar pb-1 snap-x" data-rail="">
 <button class="snap-start shrink-0 w-[112px] h-[172px] rounded-card overflow-hidden card text-left hover:shadow-lift transition group" data-modal-open="modal-blessing">
-<div class="h-[108px] bg-[linear-gradient(160deg,#e9effe,#cbd8fa)] dark:bg-[linear-gradient(160deg,#1d2a4f,#111827)] grid place-items-center">
-<span class="avatar w-11 h-11 text-[13px] opacity-90" data-current-user-avatar style="background:linear-gradient(135deg,#2f5bea,#1e40af)">FI</span>
+<div class="h-[108px] bg-brand-soft grid place-items-center">
+<span class="avatar w-11 h-11 text-[13px] opacity-90" data-current-user-avatar style="background:#2f5bea">FI</span>
 </div>
 <div class="relative h-[64px] grid place-items-end pb-3">
 <span class="absolute -top-4 left-1/2 -translate-x-1/2 w-8 h-8 rounded-full bg-brand text-white dark:text-[#0b1120] grid place-items-center ring-4 ring-surface group-hover:scale-110 transition">
@@ -79,17 +79,17 @@
 <!-- composer -->
 <section class="card p-3.5">
 <div class="flex items-center gap-3">
-<span class="avatar w-11 h-11 text-[14px]" data-current-user-avatar style="background:linear-gradient(135deg,#2f5bea,#1e40af)">FI</span>
+<span class="avatar w-11 h-11 text-[14px]" data-current-user-avatar style="background:#2f5bea">FI</span>
 <button class="flex-1 text-left rounded-pill bg-raised hover:bg-line/60 border border-line px-4 py-2.5 text-[14px] text-muted transition" data-modal-open="modal-blessing">
           Share a blessing, testimony, or encouragement…
         </button>
 </div>
 <div class="fi-composer-actions mt-2.5 pt-2.5 border-t border-line flex items-center gap-1">
 <button class="action-btn !text-[12.5px] sm:!text-[14px]" data-modal-open="modal-blessing"><i class="fa-solid fa-hands-praying text-brand"></i>Blessing</button>
-<button class="action-btn !text-[12.5px] sm:!text-[14px]" data-media-mode="image" data-modal-open="modal-photo"><i class="fa-regular fa-image text-emerald-500"></i>Photo</button>
+<button class="action-btn !text-[12.5px] sm:!text-[14px]" data-media-mode="image" data-modal-open="modal-photo"><i class="fa-regular fa-image text-muted"></i>Photo</button>
 <button class="action-btn !text-[12.5px] sm:!text-[14px]" data-media-mode="video" data-modal-open="modal-photo"><i class="fa-solid fa-video text-rose"></i>Video</button>
 <button class="action-btn !text-[12.5px] sm:!text-[14px]" data-modal-open="modal-prayer"><i class="fa-regular fa-heart text-rose"></i>Prayer</button>
-<button class="action-btn !text-[12.5px] sm:!text-[14px]" data-modal-open="modal-article"><i class="fa-regular fa-file-lines text-violet-500"></i>Article</button>
+<button class="action-btn !text-[12.5px] sm:!text-[14px]" data-modal-open="modal-article"><i class="fa-regular fa-file-lines text-muted"></i>Article</button>
 </div>
 </section>
 <!-- sort -->
@@ -102,9 +102,9 @@
       <i class="fa-solid fa-caret-down text-[9px] text-muted"></i>
     </button>
     <div class="absolute right-0 mt-1 top-full w-32 card shadow-pop p-1 hidden animate-pop-in z-20" data-menu="" role="menu">
-      <button class="side-link w-full text-[11.5px] py-1 px-2 text-left flex items-center gap-2 bg-raised rounded" data-sort="Recent" role="menuitem"><i class="fa-regular fa-clock text-blue-500 text-[11px]"></i><span>Recent</span></button>
-      <button class="side-link w-full text-[11.5px] py-1 px-2 text-left flex items-center gap-2 rounded" data-sort="Top" role="menuitem"><i class="fa-solid fa-fire text-amber-500 text-[11px]"></i><span>Top</span></button>
-      <button class="side-link w-full text-[11.5px] py-1 px-2 text-left flex items-center gap-2 rounded" data-sort="Following" role="menuitem"><i class="fa-solid fa-user-check text-emerald-500 text-[11px]"></i><span>Following</span></button>
+      <button class="side-link w-full text-[11.5px] py-1 px-2 text-left flex items-center gap-2 bg-raised rounded" data-sort="Recent" role="menuitem"><i class="fa-regular fa-clock text-muted text-[11px]"></i><span>Recent</span></button>
+      <button class="side-link w-full text-[11.5px] py-1 px-2 text-left flex items-center gap-2 rounded" data-sort="Top" role="menuitem"><i class="fa-solid fa-fire text-muted text-[11px]"></i><span>Top</span></button>
+      <button class="side-link w-full text-[11.5px] py-1 px-2 text-left flex items-center gap-2 rounded" data-sort="Following" role="menuitem"><i class="fa-solid fa-user-check text-muted text-[11px]"></i><span>Following</span></button>
     </div>
   </div>
 </div>
@@ -124,7 +124,7 @@
 <section class="card overflow-hidden">
 <div class="px-4 pt-4 flex items-center justify-between">
 <h2 class="font-serif font-semibold text-[15px]">Verse of the Day</h2>
-<span class="text-[10.5px] font-bold uppercase tracking-wider text-gold bg-gold/10 px-2 py-1 rounded-full">Daily</span>
+<span class="text-[12px] text-muted">Today</span>
 </div>
 <blockquote class="px-4 py-3.5 mt-2 border-l-[3px] border-gold ml-4 space-y-3" id="votd">
 <p class="font-khmer text-[13.5px] leading-[1.9] text-ink/90">
@@ -198,7 +198,7 @@
 </div>
 <div class="p-5 overflow-y-auto flex-1 space-y-3">
 <div class="flex items-center gap-3 mb-2">
-<span class="avatar w-11 h-11 text-[14px]" data-current-user-avatar style="background:linear-gradient(135deg,#2f5bea,#1e40af)">HC</span>
+<span class="avatar w-11 h-11 text-[14px]" data-current-user-avatar style="background:#2f5bea">HC</span>
 <div>
 <p class="font-semibold text-[15px] leading-tight" data-current-user-name>Hun Chet</p>
 <button class="mt-1 inline-flex items-center gap-1.5 text-[11.5px] font-semibold border border-line rounded-pill px-2.5 py-1 text-muted hover:bg-raised transition">
@@ -392,7 +392,7 @@
 
         <!-- Article Metadata -->
         <div class="flex items-center gap-3 mb-8 text-sm text-muted border-b border-line pb-4">
-          <span id="article-author-avatar" class="avatar w-8 h-8 rounded-full text-xs font-semibold" style="background:linear-gradient(135deg,#2f5bea,#1e40af)">FI</span>
+          <span id="article-author-avatar" class="avatar w-8 h-8 rounded-full text-xs font-semibold" style="background:#2f5bea">FI</span>
           <div>
             <p class="font-medium text-ink" id="article-author-name">By You</p>
             <p class="text-xs text-muted">Draft • Just now</p>
@@ -429,7 +429,7 @@
     <!-- Preview Header -->
     <header class="flex items-center justify-between px-4 sm:px-6 py-3 border-b border-line bg-surface rounded-t-2xl z-10 shrink-0">
       <div class="flex items-center gap-2">
-        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-raised text-muted border border-emerald-500/20">
           <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
           Article Preview
         </span>
@@ -461,7 +461,7 @@
 
         <!-- Preview Author Card -->
         <div class="flex items-center gap-3.5 mb-8 pb-6 border-b border-line">
-          <span id="pv-author-avatar" class="avatar w-11 h-11 rounded-full text-sm font-semibold shadow-sm" style="background:linear-gradient(135deg,#2f5bea,#1e40af)">FI</span>
+          <span id="pv-author-avatar" class="avatar w-11 h-11 rounded-full text-sm font-semibold shadow-sm" style="background:#2f5bea">FI</span>
           <div>
             <div class="flex items-center gap-2">
               <h4 id="pv-author-name" class="font-bold text-ink text-[15px]">By You</h4>
@@ -502,11 +502,11 @@
 </div>
 </div>
 </div>
-<script src="/faithin-app/assets/faithin-runtime.js?v=20261130"></script>
-<script src="/faithin-app/assets/faithin-blob-upload.js?v=20261130"></script>
-<script src="/assets/js/faith-in-backend.js?v=20261130"></script>
-<script src="/faithin-app/assets/faithin.js?v=20261130"></script>
-<script src="/faithin-app/assets/faithin-live.js?v=20261130"></script>
+<script src="/faithin-app/assets/faithin-runtime.js?v=20261130b"></script>
+<script src="/faithin-app/assets/faithin-blob-upload.js?v=20261130b"></script>
+<script src="/assets/js/faith-in-backend.js?v=20261130b"></script>
+<script src="/faithin-app/assets/faithin.js?v=20261130b"></script>
+<script src="/faithin-app/assets/faithin-live.js?v=20261130b"></script>
 <script src="/faithin-app/assets/faithin-home.js?v=20260905-photovideo"></script>
 </body>
 </html>

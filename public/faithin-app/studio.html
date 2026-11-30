@@ -13,8 +13,8 @@
 <link rel="apple-touch-icon" sizes="180x180" href="/assets/images/favicon-180x180.png"/>
 <link href="/faithin-app/assets/faithin-fonts.css" rel="stylesheet"/>
 <link href="/faithin-app/assets/faithin-icons.css" rel="stylesheet"/>
-<link href="/faithin-app/assets/faithin-tw.css?v=20261130" rel="stylesheet"/>
-<link href="/faithin-app/assets/faithin.css?v=20261130" rel="stylesheet"/>
+<link href="/faithin-app/assets/faithin-tw.css?v=20261130b" rel="stylesheet"/>
+<link href="/faithin-app/assets/faithin.css?v=20261130b" rel="stylesheet"/>
 <style>
   @media (min-width: 1024px) {
     #main { grid-template-columns: 240px minmax(0, 1fr); }
@@ -56,7 +56,7 @@
   <aside class="hidden lg:block space-y-4 sticky top-[72px]">
     
     <div class="flex items-center gap-3 px-2 py-1">
-      <span class="avatar w-12 h-12 text-[14px] shadow-sm" data-current-user-avatar style="background:linear-gradient(135deg,#2f5bea,#1e40af)">FI</span>
+      <span class="avatar w-12 h-12 text-[14px] shadow-sm" data-current-user-avatar style="background:#2f5bea">FI</span>
       <div class="min-w-0">
         <h2 class="font-bold text-[15px] leading-tight truncate flex items-center" data-current-user-name>Hun Chet</h2>
         <p class="text-[12px] text-muted truncate" data-current-user-headline>Content Creator</p>
@@ -121,56 +121,50 @@
     
     <!-- Top Level Metrics -->
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-      <div class="metric-card border-t-4 !border-t-blue-500">
+      <div class="metric-card">
         <div class="flex justify-between items-start">
           <div>
             <p class="text-[12.5px] text-muted font-medium">Followers</p>
-            <h3 class="text-2xl font-bold text-ink mt-1" data-metric-followers>1,042</h3>
+            <h3 class="text-2xl font-bold text-ink mt-1" data-metric-followers>—</h3>
           </div>
-          <div class="w-9 h-9 rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center">
+          <div class="w-9 h-9 rounded-lg bg-raised text-muted flex items-center justify-center">
             <i class="fa-solid fa-users text-[15px]"></i>
           </div>
         </div>
         <div class="mt-3.5 flex items-center text-[12px]">
-          <span class="text-emerald-600 dark:text-emerald-400 font-bold flex items-center gap-1" data-metric-followers-growth>
-            <i class="fa-solid fa-arrow-trend-up"></i> +12
-          </span>
+          <span class="text-muted font-semibold flex items-center gap-1" data-metric-followers-growth></span>
           <span class="text-muted ml-2">in last 28 days</span>
         </div>
       </div>
 
-      <div class="metric-card border-t-4 !border-t-emerald-500">
+      <div class="metric-card">
         <div class="flex justify-between items-start">
           <div>
             <p class="text-[12.5px] text-muted font-medium">Content Impressions</p>
-            <h3 class="text-2xl font-bold text-ink mt-1" data-metric-impressions>12.4K</h3>
+            <h3 class="text-2xl font-bold text-ink mt-1" data-metric-impressions>—</h3>
           </div>
-          <div class="w-9 h-9 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+          <div class="w-9 h-9 rounded-lg bg-raised text-muted flex items-center justify-center">
             <i class="fa-regular fa-eye text-[15px]"></i>
           </div>
         </div>
         <div class="mt-3.5 flex items-center text-[12px]">
-          <span class="text-emerald-600 dark:text-emerald-400 font-bold flex items-center gap-1" data-metric-impressions-growth>
-            <i class="fa-solid fa-arrow-trend-up"></i> +15%
-          </span>
+          <span class="text-muted font-semibold flex items-center gap-1" data-metric-impressions-growth></span>
           <span class="text-muted ml-2">vs previous 28 days</span>
         </div>
       </div>
 
-      <div class="metric-card border-t-4 !border-t-purple-500">
+      <div class="metric-card">
         <div class="flex justify-between items-start">
           <div>
             <p class="text-[12.5px] text-muted font-medium">Total Engagement</p>
-            <h3 class="text-2xl font-bold text-ink mt-1" data-metric-engagement>843</h3>
+            <h3 class="text-2xl font-bold text-ink mt-1" data-metric-engagement>—</h3>
           </div>
-          <div class="w-9 h-9 rounded-lg bg-purple-500/10 text-purple-600 dark:text-purple-400 flex items-center justify-center">
+          <div class="w-9 h-9 rounded-lg bg-raised text-muted flex items-center justify-center">
             <i class="fa-regular fa-heart text-[15px]"></i>
           </div>
         </div>
         <div class="mt-3.5 flex items-center text-[12px]">
-          <span class="text-rose font-bold flex items-center gap-1" data-metric-engagement-growth>
-            <i class="fa-solid fa-arrow-trend-down"></i> -2%
-          </span>
+          <span class="text-muted font-semibold flex items-center gap-1" data-metric-engagement-growth></span>
           <span class="text-muted ml-2">vs previous 28 days</span>
         </div>
       </div>
@@ -230,41 +224,13 @@
       </div>
     </div>
 
-    <!-- Audience Overview -->
-    <div class="card p-4">
-      <h3 class="font-bold text-[14.5px] text-ink mb-3.5">Audience Insights</h3>
-      
-      <div class="space-y-3.5">
-        <div>
-          <div class="flex justify-between text-[12px] mb-1.5">
-            <span class="text-muted font-medium">Top Location</span>
-            <span class="font-bold text-ink">Phnom Penh (45%)</span>
-          </div>
-          <div class="progress-bar-bg">
-            <div class="progress-bar-fill w-[45%]"></div>
-          </div>
-        </div>
-        
-        <div>
-          <div class="flex justify-between text-[12px] mb-1.5">
-            <span class="text-muted font-medium">Top Profession</span>
-            <span class="font-bold text-ink">Ministry Leaders (32%)</span>
-          </div>
-          <div class="progress-bar-bg">
-            <div class="progress-bar-fill w-[32%] !bg-emerald-500"></div>
-          </div>
-        </div>
-      </div>
-    </div>
-
     <!-- Creator News / Tips -->
-    <div class="card bg-brand-soft/70 border-brand/20 p-4">
+    <div class="card p-4">
       <div class="flex items-center gap-2 mb-2">
-        <i class="fa-solid fa-lightbulb text-amber-500 text-[14px]"></i>
-        <h3 class="font-bold text-brand text-[13.5px]">Creator Tip</h3>
+                <h3 class="font-bold text-ink text-[14.5px]">Creator tip</h3>
       </div>
       <p class="text-[12.5px] text-muted leading-relaxed mb-3">
-        Posts that include a personal testimony alongside scripture see a <strong class="text-ink">40% higher engagement rate</strong>. Try sharing a short story with your next verse of the day!
+        Pair a verse with a short personal story. Members tend to respond to posts that show how Scripture meets everyday life.
       </p>
       <a href="/library" class="text-[12px] font-semibold text-brand hover:underline">Read the Creator Playbook &rarr;</a>
     </div>
@@ -277,9 +243,9 @@
   </aside>
 </main>
 
-<script src="/faithin-app/assets/faithin-runtime.js?v=20261130"></script>
-<script src="/assets/js/faith-in-backend.js?v=20261130"></script>
-<script src="/faithin-app/assets/faithin.js?v=20261130"></script>
-<script src="/faithin-app/assets/faithin-live.js?v=20261130"></script>
+<script src="/faithin-app/assets/faithin-runtime.js?v=20261130b"></script>
+<script src="/assets/js/faith-in-backend.js?v=20261130b"></script>
+<script src="/faithin-app/assets/faithin.js?v=20261130b"></script>
+<script src="/faithin-app/assets/faithin-live.js?v=20261130b"></script>
 </body>
 </html>

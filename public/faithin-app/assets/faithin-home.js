@@ -1184,7 +1184,7 @@
       }, files);
       closeModal();
       hideArticlePreview();
-      toast('Article published ✨');
+      toast('Article published');
       if (headlineEl) headlineEl.innerText = '';
       if (bodyEl) bodyEl.innerHTML = '';
       clearDraft();

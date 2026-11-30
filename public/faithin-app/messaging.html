@@ -15,8 +15,8 @@
 <link rel="apple-touch-icon" sizes="180x180" href="/assets/images/favicon-180x180.png"/>
 <link href="/faithin-app/assets/faithin-fonts.css" rel="stylesheet"/>
 <link href="/faithin-app/assets/faithin-icons.css" rel="stylesheet"/>
-<link href="/faithin-app/assets/faithin-tw.css?v=20261130" rel="stylesheet"/>
-<link href="/faithin-app/assets/faithin.css?v=20261130" rel="stylesheet"/>
+<link href="/faithin-app/assets/faithin-tw.css?v=20261130b" rel="stylesheet"/>
+<link href="/faithin-app/assets/faithin.css?v=20261130b" rel="stylesheet"/>
 </head>
 <body class="font-sans min-h-screen pb-16 lg:pb-0" data-page="messaging" data-search="Search messages">
 <main class="max-w-[1200px] mx-auto px-0 sm:px-4 py-0 sm:py-5" id="main">
@@ -92,7 +92,7 @@
 <i class="fa-solid fa-magnifying-glass text-muted"></i>Search in Chat
 </button>
 <button class="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg row-hover text-[13px] font-medium text-left" data-menu-mute type="button">
-<i class="fa-regular fa-bell-slash text-amber-500"></i><span data-menu-mute-label>Mute Notifications</span>
+<i class="fa-regular fa-bell-slash text-muted"></i><span data-menu-mute-label>Mute Notifications</span>
 </button>
 <div class="h-px bg-line my-1"></div>
 <button class="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg row-hover text-[13px] font-medium text-muted hover:text-ink text-left" data-clear-chat type="button">
@@ -153,7 +153,7 @@
 <!-- Quick Emoji Picker Popover -->
 <div class="hidden msg-emoji-picker" data-emoji-picker>
 <div class="flex items-center justify-between pb-1 border-b border-line text-[11px] font-semibold text-muted">
-<span class="flex items-center gap-1.5"><i class="fa-regular fa-face-smile text-amber-500"></i>Quick Emoji</span>
+<span class="flex items-center gap-1.5"><i class="fa-regular fa-face-smile text-muted"></i>Quick Emoji</span>
 <button class="text-muted hover:text-ink text-[11px]" data-emoji-close type="button"><i class="fa-solid fa-xmark"></i></button>
 </div>
 <div class="msg-emoji-grid" data-emoji-grid></div>
@@ -226,7 +226,7 @@
 <!-- Pinned Messages Accordion -->
 <details class="group rounded-xl p-2 hover:bg-raised/40 transition">
 <summary class="flex items-center justify-between cursor-pointer list-none text-[13px] font-semibold text-ink select-none">
-<span class="flex items-center gap-2"><i class="fa-solid fa-star text-amber-500"></i>Pinned Messages</span>
+<span class="flex items-center gap-2"><i class="fa-solid fa-star text-muted"></i>Pinned Messages</span>
 <span class="flex items-center gap-1.5">
 <span class="text-[11px] text-muted font-mono" data-pinned-count>0</span>
 <i class="fa-solid fa-chevron-down text-[11px] text-muted group-open:rotate-180 transition-transform"></i>
@@ -258,7 +258,7 @@
 </summary>
 <div class="pt-2 pb-1 px-1 space-y-1">
 <div class="flex items-center justify-between p-2 rounded-lg hover:bg-raised/60 text-[12.5px]">
-<span class="flex items-center gap-2.5 font-medium"><i class="fa-regular fa-bell-slash text-amber-500"></i>Mute Notifications</span>
+<span class="flex items-center gap-2.5 font-medium"><i class="fa-regular fa-bell-slash text-muted"></i>Mute Notifications</span>
 <label class="relative inline-flex items-center cursor-pointer">
 <input type="checkbox" class="sr-only peer" data-mute-toggle>
 <div class="w-8 h-4 bg-gray-300 peer-focus:outline-none rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:bg-[#2F5BEA]"></div>
@@ -355,7 +355,7 @@
 <div class="msg-verse-card">
 <div class="px-4 py-3 border-b border-line flex items-center justify-between">
 <div class="flex items-center gap-2">
-<i class="fa-solid fa-book-bible text-amber-500 text-[16px]"></i>
+<i class="fa-solid fa-book-bible text-muted text-[16px]"></i>
 <h3 class="font-bold text-[15px]">Share Scripture Verse</h3>
 </div>
 <button class="icon-btn !w-7 !h-7" data-verse-close type="button"><i class="fa-solid fa-xmark"></i></button>
@@ -373,10 +373,10 @@
 <img alt="Enlarged photo" class="hidden" data-lightbox-img/>
 </div>
 
-<script src="/faithin-app/assets/faithin-runtime.js?v=20261130"></script>
-<script src="/assets/js/faith-in-backend.js?v=20261130"></script>
-<script src="/faithin-app/assets/faithin.js?v=20261130"></script>
-<script src="/faithin-app/assets/faithin-live.js?v=20261130"></script>
-<script src="/faithin-app/assets/faithin-messaging.js?v=20261130"></script>
+<script src="/faithin-app/assets/faithin-runtime.js?v=20261130b"></script>
+<script src="/assets/js/faith-in-backend.js?v=20261130b"></script>
+<script src="/faithin-app/assets/faithin.js?v=20261130b"></script>
+<script src="/faithin-app/assets/faithin-live.js?v=20261130b"></script>
+<script src="/faithin-app/assets/faithin-messaging.js?v=20261130b"></script>
 </body>
 </html>
