@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Koh_Santepheap } from "next/font/google";
+import { Inter, Koh_Santepheap, Lora } from "next/font/google";
 import "./globals.css";
 import { siteConfig } from "@/lib/runtime-config";
 import { site } from "@/lib/site-content";
@@ -8,6 +8,13 @@ const inter = Inter({
   subsets: ["latin"],
   variable: "--font-sans",
   display: "swap",
+});
+
+const lora = Lora({
+  subsets: ["latin"],
+  variable: "--font-serif",
+  display: "swap",
+  weight: ["500", "600"],
 });
 
 const kohSantepheap = Koh_Santepheap({
@@ -90,7 +97,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${inter.variable} ${kohSantepheap.variable}`}>
+    <html lang="en" className={`${inter.variable} ${lora.variable} ${kohSantepheap.variable}`}>
       <body className="font-sans antialiased min-h-screen flex flex-col bg-[#FCFCFA] text-[#0D1017]">
         {children}
       </body>

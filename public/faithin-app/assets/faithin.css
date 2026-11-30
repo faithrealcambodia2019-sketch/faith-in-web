@@ -4786,3 +4786,161 @@ html.dark .nav-item.is-active{ color: rgb(var(--brand-strong)); }
 
 /* No hover zoom on tiles and buttons */
 .hover\:scale-105:hover, .group:hover .group-hover\:scale-110, .group:hover .group-hover\:scale-105{ transform:none !important; }
+
+/* ==========================================================================
+   Faith In look (Nov 2026 redesign)
+   Warm cream page, navy text, a deeper classic blue for actions, gold for
+   Scripture accents, Lora serif for headings. Text is never smaller than
+   13px and body copy sits at 15–16px, with more room inside every card.
+   ========================================================================== */
+:root{
+  --canvas: 247 244 238;
+  --surface: 255 255 255;
+  --raised: 250 248 243;
+  --line: 230 224 212;
+  --ink: 23 32 56;
+  --muted: 86 95 112;
+  --faint: 132 139 152;
+  --brand: 38 72 190;
+  --brand-strong: 27 50 135;
+  --brand-soft: 236 240 251;
+  --gold: 168 124 44;
+  --rose: 200 62 82;
+}
+html.dark{
+  --canvas: 14 18 28;
+  --surface: 22 28 42;
+  --raised: 29 36 53;
+  --line: 44 54 74;
+  --ink: 236 233 226;
+  --muted: 168 174 188;
+  --faint: 126 134 150;
+  --brand: 132 160 255;
+  --brand-strong: 170 190 255;
+  --brand-soft: 32 44 82;
+  --gold: 222 182 100;
+}
+
+body{ font-size:16px; line-height:1.55; }
+
+/* Headings: classic serif */
+main h1, main h2, main h3, [role="dialog"] h2, [role="dialog"] h3, .card h2, .card h3{
+  font-family: 'Lora', 'Koh Santepheap', Georgia, serif !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.005em;
+  color: rgb(var(--ink));
+}
+
+/* Readable sizes: lift the tiny fixed sizes used across the app */
+.text-\[9px\], .text-\[9\.5px\], .text-\[10px\], .text-\[10\.5px\], .text-\[11px\], .text-\[11\.5px\]{ font-size:13px !important; }
+.text-\[12px\], .text-\[12\.5px\], .text-xs{ font-size:13.5px !important; }
+.text-\[13px\], .text-\[13\.5px\]{ font-size:14.5px !important; }
+.text-\[14px\], .text-\[14\.5px\], .text-sm{ font-size:15.5px !important; }
+.text-\[15px\], .text-\[15\.5px\]{ font-size:16px !important; }
+/* Bible verses and article text keep their own reader sizes */
+
+/* Page frame: more breathing room */
+body > main{ gap:24px !important; padding-top:24px !important; padding-bottom:32px !important; }
+@media (max-width:639px){ body > main{ padding-left:14px !important; padding-right:14px !important; gap:18px !important; } }
+
+/* Cards: soft cream border, roomier inside */
+.card{ border-color: rgb(var(--line)); border-radius:14px; }
+.card.p-3, .card.p-3\.5, .card.p-4{ padding:20px !important; }
+.card.p-5{ padding:24px !important; }
+.space-y-4 > :not([hidden]) ~ :not([hidden]){ margin-top:18px !important; }
+
+/* Top bar */
+body > header{ border-bottom:1px solid rgb(var(--line)) !important; }
+body > header .fa-solid, body > header .fa-regular{ font-size:19px; }
+
+/* Left menu: bigger, calmer, gold mark on the current page */
+.nav-item{ font-size:16px; padding:12px 14px; gap:14px; border-radius:10px; position:relative; }
+.nav-item i{ font-size:17px; }
+.nav-item:hover{ background: rgb(var(--surface)); }
+.nav-item.is-active{ background: rgb(var(--surface)); color: rgb(var(--ink)); font-weight:600; box-shadow: inset 0 0 0 1px rgb(var(--line)); }
+.nav-item.is-active::before{ content:""; position:absolute; left:0; top:10px; bottom:10px; width:3px; border-radius:3px; background: rgb(var(--gold)); }
+.nav-item.is-active i{ color: rgb(var(--brand)) !important; }
+.side-link{ font-size:15px; padding:10px 12px; }
+.side-link[aria-current="page"], .side-link.is-active{ background: rgb(var(--brand-soft)); color: rgb(var(--brand-strong)); }
+
+/* Buttons and actions */
+.action-btn{ font-size:15px; padding:11px 6px; }
+.btn{ border-radius:10px; }
+
+/* Avatars use the deeper blue */
+.avatar[style*="#2f5bea"]{ background: rgb(var(--brand)) !important; }
+
+/* Scripture accents in gold */
+.text-gold{ color: rgb(var(--gold)) !important; }
+blockquote, .border-gold{ border-color: rgb(var(--gold)) !important; }
+
+/* Phone: blessing tiles wide enough for their labels */
+[data-rail] > button{ width:124px !important; }
+[data-rail] > button span{ white-space:nowrap; }
+
+/* Inputs: comfortable height and size (16px stops iPhone zooming in) */
+main input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), main select, main textarea,
+[role="dialog"] input:not([type="checkbox"]):not([type="radio"]), [role="dialog"] textarea{ font-size:16px !important; }
+
+/* Retire the Facebook palette: the fb-* variables now follow Faith In's own */
+body[data-page]{
+  --fb-canvas: rgb(var(--canvas));
+  --fb-surface: rgb(var(--surface));
+  --fb-text: rgb(var(--ink));
+  --fb-secondary: rgb(var(--muted));
+  --fb-hover: rgb(var(--raised));
+  --fb-chip: rgb(var(--raised));
+  --fb-unread: rgb(var(--brand-soft));
+  --fb-tint: rgb(var(--brand-soft));
+  --fb-shadow: none;
+  background: rgb(var(--canvas)) !important;
+}
+html.dark body[data-page]{
+  --fb-canvas: rgb(var(--canvas));
+  --fb-surface: rgb(var(--surface));
+  --fb-text: rgb(var(--ink));
+  --fb-secondary: rgb(var(--muted));
+  --fb-hover: rgb(var(--raised));
+  --fb-chip: rgb(var(--raised));
+}
+body[data-page] .card{ border:1px solid rgb(var(--line)) !important; border-radius:14px !important; box-shadow:none !important; }
+.msg-bubble{ background: rgb(var(--raised)); color: rgb(var(--ink)); }
+.msg-composer{ background: rgb(var(--raised)); }
+.fb-library-cover-box{ background: rgb(var(--raised)) !important; }
+
+/* Profile banner: deep navy with a thin gold rule, unless the member set a photo */
+[data-current-user-cover]:not([style*="url"]){ background: #1b2a4e !important; border-bottom:3px solid rgb(var(--gold)); }
+[data-rail] .bg-brand-soft{ background: rgb(var(--raised)) !important; }
+
+/* Bible: the verse tools float over the verse instead of reserving a column
+   beside it (on phones that column squeezed every verse into half the width) */
+.verse-row{ position:relative; }
+.verse-row > .group-hover\:opacity-100{ position:absolute; right:4px; top:-10px; z-index:5; box-shadow:0 4px 12px rgb(16 24 40 / .12); }
+.verse-row > .group-hover\:opacity-100:not(:hover){ pointer-events:none; }
+.verse-row:hover > .group-hover\:opacity-100{ pointer-events:auto; }
+
+/* Small capital labels stay compact so they don't wrap */
+.uppercase.text-\[9px\], .uppercase.text-\[9\.5px\], .uppercase.text-\[10px\], .uppercase.text-\[10\.5px\], .uppercase.text-\[11px\], .uppercase.text-xs{ font-size:12px !important; letter-spacing:.05em !important; }
+
+/* Phone post box: icon above label, so all five actions read clearly */
+@media (max-width:639px){
+  .fi-composer-actions .action-btn{ flex-direction:column; gap:4px; padding:8px 2px; font-size:12.5px !important; }
+  .fi-composer-actions .action-btn i{ font-size:18px; }
+}
+
+/* Owner preference: white page background */
+:root{
+  --canvas: 255 255 255;
+  --raised: 246 247 249;
+  --line: 228 231 236;
+}
+body.fi-auth-locked, body.fi-logged-out, .fi-auth, .fi-auth.is-locked{ background:#ffffff !important; }
+
+/* Sign-in page in the Faith In look */
+.fi-auth__intro h1, .fi-auth__card h2{ font-family:'Lora','Koh Santepheap',Georgia,serif !important; font-weight:600 !important; letter-spacing:-.005em !important; color:#172038 !important; }
+.fi-auth__primary{ border-color: rgb(var(--brand)); background: rgb(var(--brand)); }
+.fi-auth__primary:hover{ border-color: rgb(var(--brand-strong)); background: rgb(var(--brand-strong)); }
+.fi-auth__top .fi-auth__brand, .fi-auth__card a, .fi-auth__card button[data-auth-show]{ color: rgb(var(--brand)); }
+.fi-auth__points li::before{ border-color: rgb(var(--gold)) !important; }
+.fi-auth__card{ border-top:3px solid rgb(var(--gold)); }
+html.dark .fi-auth__intro h1, html.dark .fi-auth__card h2{ color:#f1f5f9 !important; }

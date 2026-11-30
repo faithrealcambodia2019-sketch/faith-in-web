@@ -298,7 +298,9 @@
       $$('[data-auth-view]', host).forEach(view => { view.hidden = view.dataset.authView !== name; });
       $$('[data-auth-error], [data-auth-success]', host).forEach(message => { message.hidden = true; message.textContent = ''; });
       const input = $(`[data-auth-view="${name}"] input`, host);
-      window.setTimeout(() => input?.focus(), 0);
+      // On phones, focusing pops the keyboard over the page before the member
+      // has chosen how to sign in, so only focus where there is a mouse.
+      if (!window.matchMedia('(pointer: coarse)').matches) window.setTimeout(() => input?.focus(), 0);
     };
     const showAuthError = (scope, error) => {
       hideLoading();

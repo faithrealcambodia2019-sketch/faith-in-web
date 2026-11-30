@@ -60,7 +60,7 @@ export function PageHero({ khmer, title, intro, children }: PageHeroProps) {
     <section className="border-b border-charcoal-200 bg-white">
       <div className="fi-shell py-14 sm:py-20">
         <div className="max-w-3xl">
-          <h1 className="text-[2.25rem] font-bold leading-[1.1] tracking-[-0.025em] text-charcoal-900 sm:text-5xl">
+          <h1 className="font-serif text-[2.25rem] font-semibold leading-[1.12] tracking-[-0.01em] text-charcoal-900 sm:text-5xl">
             {title}
           </h1>
           <KhmerLine>{khmer}</KhmerLine>
@@ -99,7 +99,7 @@ export function SectionHeading({ khmer, title, intro, align = "left" }: SectionH
   const center = align === "center";
   return (
     <div className={`mb-10 max-w-2xl ${center ? "mx-auto text-center" : ""}`}>
-      <h2 className={`text-[1.75rem] font-bold leading-tight tracking-[-0.02em] text-charcoal-900 sm:text-[2rem]`}>
+      <h2 className="font-serif text-[1.75rem] font-semibold leading-tight text-charcoal-900 sm:text-[2rem]">
         {title}
       </h2>
       <KhmerLine>{khmer}</KhmerLine>
@@ -118,7 +118,7 @@ type CardProps = {
 export function Card({ title, kicker, children, footer }: CardProps) {
   return (
     <div className="flex h-full flex-col rounded-lg border border-charcoal-200 bg-white p-6 sm:p-7">
-      <h3 className="text-lg font-semibold leading-snug text-charcoal-900">{title}</h3>
+      <h3 className="font-serif text-xl font-semibold leading-snug text-charcoal-900">{title}</h3>
       {kicker && <div className="mt-1 font-khmer text-[14px] text-charcoal-500">{kicker}</div>}
       <div className="mt-3 flex-1 text-[15px] leading-relaxed text-charcoal-600">{children}</div>
       {footer && <div className="mt-6 border-t border-charcoal-100 pt-4">{footer}</div>}
@@ -137,9 +137,9 @@ export function CtaBand({ title, intro, children }: CtaBandProps) {
   return (
     <section className="bg-white">
       <div className="fi-shell pb-16 sm:pb-20">
-        <div className="rounded-lg bg-[#0F1B3D] px-6 py-12 text-center sm:px-12 sm:py-14">
-          <h2 className="text-[1.75rem] font-bold leading-tight tracking-[-0.02em] text-white sm:text-[2rem]">{title}</h2>
-          <p className="mx-auto mt-4 max-w-xl text-[17px] leading-relaxed text-[#C7D2EE]">{intro}</p>
+        <div className="rounded-lg border-t-4 border-[#A87C2C] bg-[#172038] px-6 py-12 text-center sm:px-12 sm:py-14">
+          <h2 className="font-serif text-[1.75rem] font-semibold leading-tight text-white sm:text-[2rem]">{title}</h2>
+          <p className="mx-auto mt-4 max-w-xl text-[17px] leading-relaxed text-[#D5DBEA]">{intro}</p>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">{children}</div>
         </div>
       </div>

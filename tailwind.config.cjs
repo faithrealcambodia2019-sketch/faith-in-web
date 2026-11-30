@@ -8,6 +8,9 @@ module.exports = {
   darkMode: ["class"],
   theme: {
     extend: {
+      fontFamily: {
+        serif: ["var(--font-serif)", "Lora", "Georgia", "serif"],
+      },
       colors: {
         // FaithIn's own blue, as a ramp. The marketing pages were written
         // against `gold-*`; new work should use `brand-*` so the accent
@@ -18,9 +21,9 @@ module.exports = {
           200: "#CBD8FA",
           300: "#A3B8F5",
           400: "#6D8AF0",
-          500: "#2F5BEA",
-          600: "#2549C9",
-          700: "#1E40AF",
+          500: "#2648BE",
+          600: "#1E3A9E",
+          700: "#1B3287",
           800: "#1A3489",
           900: "#172B6B",
         },
@@ -30,9 +33,9 @@ module.exports = {
           200: "#CBD8FA",
           300: "#A3B8F5",
           400: "#6D8AF0",
-          500: "#2F5BEA",
-          600: "#2549C9",
-          700: "#1E40AF",
+          500: "#2648BE",
+          600: "#1E3A9E",
+          700: "#1B3287",
           800: "#1A3489",
           900: "#172B6B",
         },
