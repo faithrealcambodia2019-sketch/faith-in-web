@@ -73,7 +73,7 @@ export const metadata: Metadata = {
       { url: "/assets/images/favicon.svg", type: "image/svg+xml" },
     ],
     apple: [
-      { url: "/assets/images/favicon-180x180.png", sizes: "180x180", type: "image/png" },
+      { url: "/assets/images/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
     ],
   },
   manifest: "/manifest.json",
