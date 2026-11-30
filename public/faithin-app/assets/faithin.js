@@ -162,14 +162,11 @@
     tabs.className = 'lg:hidden fixed bottom-0 inset-x-0 z-50 bg-surface/95 backdrop-blur-xl border-t border-line pb-[env(safe-area-inset-bottom)]';
     tabs.setAttribute('aria-label', 'Mobile');
     tabs.innerHTML = `
-      <div class="grid grid-cols-5 h-14">
-        <a href="/home" class="top-link min-w-0"${page === 'home' ? ' aria-current="page"' : ''}><i class="fa-solid fa-house"></i>Home</a>
+      <div class="grid grid-cols-4 h-14">
+        <a href="/home" class="top-link min-w-0"${page === 'home' ? ' aria-current="page"' : ''}><i class="fa-solid fa-house"></i>Today</a>
         <a href="/bible" class="top-link min-w-0"${page === 'bible' ? ' aria-current="page"' : ''}><i class="fa-solid fa-book-bible"></i>Bible</a>
-        <button class="grid place-items-center" data-modal-open="modal-blessing" data-fallback="/home" aria-label="Add blessing">
-          <span class="w-11 h-11 rounded-full bg-brand text-white dark:text-[#0b1120] grid place-items-center shadow-lift"><i class="fa-solid fa-plus"></i></span>
-        </button>
-        <a href="/library" class="top-link min-w-0"${page === 'library' ? ' aria-current="page"' : ''}><i class="fa-solid fa-book-open"></i>Library</a>
-        <a href="/network" class="top-link min-w-0"${page === 'network' ? ' aria-current="page"' : ''}><i class="fa-solid fa-user-group"></i>Network</a>
+        <a href="/network" class="top-link min-w-0"${page === 'network' ? ' aria-current="page"' : ''}><i class="fa-solid fa-church"></i>Church</a>
+        <a href="/profile" class="top-link min-w-0"${page === 'profile' || page === 'settings' ? ' aria-current="page"' : ''}><i class="fa-solid fa-user"></i>Me</a>
       </div>`;
 
     const toasts = document.createElement('div');

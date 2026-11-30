@@ -4944,3 +4944,54 @@ body.fi-auth-locked, body.fi-logged-out, .fi-auth, .fi-auth.is-locked{ backgroun
 .fi-auth__points li::before{ border-color: rgb(var(--gold)) !important; }
 .fi-auth__card{ border-top:3px solid rgb(var(--gold)); }
 html.dark .fi-auth__intro h1, html.dark .fi-auth__card h2{ color:#f1f5f9 !important; }
+
+/* ==========================================================================
+   Today screen (home), "Scripture first" — Nov 2026
+   Phones and iPad portrait: one column — verse, quick actions, prayer
+   requests, then the community feed. iPad landscape and desktop: three
+   columns with the verse at the top of the right column.
+   ========================================================================== */
+.fi-today-actions{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.fi-today-action{
+  display:flex; align-items:center; gap:12px; min-height:58px; padding:14px 16px;
+  border:1px solid rgb(var(--line)); border-radius:14px; background: rgb(var(--surface));
+  font-size:16px; font-weight:600; color: rgb(var(--ink)); text-align:left;
+}
+.fi-today-action i{ font-size:19px; color: rgb(var(--brand)); width:22px; text-align:center; }
+.fi-today-action:active{ background: rgb(var(--raised)); }
+
+/* Verse card: navy with gold, the anchor of the screen */
+.fi-votd-card{ background:#172038 !important; border-color:#172038 !important; color:#fff; }
+.fi-votd-card h2{ color:#E7C98A !important; font-size:15px !important; }
+.fi-votd-card .text-muted{ color:#B8C0D6 !important; }
+.fi-votd-card #votd{ border-color:#C9A24E !important; }
+.fi-votd-card #votd p{ color:#ffffff !important; }
+.fi-votd-card #votd p.font-serif{ font-size:18px !important; line-height:1.5 !important; }
+.fi-votd-card #votd p.font-khmer{ font-size:16px !important; color:#E6E9F2 !important; }
+.fi-votd-card [data-votd-ref]{ color:#E7C98A !important; }
+.fi-votd-card .border-t{ border-color: rgb(255 255 255 / .14) !important; }
+.fi-votd-card .divide-x > * + *{ border-color: rgb(255 255 255 / .14) !important; }
+.fi-votd-card button{ color:#D5DBEA !important; padding-top:12px; padding-bottom:12px; }
+.fi-votd-card button:hover{ background: rgb(255 255 255 / .06) !important; color:#fff !important; }
+
+@media (max-width:1023px){
+  body[data-page="home"] #main{ display:flex !important; flex-direction:column; align-items:stretch !important; }
+  body[data-page="home"] #main > .fi-right-rail{ display:contents !important; }
+  body[data-page="home"] .fi-votd-card{ order:1; }
+  body[data-page="home"] .fi-today-actions{ order:2; }
+  body[data-page="home"] #prayer-wall{ order:3; }
+  body[data-page="home"] #feed{ order:4; }
+  body[data-page="home"] .fi-right-rail > footer{ order:5; }
+  body[data-page="home"] .fi-right-rail > section:has(#contacts){ display:none !important; }
+  body[data-page="home"] .fi-votd-card #votd{ margin-left:16px; }
+}
+
+@media (min-width:1024px){
+  body[data-page="home"] #main{ grid-template-columns: 220px minmax(0,1fr) 300px !important; max-width:1240px !important; }
+  .fi-today-actions{ display:none !important; }
+}
+
+/* Bottom tab bar: four calm tabs, the current one in blue */
+body > nav .grid-cols-4 .top-link{ font-size:12px; gap:3px; }
+body > nav .grid-cols-4 .top-link i{ font-size:20px; }
+body > nav .top-link[aria-current="page"]{ color: rgb(var(--brand)) !important; }

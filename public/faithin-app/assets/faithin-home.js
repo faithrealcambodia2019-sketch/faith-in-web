@@ -730,7 +730,7 @@
   }
 
   async function loadPrayers() {
-    const heading = $$('#main h2').find(el => el.textContent.trim() === 'Prayer Wall');
+    const heading = $$('#main h2').find(el => ['Prayer Wall','Prayer requests'].includes(el.textContent.trim()));
     const section = heading?.closest('section'); if (!section) return;
     const cached = getCachedPrayers();
     if (cached && cached.length) {

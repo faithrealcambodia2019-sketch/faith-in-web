@@ -23,8 +23,8 @@
 <link rel="dns-prefetch" href="https://bible-api.com">
 <link href="/faithin-app/assets/faithin-fonts.css" rel="stylesheet"/>
 <link href="/faithin-app/assets/faithin-icons.css" rel="stylesheet"/>
-<link href="/faithin-app/assets/faithin-tw.css?v=20261130e" rel="stylesheet"/>
-<link href="/faithin-app/assets/faithin.css?v=20261130e" rel="stylesheet"/>
+<link href="/faithin-app/assets/faithin-tw.css?v=20261130f" rel="stylesheet"/>
+<link href="/faithin-app/assets/faithin.css?v=20261130f" rel="stylesheet"/>
 </head>
 <body class="font-sans min-h-screen pb-16 lg:pb-0" data-page="home" data-search="Search Faith In">
 <main class="max-w-[1200px] mx-auto px-3 sm:px-4 py-5 grid gap-5 lg:grid-cols-[232px_minmax(0,1fr)] xl:grid-cols-[232px_minmax(0,600px)_312px] items-start" id="main">
@@ -125,10 +125,10 @@
 </div>
 </section>
 <!-- ───── RIGHT RAIL ───── -->
-<aside class="hidden xl:block sticky top-[72px] space-y-4 rail-scroll pb-4">
-<section class="card overflow-hidden">
+<aside class="hidden lg:block sticky top-[72px] space-y-4 rail-scroll pb-4 fi-right-rail">
+<section class="card overflow-hidden fi-votd-card">
 <div class="px-4 pt-4 flex items-center justify-between">
-<h2 class="font-serif font-semibold text-[15px]">Verse of the Day</h2>
+<h2 class="font-serif font-semibold text-[15px]">Today’s verse</h2>
 <span class="text-[12px] text-muted">Today</span>
 </div>
 <blockquote class="px-4 py-3.5 mt-2 border-l-[3px] border-gold ml-4 space-y-3" id="votd">
@@ -145,6 +145,12 @@
 <button class="py-2.5 hover:bg-raised hover:text-ink transition" data-share-verse><i class="fa-solid fa-share-nodes mr-1.5"></i>Share</button>
 <button class="py-2.5 hover:bg-raised hover:text-ink transition" data-save-verse><i class="fa-regular fa-bookmark mr-1.5"></i>Save</button>
 </div>
+</section>
+<section class="fi-today-actions lg:hidden" aria-label="Quick actions">
+<a href="/bible" class="fi-today-action"><i class="fa-solid fa-book-bible" aria-hidden="true"></i><span>Read Bible</span></a>
+<button type="button" class="fi-today-action" data-modal-open="modal-prayer"><i class="fa-solid fa-hands-praying" aria-hidden="true"></i><span>Pray</span></button>
+<button type="button" class="fi-today-action" data-modal-open="modal-blessing"><i class="fa-solid fa-feather" aria-hidden="true"></i><span>Share blessing</span></button>
+<a href="/library" class="fi-today-action"><i class="fa-solid fa-book-open" aria-hidden="true"></i><span>Library</span></a>
 </section>
 <section class="card p-5 rounded-[24px]">
 <div class="flex items-center justify-between mb-4">
@@ -178,7 +184,7 @@
 <button class="w-full mt-3 py-2 text-[13px] font-semibold text-muted hover:text-ink hover:bg-raised rounded-lg transition" data-show-contacts>Show all contacts <i class="fa-solid fa-arrow-right text-[11px] ml-1"></i></button>
 </section>
 <section class="card p-4" id="prayer-wall">
-<h2 class="font-semibold text-[15px] mb-1">Prayer Wall</h2>
+<h2 class="font-semibold text-[15px] mb-1">Prayer requests</h2>
 <p class="text-[12.5px] text-muted mb-3" data-prayer-count="">Requests from the community.</p>
 <div class="space-y-2.5" id="prayer-wall-list"><p class="p-6 text-center text-[13.5px] text-muted" data-placeholder="">Loading…</p></div>
 </section>
@@ -507,11 +513,11 @@
 </div>
 </div>
 </div>
-<script src="/faithin-app/assets/faithin-runtime.js?v=20261130e"></script>
-<script src="/faithin-app/assets/faithin-blob-upload.js?v=20261130e"></script>
-<script src="/assets/js/faith-in-backend.js?v=20261130e"></script>
-<script src="/faithin-app/assets/faithin.js?v=20261130e"></script>
-<script src="/faithin-app/assets/faithin-live.js?v=20261130e"></script>
+<script src="/faithin-app/assets/faithin-runtime.js?v=20261130f"></script>
+<script src="/faithin-app/assets/faithin-blob-upload.js?v=20261130f"></script>
+<script src="/assets/js/faith-in-backend.js?v=20261130f"></script>
+<script src="/faithin-app/assets/faithin.js?v=20261130f"></script>
+<script src="/faithin-app/assets/faithin-live.js?v=20261130f"></script>
 <script src="/faithin-app/assets/faithin-home.js?v=20260905-photovideo"></script>
 </body>
 </html>
