@@ -22,8 +22,8 @@
 <link rel="dns-prefetch" href="https://bible-api.com">
 <link href="/faithin-app/assets/faithin-fonts.css" rel="stylesheet"/>
 <link href="/faithin-app/assets/faithin-icons.css" rel="stylesheet"/>
-<link href="/faithin-app/assets/faithin-tw.css?v=20261130f" rel="stylesheet"/>
-<link href="/faithin-app/assets/faithin.css?v=20261130f" rel="stylesheet"/>
+<link href="/faithin-app/assets/faithin-tw.css?v=20261130i" rel="stylesheet"/>
+<link href="/faithin-app/assets/faithin.css?v=20261130i" rel="stylesheet"/>
 <style>
   .bible-tab-btn {
     display: inline-flex;
@@ -632,9 +632,9 @@
 
 <audio id="bible-audio-player" preload="none" class="hidden"></audio>
 
-<script src="/faithin-app/assets/faithin-runtime.js?v=20261130f"></script>
-<script src="/assets/js/faith-in-backend.js?v=20261130f"></script>
-<script src="/faithin-app/assets/faithin.js?v=20261130f"></script>
+<script src="/faithin-app/assets/faithin-runtime.js?v=20261130i"></script>
+<script src="/assets/js/faith-in-backend.js?v=20261130i"></script>
+<script src="/faithin-app/assets/faithin.js?v=20261130i"></script>
 <script>
 (() => {
   'use strict';
@@ -3507,6 +3507,76 @@
     `;
   }
 
+
+  // Reader bar (Nov 2026): book, chapter, previous/next and Listen on one
+  // line; text size, theme and the verse filter sit behind an "Aa" panel.
+  function renderReaderBar() {
+    const curBook = BOOKS.find(b => b.name === state.book) || BOOKS[0];
+    const chaptersList = Array.from({ length: curBook.ch }, (_, i) => i + 1);
+    const settingsOpen = window.__fiReaderSettingsOpen || !!state.readerSearchQuery;
+    return `
+      <div class="fi-reader-bar">
+        <div class="fi-reader-bar__row">
+          <label class="sr-only" for="sel-book">Book</label>
+          <select id="sel-book" class="fi-reader-select fi-reader-select--book">
+            <optgroup label="Old Testament • គម្ពីរសញ្ញាចាស់">
+              ${BOOKS.filter(b => b.test === 'OT').map(b => `<option value="${b.name}" ${b.name === state.book ? 'selected' : ''}>${b.km} · ${b.name}</option>`).join('')}
+            </optgroup>
+            <optgroup label="New Testament • គម្ពីរសញ្ញាថ្មី">
+              ${BOOKS.filter(b => b.test === 'NT').map(b => `<option value="${b.name}" ${b.name === state.book ? 'selected' : ''}>${b.km} · ${b.name}</option>`).join('')}
+            </optgroup>
+          </select>
+          <label class="sr-only" for="sel-chapter">Chapter</label>
+          <select id="sel-chapter" class="fi-reader-select fi-reader-select--chapter">
+            ${chaptersList.map(c => `<option value="${c}" ${c === Number(state.chapter) ? 'selected' : ''}>${c}</option>`).join('')}
+          </select>
+          <button class="fi-reader-icon" data-h-click="28" aria-label="Previous chapter" title="Previous chapter"><i class="fa-solid fa-chevron-left"></i></button>
+          <button class="fi-reader-icon" data-h-click="29" aria-label="Next chapter" title="Next chapter"><i class="fa-solid fa-chevron-right"></i></button>
+        </div>
+        <div class="fi-reader-bar__row fi-reader-bar__row--second">
+          <label class="sr-only" for="sel-version">Translation</label>
+          <select id="sel-version" class="fi-reader-select fi-reader-select--version">
+            <option value="KJV" ${state.version === 'KJV' ? 'selected' : ''}>King James (KJV)</option>
+            <option value="WEB" ${state.version === 'WEB' ? 'selected' : ''}>World English (WEB)</option>
+            <option value="ASV" ${state.version === 'ASV' ? 'selected' : ''}>American Standard (ASV)</option>
+          </select>
+          <button class="fi-reader-listen ${state.audioSpeechActive ? 'is-playing' : ''}" data-h-click="30">
+            <i class="fa-solid ${state.audioSpeechActive ? 'fa-stop' : 'fa-volume-high'}"></i><span>${state.audioSpeechActive ? 'Stop' : 'Listen'}</span>
+          </button>
+          <details class="fi-reader-settings" ${settingsOpen ? 'open' : ''} ontoggle="window.__fiReaderSettingsOpen=this.open">
+            <summary aria-label="Text settings"><span class="fi-aa">Aa</span></summary>
+            <div class="fi-reader-settings__panel">
+              <div class="fi-reader-settings__group">
+                <span class="fi-reader-settings__label">Text size</span>
+                <div class="fi-reader-seg">
+                  <button id="btn-font-dec" title="Smaller text" aria-label="Smaller text">A−</button>
+                  <span>${state.fontSize}px</span>
+                  <button id="btn-font-inc" title="Larger text" aria-label="Larger text">A+</button>
+                </div>
+              </div>
+              <div class="fi-reader-settings__group">
+                <span class="fi-reader-settings__label">Page</span>
+                <div class="fi-reader-seg">
+                  <button class="${state.readerTheme === 'default' ? 'is-on' : ''}" data-h-click="32">White</button>
+                  <button class="${state.readerTheme === 'sepia' ? 'is-on' : ''}" data-h-click="33">Sepia</button>
+                  <button class="${state.readerTheme === 'dark' ? 'is-on' : ''}" data-h-click="34">Night</button>
+                </div>
+              </div>
+              <div class="fi-reader-settings__group fi-reader-settings__group--wide">
+                <span class="fi-reader-settings__label">Find in this chapter</span>
+                <div class="fi-reader-find">
+                  <i class="fa-solid fa-magnifying-glass"></i>
+                  <input type="text" id="reader-search-input" value="${esc(state.readerSearchQuery)}" placeholder="Search ${curBook.km} ${state.chapter}">
+                  ${state.readerSearchQuery ? `<button data-h-click="31" aria-label="Clear search">✕</button>` : ''}
+                </div>
+              </div>
+            </div>
+          </details>
+        </div>
+      </div>
+    `;
+  }
+
   // 1. Reader Tool (Professional Studio)
   function renderReader() {
     const curBook = BOOKS.find(b => b.name === state.book) || BOOKS[0];
@@ -3519,34 +3589,21 @@
     return `
       <div class="space-y-3.5">
         
-        <!-- Controls Bar -->
-        ${renderControlsBar(false)}
+        ${renderReaderBar()}
 
         <!-- Main Reading Canvas -->
-        <div class="card p-4 sm:p-6 bg-surface border border-line space-y-3.5 ${themeClass}">
+        <article class="fi-reader-page ${themeClass}">
           
-          <!-- Chapter Header & Action Bar -->
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border-b border-line pb-3">
-            <div>
-              <div class="flex items-center gap-2">
-                <span class="text-[10px] font-bold uppercase tracking-wider text-brand bg-brand/10 px-2 py-0.5 rounded-full font-khmer">${curBook.test === 'OT' ? 'គម្ពីរសញ្ញាចាស់' : 'គម្ពីរសញ្ញាថ្មី'}</span>
-                <span class="text-[11.5px] text-muted font-mono">${curBook.name} ${state.chapter}</span>
-              </div>
-              <h1 class="text-lg sm:text-xl font-bold font-khmer text-ink mt-0.5 flex items-center gap-2">
-                ${curBook.km} <span class="text-base font-sans font-normal text-muted">ជំពូក ${state.chapter}</span>
-              </h1>
-              <p class="text-[11.5px] text-muted mt-0.5">${state.version === 'KHMER_OLD_1954' ? 'ព្រះគម្ពីរបរិសុទ្ធ ១៩៥៤ (ពគប - Khmer Old Version)' : state.version}</p>
+          <!-- Chapter heading -->
+          <header class="fi-reader-head">
+            <p class="fi-reader-head__testament font-khmer">${curBook.test === 'OT' ? 'គម្ពីរសញ្ញាចាស់ · Old Testament' : 'គម្ពីរសញ្ញាថ្មី · New Testament'}</p>
+            <h1 class="fi-reader-head__title">${curBook.name} ${state.chapter}</h1>
+            <p class="fi-reader-head__km font-khmer">${curBook.km} ជំពូក ${state.chapter}</p>
+            <div class="fi-reader-head__actions">
+              <button class="fi-reader-quiet" data-h-click="35"><i class="fa-regular fa-copy"></i> Copy chapter</button>
+              <button class="fi-reader-quiet" data-h-click="36"><i class="fa-regular fa-image"></i> Make card</button>
             </div>
-            
-            <div class="flex items-center gap-1.5">
-              <button class="btn btn-neutral text-xs shrink-0 !py-1 !px-2.5" data-h-click="35" title="Copy entire chapter">
-                <i class="fa-regular fa-copy mr-1 text-[11px]"></i> Copy
-              </button>
-              <button class="btn btn-primary text-xs shrink-0 whitespace-nowrap !py-1 !px-3" data-h-click="36">
-                <i class="fa-solid fa-palette mr-1 text-[11px]"></i> Make Card
-              </button>
-            </div>
-          </div>
+          </header>
 
           <!-- Verses Content Area -->
           ${state.loading ? `
@@ -3571,7 +3628,7 @@
                 return `
                   <div class="verse-row group flex items-start gap-2 rounded-lg py-1 px-1.5 ${highlightClass} ${speakingClass} transition duration-150" id="verse-row-${v.v}">
                     <span class="verse-num shrink-0 select-none">${v.v}</span>
-                    <p class="flex-1 text-ink font-khmer leading-relaxed font-normal">${esc(v.text)}</p>
+                    <p class="flex-1 text-ink leading-relaxed font-normal ${/[\u1780-\u17FF]/.test(v.text) ? 'font-khmer' : 'fi-verse-serif'}">${esc(v.text)}</p>
                     
                     <!-- Interactive Verse Action Hub -->
                     <div class="opacity-0 group-hover:opacity-100 flex items-center gap-0.5 shrink-0 transition-opacity bg-surface/95 backdrop-blur-xs p-0.5 rounded-lg border border-line">
@@ -3608,7 +3665,7 @@
             </button>
           </div>
 
-        </div>
+        </article>
       </div>
     `;
   }
@@ -6220,7 +6277,7 @@
 
 })();
 </script>
-<script src="/faithin-app/assets/faithin-live.js?v=20261130f"></script>
-<script src="/faithin-app/assets/faithin-bible-handlers.js?v=20261130f"></script>
+<script src="/faithin-app/assets/faithin-live.js?v=20261130i"></script>
+<script src="/faithin-app/assets/faithin-bible-handlers.js?v=20261130i"></script>
 </body>
 </html>

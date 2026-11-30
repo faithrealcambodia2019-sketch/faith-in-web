@@ -4995,3 +4995,95 @@ html.dark .fi-auth__intro h1, html.dark .fi-auth__card h2{ color:#f1f5f9 !import
 body > nav .grid-cols-4 .top-link{ font-size:12px; gap:3px; }
 body > nav .grid-cols-4 .top-link i{ font-size:20px; }
 body > nav .top-link[aria-current="page"]{ color: rgb(var(--brand)) !important; }
+
+/* ==========================================================================
+   Bible reader (Nov 2026): simple bar, book-like page
+   ========================================================================== */
+/* Tool tabs: plain words with an underline, no pills or icons */
+body[data-page="bible"] #center-pane > .card:first-child{
+  background:transparent !important; border:0 !important; border-bottom:1px solid rgb(var(--line)) !important;
+  border-radius:0 !important; padding:0 !important; gap:4px !important;
+}
+body[data-page="bible"] .bible-tab-btn{
+  background:transparent !important; border:0 !important; border-radius:0 !important; box-shadow:none !important;
+  padding:12px 12px 11px !important; font-size:15px !important; font-weight:500 !important; color: rgb(var(--muted)) !important;
+  border-bottom:2px solid transparent !important; margin-bottom:-1px;
+}
+body[data-page="bible"] .bible-tab-btn i{ display:none !important; }
+body[data-page="bible"] .bible-tab-btn.is-active{ color: rgb(var(--ink)) !important; font-weight:600 !important; border-bottom-color: rgb(var(--gold)) !important; }
+
+/* Reader bar */
+.fi-reader-bar{ display:grid; gap:10px; }
+.fi-reader-bar__row{ display:flex; align-items:center; gap:8px; }
+.fi-reader-select{
+  height:46px; border:1px solid rgb(var(--line)); border-radius:10px; background: rgb(var(--surface));
+  color: rgb(var(--ink)); font-size:16px !important; font-weight:600; padding:0 34px 0 12px; min-width:0;
+  -webkit-appearance:none; appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23565f70' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat; background-position:right 12px center;
+}
+.fi-reader-select--book{ flex:1; }
+.fi-reader-select--chapter{ width:84px; flex:none; }
+.fi-reader-select--version{ flex:1; font-weight:500; }
+.fi-reader-icon{ width:46px; height:46px; flex:none; border:1px solid rgb(var(--line)); border-radius:10px; background: rgb(var(--surface)); color: rgb(var(--ink)); font-size:15px; }
+.fi-reader-icon:hover, .fi-reader-select:hover{ border-color: rgb(var(--faint)); }
+.fi-reader-listen{ height:46px; padding:0 18px; border-radius:10px; background: rgb(var(--brand)); color:#fff; font-size:16px; font-weight:600; display:inline-flex; align-items:center; gap:8px; flex:none; }
+.fi-reader-listen.is-playing{ background: rgb(var(--ink)); }
+.fi-reader-settings{ position:relative; flex:none; }
+.fi-reader-settings > summary{ list-style:none; cursor:pointer; width:46px; height:46px; border:1px solid rgb(var(--line)); border-radius:10px; display:grid; place-items:center; background: rgb(var(--surface)); }
+.fi-reader-settings > summary::-webkit-details-marker{ display:none; }
+.fi-reader-settings[open] > summary{ border-color: rgb(var(--brand)); color: rgb(var(--brand)); }
+.fi-aa{ font-family:'Lora',Georgia,serif !important; font-weight:600; font-size:18px; }
+.fi-reader-settings__panel{
+  position:absolute; right:0; top:54px; z-index:30; width:min(340px, calc(100vw - 28px));
+  background: rgb(var(--surface)); border:1px solid rgb(var(--line)); border-radius:14px; padding:16px;
+  box-shadow:0 8px 24px rgb(16 24 40 / .12); display:grid; gap:14px;
+}
+.fi-reader-settings__label{ display:block; font-size:13px; color: rgb(var(--muted)); margin-bottom:6px; }
+.fi-reader-seg{ display:flex; align-items:center; border:1px solid rgb(var(--line)); border-radius:10px; overflow:hidden; }
+.fi-reader-seg > *{ flex:1; text-align:center; padding:10px 6px; font-size:15px; font-weight:500; color: rgb(var(--ink)); }
+.fi-reader-seg > * + *{ border-left:1px solid rgb(var(--line)); }
+.fi-reader-seg .is-on{ background: rgb(var(--brand-soft)); color: rgb(var(--brand-strong)); font-weight:600; }
+.fi-reader-find{ display:flex; align-items:center; gap:8px; border:1px solid rgb(var(--line)); border-radius:10px; padding:0 12px; height:44px; color: rgb(var(--muted)); }
+.fi-reader-find input{ flex:1; border:0; outline:0; background:transparent; font-size:16px !important; color: rgb(var(--ink)); min-width:0; }
+
+/* The page itself: no box, generous type, like a printed Bible */
+.fi-reader-page{ padding:8px 4px 4px; }
+@media (min-width:640px){ .fi-reader-page{ padding:16px 24px 8px; background: rgb(var(--surface)); border:1px solid rgb(var(--line)); border-radius:14px; } }
+.fi-reader-head{ text-align:center; padding:18px 0 22px; border-bottom:1px solid rgb(var(--line)); margin-bottom:18px; }
+.fi-reader-head__testament{ font-size:13px !important; color: rgb(var(--gold)) !important; letter-spacing:.02em; }
+.fi-reader-head__title{ font-family:'Lora',Georgia,serif !important; font-size:34px !important; font-weight:600 !important; line-height:1.15; margin-top:6px; color: rgb(var(--ink)); }
+.fi-reader-head__km{ font-size:17px !important; color: rgb(var(--muted)) !important; margin-top:4px; }
+.fi-reader-head__actions{ display:flex; justify-content:center; gap:8px; margin-top:14px; }
+.fi-reader-quiet{ display:inline-flex; align-items:center; gap:7px; padding:8px 14px; border:1px solid rgb(var(--line)); border-radius:999px; font-size:14px !important; font-weight:500; color: rgb(var(--ink)); background: rgb(var(--surface)); }
+.fi-reader-quiet i{ color: rgb(var(--muted)); }
+.fi-verse-serif{ font-family:'Lora',Georgia,serif !important; line-height:1.85 !important; }
+#bible-view-root .verse-row{ padding:4px 2px !important; gap:10px !important; border-radius:6px; }
+#bible-view-root .verse-row .verse-num{
+  background:transparent !important; color: rgb(var(--gold)) !important; font-size:12px !important; font-weight:700 !important;
+  min-width:22px; padding-top:.45em; text-align:right; font-family:'Inter',sans-serif !important;
+}
+#bible-view-root .verse-row .font-khmer{ line-height:2 !important; }
+/* Verse tools: quiet grey icons */
+#bible-view-root .verse-row > .group-hover\:opacity-100 button{ color: rgb(var(--muted)) !important; width:30px !important; height:30px !important; }
+#bible-view-root .verse-row > .group-hover\:opacity-100 i{ font-size:13px !important; }
+/* Sepia / Night keep the same calm layout */
+.fi-reader-page.reader-theme-sepia{ background:#f6efdd !important; border-color:#e7dabd !important; }
+.fi-reader-page.reader-theme-dark{ background:#111827 !important; border-color:#1e293b !important; }
+.reader-theme-dark .fi-reader-head__title{ color:#f1f5f9; }
+.reader-theme-dark .fi-reader-quiet{ background:transparent; color:#e2e8f0; border-color:#334155; }
+.reader-theme-sepia .fi-reader-quiet{ background:transparent; color:#433422; border-color:#e7dabd; }
+@media (max-width:639px){ .fi-reader-page.reader-theme-sepia, .fi-reader-page.reader-theme-dark{ border-radius:14px; padding:8px 14px; } }
+.fi-reader-bar{ grid-template-columns:minmax(0,1fr); }
+.fi-reader-bar__row{ min-width:0; }
+@media (max-width:479px){
+  .fi-reader-bar__row{ gap:6px; }
+  .fi-reader-icon, .fi-reader-settings > summary{ width:42px; }
+  .fi-reader-select--chapter{ width:68px; padding-right:28px; background-position:right 9px center; }
+  .fi-reader-listen{ padding:0 14px; }
+}
+@media (min-width:768px){
+  .fi-reader-bar{ grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); }
+}
+.fi-reader-page > div[style*="font-size"]{ max-width:720px; margin-left:auto; margin-right:auto; }
+.fi-reader-page > div:last-child{ max-width:720px; margin-left:auto; margin-right:auto; }
