@@ -2272,6 +2272,13 @@
 
     actions.cv_get_prayers = function (b) {
         return currentUser(b).then(function (user) {
+            // Prayer requests are members-only (firestore.rules). Skip the
+            // query for visitors instead of letting Firestore refuse it.
+            if (!user) {
+                var signedOut = new Error('Sign in to see community prayer requests.');
+                signedOut.code = 'faithin/signed-out';
+                throw signedOut;
+            }
             var q = b.dbMod.query(
                 b.dbMod.collection(b.db, 'prayers'),
                 b.dbMod.orderBy('createdAt', 'desc'),
@@ -3910,7 +3917,7 @@
             if (!handler) throw new Error('That Faith In function is not available.');
             return handler(b, params || {}, files || {}, onProgress || null);
         }).catch(function (error) {
-            if (window.console && console.error) console.error('[Faith In] ' + action + ':', error);
+            if (window.console && console.error && !(error && error.code === 'faithin/signed-out')) console.error('[Faith In] ' + action + ':', error);
             throw new Error(publicErrorMessage(error));
         });
     };
@@ -4138,7 +4145,7 @@
                         })
                         .catch(function (err) {
                             var message = publicErrorMessage(err);
-                            if (window.console && console.error) console.error('[Faith In] ' + action + ':', err);
+                            if (window.console && console.error && !(err && err.code === 'faithin/signed-out')) console.error('[Faith In] ' + action + ':', err);
                             // 200 with success:false is what the app's handlers expect.
                             finish(200, { success: false, data: message });
                         });

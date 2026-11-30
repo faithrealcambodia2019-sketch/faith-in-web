@@ -26,7 +26,9 @@ const contentSecurityPolicy = [
  * 'unsafe-inline' in script-src. Served Report-Only so it measures the gap
  * without breaking anything.
  */
-const strictScriptPolicy = contentSecurityPolicy.replace(
+const strictScriptPolicy = contentSecurityPolicy
+  .replace("; upgrade-insecure-requests", "")
+  .replace(
   "script-src 'self' 'unsafe-inline'",
   "script-src 'self'"
 );

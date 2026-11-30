@@ -53,7 +53,7 @@ export const footerNav: { title: string; links: NavLink[] }[] = [
     links: [
       { href: "/app", label: "Prayer Wall" },
       { href: "/app", label: "Audio Blessings" },
-      { href: "/features#jobs", label: "Christian Jobs & Ministry" },
+      { href: "/jobs", label: "Christian Jobs & Ministry" },
       { href: "/about#vision", label: "Our Faith & Vision" },
     ],
   },
@@ -62,7 +62,7 @@ export const footerNav: { title: string; links: NavLink[] }[] = [
     links: [
       { href: "/about", label: "About Faith In" },
       { href: "/contact", label: "Talk to Our Team" },
-      { href: "/contact#church-onboarding", label: "Church Partnerships" },
+      { href: "/for-churches", label: "Church Partnerships" },
       { href: "mailto:support@faithin.co", label: "Help & Support" },
     ],
   },

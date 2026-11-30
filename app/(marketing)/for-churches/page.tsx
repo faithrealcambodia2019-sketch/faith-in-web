@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: `For Churches & Ministries — ${site.name}`,
+  title: `For Churches & Ministries`,
   description:
     "Equip your church with modern digital discipleship tools, sermon media templates, coordinated prayer chains, and bilingual Scripture study tools.",
 };

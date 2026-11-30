@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { site } from "@/lib/site-content";
 import {
   ArrowRight,
   Palette,
@@ -9,7 +8,7 @@ import {
 } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: `Bilingual Bible Studio — ${site.name}`,
+  title: `Bilingual Bible Studio`,
   description:
     "Read and compare the Khmer Old Version 1954 beside English and other supported Bible languages with optimized Khmer typography.",
 };

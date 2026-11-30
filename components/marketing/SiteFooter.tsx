@@ -59,7 +59,7 @@ export function SiteFooter() {
           </div>
 
           <div className="flex items-center gap-6">
-            <span>&copy; {new Date().getFullYear()} {site.legalName}. All rights reserved.</span>
+            <span>&copy; {new Date().getFullYear()} {site.legalName} All rights reserved.</span>
             <div className="flex items-center gap-4">
               <Link href="/privacy" className="hover:text-charcoal-900 transition-colors">
                 Privacy

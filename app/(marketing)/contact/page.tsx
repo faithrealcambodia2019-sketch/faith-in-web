@@ -8,7 +8,7 @@ import {
 } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: `Contact & Support — ${site.name}`,
+  title: `Contact & Support`,
   description:
     "Get in touch with the Faith In team for general questions, support, church partnerships, testimony submissions, or feedback.",
 };

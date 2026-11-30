@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: `About Us & Mission — ${site.name}`,
+  title: `About Us & Mission`,
   description: "Learn about Faith In: our mission, our values, and our commitment to building a premier digital sanctuary for the global Church.",
 };
 
@@ -111,7 +111,7 @@ export default function AboutPage() {
       </section>
 
       {/* --- MISSION / VISION --- */}
-      <section className="py-10">
+      <section id="vision" className="py-10 scroll-mt-20">
         <div className="max-w-7xl mx-auto px-6">
           <div className="grid md:grid-cols-2 gap-8 items-start">
             <div className="bg-white rounded-lg shadow-[0_1px_2px_rgba(0,0,0,0.2)] p-6">
@@ -150,7 +150,7 @@ export default function AboutPage() {
       </section>
 
       {/* --- CORE VALUES --- */}
-      <section className="pb-10">
+      <section id="ethics" className="pb-10 scroll-mt-20">
         <div className="max-w-7xl mx-auto px-6">
           <div className="mb-6">
             <h2 className="text-xl font-bold tracking-tight text-[#050505]">Core Principles</h2>

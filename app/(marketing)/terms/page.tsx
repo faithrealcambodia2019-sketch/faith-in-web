@@ -3,7 +3,7 @@ import { site } from "@/lib/site-content";
 import { HeartHandshake } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: `Terms of Service — ${site.name}`,
+  title: `Terms of Service`,
   description:
     "Terms of service for Faith In: community guidelines, respectful Christian fellowship standards, and usage conditions.",
 };

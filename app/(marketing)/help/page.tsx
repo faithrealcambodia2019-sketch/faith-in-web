@@ -1,10 +1,11 @@
 import React from 'react';
 import { Search, ChevronDown, Settings, Key, UserCircle, Lock, ShieldAlert, Flag } from 'lucide-react';
 import type { Metadata } from 'next';
-import { site } from '@/lib/site-content';
 
 export const metadata: Metadata = {
-  title: `Help Center — ${site.name}`,
+  title: `Help Center`,
+  description:
+    "Get help with your Faith In account: signing in, privacy, safety settings, groups, and reporting problems.",
 };
 
 const sidebarItems = [

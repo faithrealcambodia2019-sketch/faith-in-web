@@ -3,7 +3,7 @@ import { site } from "@/lib/site-content";
 import { ShieldCheck, Lock, EyeOff, Ban, Mail, CalendarDays } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: `Privacy Policy — ${site.name}`,
+  title: `Privacy Policy`,
   description:
     "Our privacy policy explains how Faith In protects your spiritual journey, respects your data, and maintains an ad-free, secure Christian sanctuary.",
 };

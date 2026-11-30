@@ -158,7 +158,7 @@ export default async function FeedPage() {
             <Link className="hover:text-brand hover:underline" href="/privacy">Privacy</Link> · 
             <Link className="hover:text-brand hover:underline" href="/terms">Terms</Link>
           </p>
-          <p className="text-[11.5px] text-faint">Faith In Corporation © 2026</p>
+          <p className="text-[11.5px] text-faint">© 2026 Faith In Inc.</p>
         </footer>
       </aside>
     </>

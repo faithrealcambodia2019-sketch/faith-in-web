@@ -5,7 +5,7 @@ import { ContactsWidget } from "@/components/ContactsWidget";
 import { BookOpen, Headphones, Heart, Palette, Briefcase, Users, ArrowRight, ShieldCheck, Layers, Zap } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: `Features — ${site.name}`,
+  title: `Features`,
   description:
     "Explore all Faith In features: bilingual Khmer–English Bible study, spoken audio devotionals, global prayer sanctuary, scripture card designer, and Christian ministry jobs.",
 };
