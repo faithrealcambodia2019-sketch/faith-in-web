@@ -4680,3 +4680,71 @@ body[data-page="messaging"] .side-link:hover { background: var(--fb-hover); }
    so the conversation read as a hole in the pane. Messenger's thread area is
    white (and #242526 in dark), which is what --fb-surface already resolves to. */
 body[data-page="messaging"] [data-messages] { background: var(--fb-surface); }
+
+/* --- Sign-in front door (Nov 2026): classic two-column layout ------------ */
+body.fi-auth-locked, body.fi-logged-out, .fi-auth, .fi-auth.is-locked{ background:#f8fafc !important; }
+.fi-auth__top{
+  width:100%; max-width:1180px; margin:0 auto; padding:18px 32px;
+  display:flex; align-items:center; justify-content:space-between; gap:24px;
+  border-bottom:1px solid #e2e8f0;
+}
+.fi-auth__top .fi-auth__brand{ width:auto; max-width:none; margin:0; padding:0; font-size:26px; text-decoration:none; }
+.fi-auth__top .fi-auth__brand i{ font-size:19px; }
+.fi-auth__nav{ display:flex; gap:28px; }
+.fi-auth__nav a{ color:#475569; font-size:15px; font-weight:500; text-decoration:none; }
+.fi-auth__nav a:hover{ color:#0f172a; text-decoration:underline; }
+.fi-auth__main{
+  max-width:1180px; padding:56px 32px 48px;
+  display:grid; grid-template-columns:minmax(0,1fr) 460px; gap:72px; align-items:center;
+}
+.fi-auth__intro{ max-width:560px; margin:0; text-align:left; }
+.fi-auth__intro h1{
+  color:#0f172a; font-family:Georgia,Cambria,"Times New Roman",serif;
+  font-size:clamp(34px,4.2vw,50px); line-height:1.1; font-weight:700; letter-spacing:-.02em;
+}
+.fi-auth__intro .fi-auth__lead{ margin-top:20px; color:#475569; font-size:19px; line-height:1.6; }
+.fi-auth__intro .fi-auth__km{ margin-top:12px; color:#64748b; font-size:17px; line-height:1.7; font-family:var(--fi-font-khmer,"Koh Santepheap",serif); }
+.fi-auth__points{ margin:28px 0 0; padding:24px 0 0; list-style:none; border-top:1px solid #e2e8f0; display:grid; gap:12px; }
+.fi-auth__points li{ position:relative; padding-left:26px; color:#1e293b; font-size:16px; line-height:1.5; }
+.fi-auth__points li::before{
+  content:""; position:absolute; left:2px; top:6px; width:12px; height:7px;
+  border-left:2px solid #2f5bea; border-bottom:2px solid #2f5bea; transform:rotate(-45deg);
+}
+.fi-auth__card{
+  max-width:460px; padding:40px; border:1px solid #e2e8f0; border-radius:12px;
+  box-shadow:none;
+}
+.fi-auth__card h2{ font-size:28px; font-weight:700; }
+.fi-auth__subtitle{ font-size:16px; color:#64748b; }
+.fi-auth__form input:not([type="checkbox"]){ height:52px; font-size:16px; border-color:#cbd5e1; border-radius:8px; }
+.fi-auth__password button{ height:52px; }
+.fi-auth__primary,.fi-auth__social{ min-height:52px; border-radius:8px; }
+.fi-auth__footer{ max-width:1180px; padding:24px 32px; border-top:1px solid #e2e8f0; flex-wrap:wrap; justify-content:center; gap:10px 22px; }
+.fi-auth__footer a{ color:#64748b; }
+.dark .fi-auth__top, .dark .fi-auth__footer, .dark .fi-auth__points{ border-color:#334155; }
+.dark .fi-auth__nav a, .dark .fi-auth__intro .fi-auth__lead, .dark .fi-auth__points li{ color:#cbd5e1; }
+.dark body.fi-auth-locked, .dark body.fi-logged-out, .dark .fi-auth, .dark .fi-auth.is-locked{ background:#0f172a !important; }
+@media (max-width:959px){
+  .fi-auth__main{ grid-template-columns:1fr; gap:32px; padding:32px 20px 40px; justify-items:center; }
+  .fi-auth__intro{ max-width:560px; width:100%; }
+  .fi-auth__card{ width:100%; }
+}
+@media (max-width:767px){
+  .fi-auth__top{ padding:14px 16px; }
+  .fi-auth__top .fi-auth__brand{ font-size:23px; }
+  .fi-auth__nav{ gap:16px; }
+  .fi-auth__nav a{ font-size:14px; }
+  .fi-auth__nav a[href="/for-churches"]{ display:none; }
+  .fi-auth__main{ padding:24px 16px 32px; gap:24px; justify-content:stretch; }
+  .fi-auth__intro h1{ font-size:30px; }
+  .fi-auth__intro .fi-auth__lead{ margin-top:12px; font-size:16px; }
+  .fi-auth__intro .fi-auth__km{ font-size:15px; }
+  .fi-auth__points{ display:none; }
+  .fi-auth__card{ padding:28px 20px; }
+  .fi-auth__footer{ padding:20px 16px; font-size:13px; }
+}
+.fi-auth__divider{ margin:26px 0; }
+.fi-auth__divider::before,.fi-auth__divider::after{ content:""; flex:1; height:1px; background:#e2e8f0; }
+.fi-auth__social,.fi-auth__social--facebook,.fi-auth__social--phone{ border-color:#cbd5e1; color:#1e293b; }
+.fi-auth__social:hover,.fi-auth__social--facebook:hover,.fi-auth__social--phone:hover{ border-color:#94a3b8; background:#f8fafc; color:#0f172a; }
+.dark .fi-auth__social{ color:#f1f5f9; border-color:#475569; background:transparent; }

@@ -1,13 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { site } from "@/lib/site-content";
 import { EmailContactForm } from "@/components/marketing/EmailContactForm";
-import {
-  Users,
-  ArrowRight,
-  BookOpen,
-  Radio,
-} from "lucide-react";
+import { ButtonLink, Card, PageHero, Section, SectionHeading } from "@/components/marketing/ui";
 
 export const metadata: Metadata = {
   title: `For Churches & Ministries`,
@@ -15,104 +9,76 @@ export const metadata: Metadata = {
     "Equip your church with modern digital discipleship tools, sermon media templates, coordinated prayer chains, and bilingual Scripture study tools.",
 };
 
+const tools = [
+  {
+    title: "Congregation prayer chains",
+    body: "Gather prayer for sick members, missionary families and outreach, on private or moderated prayer boards.",
+  },
+  {
+    title: "Bilingual youth Bible study",
+    body: "Bridge the language gap between first-generation parents and diaspora youth with Khmer and English Scripture side by side.",
+  },
+  {
+    title: "Sermon audio and devotionals",
+    body: "Share short devotionals, pastor reflections and weekly announcements straight to members' phones.",
+  },
+];
+
+const steps = [
+  { n: "1", title: "Tell us about your church", body: "Send a short message using the form below." },
+  { n: "2", title: "We reply with next steps", body: "Our team gets back to you about getting your church started." },
+  { n: "3", title: "Invite your members", body: "Share one link. Members join free on any phone." },
+];
+
 export default function ForChurchesPage() {
   return (
-    <div className="fi-page">
-      {/* Hero */}
-      <section className="fi-hero pb-12">
-        <div className="fi-shell text-center max-w-3xl mx-auto space-y-4">
-          <span className="fi-eyebrow">Church Partnerships • សម្រាប់ក្រុមជំនុំ</span>
-          <h1 className="text-4xl sm:text-5xl font-black text-charcoal-900 tracking-tight leading-tight">
-            Digital discipleship tools for <span className="fi-hero-highlight">local churches.</span>
-          </h1>
-          <p className="text-lg text-charcoal-600 leading-relaxed">
-            Empower your congregation throughout the week. Connect youth, families, and diaspora members through bilingual Scripture study, shared prayer chains, and uplifting media.
-          </p>
+    <>
+      <PageHero
+        khmer="សម្រាប់ក្រុមជំនុំ"
+        title="Discipleship tools for your church, all week long."
+        intro="Connect youth, families and members abroad through bilingual Scripture study, shared prayer and encouraging media. Free for every church."
+      >
+        <ButtonLink href="#partner-form" arrow>Partner with us</ButtonLink>
+        <ButtonLink href="/contact" variant="secondary">Talk to our team</ButtonLink>
+      </PageHero>
 
-          <div className="pt-4 flex flex-wrap items-center justify-center gap-3">
-            <a href="#partner-form" className="fi-btn fi-btn--primary">
-              <span>Partner Your Church</span>
-              <ArrowRight className="w-4 h-4" />
-            </a>
-            <Link href="/contact" className="fi-btn fi-btn--secondary">
-              <span>Schedule a Call</span>
-            </Link>
-          </div>
+      <Section tone="muted">
+        <SectionHeading
+          khmer="ឧបករណ៍បម្រើការ"
+          title="How Faith In supports your congregation"
+          intro="Tools that build personal spiritual habits and support pastoral care beyond Sunday morning."
+        />
+        <div className="grid gap-5 md:grid-cols-3">
+          {tools.map((t) => (
+            <Card key={t.title} title={t.title}>
+              {t.body}
+            </Card>
+          ))}
         </div>
-      </section>
+      </Section>
 
-      {/* Solutions Grid */}
-      <section className="fi-section fi-section--subtle">
-        <div className="fi-shell">
-          <div className="fi-head">
-            <span className="fi-eyebrow">Ministry Toolkit • ឧបករណ៍បម្រើការ</span>
-            <h2>How Faith In equips your congregation</h2>
-            <p>
-              Tools built to strengthen personal spiritual habits and foster authentic pastoral care beyond Sunday mornings.
-            </p>
-          </div>
+      <Section>
+        <SectionHeading title="Three simple steps" />
+        <ol className="grid gap-5 md:grid-cols-3">
+          {steps.map((s) => (
+            <li key={s.n} className="border-t-2 border-brand-500 pt-5">
+              <span className="text-sm font-semibold text-brand-600">Step {s.n}</span>
+              <h3 className="mt-2 text-lg font-semibold text-charcoal-900">{s.title}</h3>
+              <p className="mt-1 text-[15px] leading-relaxed text-charcoal-600">{s.body}</p>
+            </li>
+          ))}
+        </ol>
+      </Section>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {/* Tool 1 */}
-            <div className="fi-card space-y-4">
-              <div className="w-12 h-12 rounded-2xl bg-[#E9EFFE] border border-[#C9D8FC] text-[#1E40AF] flex items-center justify-center shadow-xs">
-                <Users className="w-6 h-6" />
-              </div>
-              <h3 className="text-xl font-extrabold text-charcoal-900">
-                Congregation Prayer Chains
-              </h3>
-              <p className="text-sm text-charcoal-600 leading-relaxed">
-                Mobilize intercession for sick members, missionary families, and community outreach with private or moderated prayer boards.
-              </p>
-            </div>
-
-            {/* Tool 2 */}
-            <div className="fi-card space-y-4">
-              <div className="w-12 h-12 rounded-2xl bg-[#E9EFFE] border border-[#C9D8FC] text-[#2F5BEA] flex items-center justify-center shadow-xs">
-                <BookOpen className="w-6 h-6" />
-              </div>
-              <h3 className="text-xl font-extrabold text-charcoal-900">
-                Bilingual Youth Bible Study
-              </h3>
-              <p className="text-sm text-charcoal-600 leading-relaxed">
-                Bridge language gaps between first-generation parents and diaspora youth with aligned Khmer and English parallel Scriptures.
-              </p>
-            </div>
-
-            {/* Tool 3 */}
-            <div className="fi-card space-y-4">
-              <div className="w-12 h-12 rounded-2xl bg-[#ECFDF5] border border-[#D1FAE5] text-[#059669] flex items-center justify-center shadow-xs">
-                <Radio className="w-6 h-6" />
-              </div>
-              <h3 className="text-xl font-extrabold text-charcoal-900">
-                Sermon Audio &amp; Devotionals
-              </h3>
-              <p className="text-sm text-charcoal-600 leading-relaxed">
-                Share short audio devotionals, pastor reflections, and weekly announcements with members directly through their mobile web app.
-              </p>
-            </div>
-          </div>
+      <Section id="partner-form" tone="muted">
+        <div className="mx-auto max-w-2xl rounded-lg border border-charcoal-200 bg-white p-6 sm:p-10">
+          <SectionHeading
+            title="Connect your church with Faith In"
+            intro="Tell us about your ministry. Your email app will open with the message ready for you to check and send."
+          />
+          <EmailContactForm destination={site.contactEmail} variant="church" />
         </div>
-      </section>
-
-      {/* Partner Inquiry Form Section */}
-      <section id="partner-form" className="fi-section">
-        <div className="fi-shell">
-          <div className="max-w-2xl mx-auto bg-white border border-[#EAE7DC] rounded-3xl p-6 sm:p-10 shadow-lg space-y-6">
-            <div className="text-center space-y-2">
-              <span className="fi-eyebrow">Get In Touch</span>
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-charcoal-900">
-                Connect your church with Faith In
-              </h2>
-              <p className="text-sm text-charcoal-600">
-                Tell us about your ministry and prepare an email for the Faith In team.
-              </p>
-            </div>
-
-            <EmailContactForm destination={site.contactEmail} variant="church" />
-          </div>
-        </div>
-      </section>
-    </div>
+      </Section>
+    </>
   );
 }

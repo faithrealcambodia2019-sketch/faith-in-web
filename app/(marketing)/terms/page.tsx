@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { site } from "@/lib/site-content";
+import { PageHero } from "@/components/marketing/ui";
 import { HeartHandshake } from "lucide-react";
 
 export const metadata: Metadata = {
@@ -10,23 +11,17 @@ export const metadata: Metadata = {
 
 export default function TermsPage() {
   return (
-    <div className="fi-page">
-      <section className="fi-hero pb-8">
-        <div className="fi-shell fi-shell--narrow text-center space-y-3">
-          <span className="fi-eyebrow">Terms &amp; Community Standards</span>
-          <h1 className="text-4xl sm:text-5xl font-black text-charcoal-900 tracking-tight">
-            Terms of Service
-          </h1>
-          <p className="text-sm text-charcoal-500">
-            Last revised: August 2026 • Effective immediately
-          </p>
-        </div>
-      </section>
+    <>
+      <PageHero
+        khmer="លក្ខខណ្ឌប្រើប្រាស់"
+        title="Terms of Service"
+        intro="The rules for using Faith In and taking part in the community. Last revised August 2026."
+      />
 
-      <section className="fi-section pt-0">
+      <section className="bg-charcoal-50 border-b border-charcoal-200 py-14 sm:py-16">
         <div className="fi-shell fi-shell--narrow space-y-8">
           {/* Summary Callout */}
-          <div className="bg-[#FAF9F5] border border-[#EAE7DC] rounded-3xl p-6 sm:p-8 space-y-3">
+          <div className="bg-white border border-charcoal-200 rounded-lg p-6 sm:p-8 space-y-3">
             <div className="flex items-center gap-2 text-sm font-extrabold text-charcoal-900">
               <HeartHandshake className="w-5 h-5 text-[#2F5BEA]" />
               <span>Sanctuary Covenant</span>
@@ -37,7 +32,7 @@ export default function TermsPage() {
           </div>
 
           {/* Terms Content */}
-          <div className="bg-white border border-[#EAE7DC] rounded-3xl p-8 sm:p-12 space-y-8 text-charcoal-700 leading-relaxed text-sm">
+          <div className="bg-white border border-charcoal-200 rounded-lg p-8 sm:p-12 space-y-8 text-charcoal-700 leading-relaxed text-sm">
             <div className="space-y-3">
               <h2 className="text-xl font-extrabold text-charcoal-900">
                 1. Acceptance of Terms
@@ -94,6 +89,6 @@ export default function TermsPage() {
           </div>
         </div>
       </section>
-    </div>
+    </>
   );
 }

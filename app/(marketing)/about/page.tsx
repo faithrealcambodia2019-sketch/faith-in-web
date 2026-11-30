@@ -1,48 +1,37 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { site } from "@/lib/site-content";
-import {
-  ArrowRight,
-  BookOpen,
-  Globe,
-  Shield,
-  CheckCircle2,
-  Target,
-  Building,
-} from "lucide-react";
+import { Check } from "lucide-react";
+import { ButtonLink, Card, CtaBand, PageHero, Section, SectionHeading } from "@/components/marketing/ui";
 
 export const metadata: Metadata = {
   title: `About Us & Mission`,
-  description: "Learn about Faith In: our mission, our values, and our commitment to building a premier digital sanctuary for the global Church.",
+  description:
+    "Learn about Faith In: our mission, our values, and our commitment to building a premier digital sanctuary for the global Church.",
 };
 
 const stats = [
   { label: "Founded", value: "2019" },
   { label: "Languages", value: "Khmer & English" },
-  { label: "Pricing", value: "100% Free" },
-  { label: "Ads", value: "Zero" },
+  { label: "Pricing", value: "Free" },
+  { label: "Advertising", value: "None" },
 ];
 
 const values = [
   {
-    icon: BookOpen,
-    title: "Biblically Grounded",
+    title: "Biblically grounded",
     description: "Every feature and community guideline is rooted in the authority of Scripture and historic Christian orthodoxy.",
   },
   {
-    icon: Globe,
-    title: "Global Diaspora",
+    title: "Serving the diaspora",
     description: "Connecting believers across borders, from Southeast Asia to the US, Europe, and Australia.",
   },
   {
-    icon: Shield,
-    title: "Data Privacy",
+    title: "Private by design",
     description: "We never sell user data, track for advertising, or employ manipulative algorithms.",
   },
   {
-    icon: Target,
-    title: "Mission-Driven",
-    description: "Our primary metric of success is spiritual growth, not screen time or daily active users.",
+    title: "Mission-driven",
+    description: "Our measure of success is spiritual growth, not screen time or daily active users.",
   },
 ];
 
@@ -56,7 +45,7 @@ const beliefs = [
     description: "The 66 books of the Bible are the inspired, infallible, and authoritative Word of God.",
   },
   {
-    title: "Salvation by Grace",
+    title: "Salvation by grace",
     description: "Salvation is a free gift from God, received through faith alone in Jesus Christ.",
   },
   {
@@ -67,162 +56,106 @@ const beliefs = [
 
 export default function AboutPage() {
   return (
-    <div className="min-h-screen bg-[#F0F2F5] text-[#050505] font-sans selection:bg-[#E9EFFE] selection:text-[#2F5BEA]">
+    <>
+      <PageHero
+        khmer="អំពីយើង"
+        title="A digital home for the global Church."
+        intro="Faith In is a bilingual platform for spiritual growth, Scripture study and genuine Christian community, for Khmer and English speakers wherever they live."
+      >
+        <ButtonLink href={site.appPath} arrow>Join Faith In</ButtonLink>
+        <ButtonLink href="/contact" variant="secondary">Contact the team</ButtonLink>
+      </PageHero>
 
-      {/* --- HERO SECTION --- */}
-      <section className="relative pt-12 pb-10 lg:pt-16 lg:pb-12 bg-white border-b border-[#DADDE1]">
-        <div className="max-w-7xl mx-auto px-6 relative z-10">
-          <div className="max-w-3xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#E4E6EB] text-[#65676B] text-xs font-semibold tracking-wide uppercase mb-6">
-              <Building className="w-3.5 h-3.5" />
-              <span>About Faith In</span>
+      <section className="border-b border-charcoal-200 bg-white">
+        <dl className="fi-shell grid grid-cols-2 md:grid-cols-4">
+          {stats.map((stat, idx) => (
+            <div
+              key={stat.label}
+              className={`py-8 ${idx % 2 === 1 ? "pl-6 border-l border-charcoal-200" : ""} ${idx >= 2 ? "border-t border-charcoal-200 md:border-t-0" : ""} md:pl-6 ${idx === 0 ? "md:pl-0" : "md:border-l md:border-charcoal-200"}`}
+            >
+              <dt className="text-[13px] font-medium text-charcoal-500">{stat.label}</dt>
+              <dd className="mt-2 text-2xl font-bold tracking-tight text-charcoal-900">{stat.value}</dd>
             </div>
-            <h1 className="text-3xl md:text-4xl font-bold tracking-tight text-[#050505] leading-tight">
-              Building a Digital Sanctuary for the Global Church.
-            </h1>
-            <p className="mt-4 text-[15px] text-[#65676B] leading-relaxed max-w-2xl">
-              Faith In is a premium, bilingual platform engineered to foster deep spiritual growth, reverent Scripture study, and authentic community for Khmer and English speakers worldwide.
-            </p>
-            <div className="mt-8 flex flex-wrap items-center gap-3">
-              <Link href={site.appPath} className="inline-flex items-center justify-center gap-2 px-4 h-9 rounded-md bg-[#2F5BEA] text-white text-[15px] font-semibold hover:bg-[#2549C9] transition-colors">
-                <span>View Platform</span>
-                <ArrowRight className="w-4 h-4" />
-              </Link>
-              <Link href="/contact" className="inline-flex items-center justify-center gap-2 px-4 h-9 rounded-md bg-[#E4E6EB] text-[#050505] text-[15px] font-semibold hover:brightness-95 transition-all">
-                <span>Contact Ministry</span>
-              </Link>
-            </div>
-          </div>
-        </div>
+          ))}
+        </dl>
       </section>
 
-      {/* --- METRICS / STATS --- */}
-      <section className="pt-4">
-        <div className="max-w-7xl mx-auto px-6">
-          <div className="grid grid-cols-2 md:grid-cols-4 divide-x divide-[#CED0D4] bg-white rounded-lg shadow-[0_1px_2px_rgba(0,0,0,0.2)] overflow-hidden">
-            {stats.map((stat, idx) => (
-              <div key={idx} className="p-6 text-center">
-                <div className="text-2xl font-bold text-[#050505]">{stat.value}</div>
-                <div className="mt-1 text-[13px] font-medium text-[#65676B] uppercase tracking-wide">{stat.label}</div>
-              </div>
+      <Section id="vision" tone="muted">
+        <div className="grid items-start gap-10 lg:grid-cols-2 lg:gap-16">
+          <div>
+            <SectionHeading title="Quiet reflection and real fellowship, in one place." />
+            <div className="-mt-4 space-y-4 text-[17px] leading-relaxed text-charcoal-600">
+              <p>
+                Social media is loud and commercial. Believers deserve a dedicated space for quiet reflection and
+                meaningful fellowship.
+              </p>
+              <p>
+                Our mission is to provide a carefully designed, distraction-free place where the Word of God is central
+                and every conversation is marked by grace and truth.
+              </p>
+              <p>
+                We bridge Khmer and English so language is never a barrier to good theological resources or to
+                connecting with the wider body of Christ.
+              </p>
+            </div>
+          </div>
+          <figure className="rounded-lg border border-charcoal-200 bg-white p-8">
+            <p className="text-[13px] font-semibold text-brand-600">Our foundation verse</p>
+            <blockquote className="mt-4 font-serif text-2xl leading-snug text-charcoal-900">
+              &ldquo;For God so loved the world, that he gave his only Son, that whoever believes in him should not
+              perish but have eternal life.&rdquo;
+            </blockquote>
+            <figcaption className="mt-6 border-t border-charcoal-100 pt-4 text-sm font-medium text-charcoal-600">
+              John 3:16 <span className="font-khmer text-charcoal-500">· យ៉ូហាន ៣:១៦</span>
+            </figcaption>
+          </figure>
+        </div>
+      </Section>
+
+      <Section id="ethics">
+        <SectionHeading
+          title="How we build and look after the community"
+          intro="The guidelines behind every feature we ship and every decision we make about the community."
+        />
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {values.map((val) => (
+            <Card key={val.title} title={val.title}>
+              {val.description}
+            </Card>
+          ))}
+        </div>
+      </Section>
+
+      <Section tone="muted">
+        <div className="grid gap-10 lg:grid-cols-12 lg:gap-16">
+          <div className="lg:col-span-4">
+            <SectionHeading
+              title="What we believe"
+              intro="We stand within historic Christian orthodoxy and hold to the essential truths of the biblical Gospel."
+            />
+          </div>
+          <ul className="divide-y divide-charcoal-200 rounded-lg border border-charcoal-200 bg-white lg:col-span-8">
+            {beliefs.map((belief) => (
+              <li key={belief.title} className="flex gap-4 p-6">
+                <Check className="mt-0.5 h-5 w-5 shrink-0 text-brand-600" aria-hidden="true" />
+                <div>
+                  <h3 className="text-base font-semibold text-charcoal-900">{belief.title}</h3>
+                  <p className="mt-1 text-[15px] leading-relaxed text-charcoal-600">{belief.description}</p>
+                </div>
+              </li>
             ))}
-          </div>
+          </ul>
         </div>
-      </section>
+      </Section>
 
-      {/* --- MISSION / VISION --- */}
-      <section id="vision" className="py-10 scroll-mt-20">
-        <div className="max-w-7xl mx-auto px-6">
-          <div className="grid md:grid-cols-2 gap-8 items-start">
-            <div className="bg-white rounded-lg shadow-[0_1px_2px_rgba(0,0,0,0.2)] p-6">
-              <h2 className="text-xl font-bold tracking-tight text-[#050505]">Our Mission</h2>
-              <p className="mt-3 text-[15px] text-[#65676B] leading-relaxed">
-                In an era dominated by noisy algorithms and commercialized social media, believers lack a dedicated space for quiet reflection and meaningful fellowship.
-              </p>
-              <p className="mt-3 text-[15px] text-[#65676B] leading-relaxed">
-                Our mission is to provide a meticulously designed, distraction-free environment where the Word of God is central, and community interactions are marked by grace and truth.
-              </p>
-
-              <div className="mt-6 p-4 bg-[#F0F2F5] rounded-lg">
-                <h3 className="text-[15px] font-semibold text-[#050505] flex items-center gap-2">
-                  <Globe className="w-4 h-4 text-[#2F5BEA]" />
-                  Bilingual Integration
-                </h3>
-                <p className="mt-2 text-[13px] text-[#65676B] leading-relaxed">
-                  We seamlessly bridge Khmer and English, ensuring that language is never a barrier to accessing high-quality theological resources or connecting with the global body of Christ.
-                </p>
-              </div>
-            </div>
-            <div>
-              <div className="bg-white rounded-lg p-6 shadow-[0_1px_2px_rgba(0,0,0,0.2)]">
-                <div className="w-12 h-12 bg-[#2F5BEA] text-white rounded-lg flex items-center justify-center font-bold text-xl mb-5">FI</div>
-                <h3 className="text-lg font-bold text-[#050505] mb-2">The Foundation Verse</h3>
-                <blockquote className="text-[17px] italic text-[#050505] leading-relaxed">
-                  &ldquo;For God so loved the world, that he gave his only Son, that whoever believes in him should not perish but have eternal life.&rdquo;
-                </blockquote>
-                <div className="mt-4 text-[13px] font-semibold text-[#2F5BEA] uppercase tracking-wide">
-                  John 3:16 • យ៉ូហាន ៣:១៦
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* --- CORE VALUES --- */}
-      <section id="ethics" className="pb-10 scroll-mt-20">
-        <div className="max-w-7xl mx-auto px-6">
-          <div className="mb-6">
-            <h2 className="text-xl font-bold tracking-tight text-[#050505]">Core Principles</h2>
-            <p className="mt-2 text-[15px] text-[#65676B] max-w-2xl">
-              The operational and philosophical guidelines that dictate how we build features and manage our community.
-            </p>
-          </div>
-
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
-            {values.map((val, idx) => {
-              const Icon = val.icon;
-              return (
-                <div key={idx} className="bg-white p-5 rounded-lg shadow-[0_1px_2px_rgba(0,0,0,0.2)]">
-                  <div className="w-10 h-10 rounded-full bg-[#E9EFFE] flex items-center justify-center mb-4">
-                    <Icon className="w-5 h-5 text-[#2F5BEA]" />
-                  </div>
-                  <h3 className="text-[15px] font-bold text-[#050505]">{val.title}</h3>
-                  <p className="mt-2 text-[13px] text-[#65676B] leading-relaxed">{val.description}</p>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* --- STATEMENT OF FAITH --- */}
-      <section className="pb-10">
-        <div className="max-w-7xl mx-auto px-6">
-          <div className="grid md:grid-cols-12 gap-6">
-            <div className="md:col-span-4">
-              <h2 className="text-xl font-bold tracking-tight text-[#050505]">Statement of Faith</h2>
-              <p className="mt-2 text-[15px] text-[#65676B]">
-                We stand firmly within the stream of historic Christian orthodoxy, holding to the essential truths of the biblical Gospel.
-              </p>
-            </div>
-            <div className="md:col-span-8">
-              <div className="bg-white rounded-lg shadow-[0_1px_2px_rgba(0,0,0,0.2)] px-6 divide-y divide-[#CED0D4]">
-                {beliefs.map((belief, idx) => (
-                  <div key={idx} className="py-5">
-                    <h3 className="text-[15px] font-bold text-[#050505] flex items-center gap-3">
-                      <CheckCircle2 className="w-5 h-5 text-[#2F5BEA]" />
-                      {belief.title}
-                    </h3>
-                    <p className="mt-2 text-[13px] text-[#65676B] leading-relaxed pl-8">{belief.description}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* --- CTA SECTION --- */}
-      <section className="pb-12">
-        <div className="max-w-7xl mx-auto px-6">
-          <div className="bg-white rounded-lg shadow-[0_1px_2px_rgba(0,0,0,0.2)] px-6 py-10 text-center">
-            <h2 className="text-xl md:text-2xl font-bold tracking-tight text-[#050505]">Partner with our Ministry</h2>
-            <p className="mt-3 text-[15px] text-[#65676B] max-w-2xl mx-auto">
-              Whether you are a church leader looking for digital discipleship tools, or a believer seeking a reverent online community, we invite you to join us.
-            </p>
-            <div className="mt-6 flex justify-center gap-3">
-              <Link href="/contact" className="inline-flex items-center justify-center px-4 h-9 rounded-md bg-[#E4E6EB] text-[#050505] text-[15px] font-semibold hover:brightness-95 transition-all">
-                Contact Us
-              </Link>
-              <Link href={site.appPath} className="inline-flex items-center justify-center px-4 h-9 rounded-md bg-[#2F5BEA] text-white text-[15px] font-semibold hover:bg-[#2549C9] transition-colors">
-                Open App
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
-
-    </div>
+      <div className="pt-16 sm:pt-20 bg-white" />
+      <CtaBand
+        title="Partner with our ministry"
+        intro="Whether you lead a church and need discipleship tools, or you are looking for a reverent online community, you are welcome here."
+      >
+        <ButtonLink href={site.appPath} variant="light" arrow>Join Faith In</ButtonLink>
+        <ButtonLink href="/for-churches" variant="primary">For churches</ButtonLink>
+      </CtaBand>
+    </>
   );
 }

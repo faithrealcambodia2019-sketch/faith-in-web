@@ -29,9 +29,21 @@
     host.id = 'fi-auth';
     host.className = 'fi-auth hidden';
     host.innerHTML = `<div class="fi-auth__page" role="dialog" aria-modal="true" aria-labelledby="fi-auth-title">
-      <header class="fi-auth__brand"><span>FaithIn</span><i class="fa-solid fa-globe" aria-hidden="true"></i></header>
+      <header class="fi-auth__top">
+        <a class="fi-auth__brand" href="/" aria-label="Faith In home"><span>FaithIn</span><i class="fa-solid fa-globe" aria-hidden="true"></i></a>
+        <nav class="fi-auth__nav" aria-label="About Faith In"><a href="/features">Features</a><a href="/for-churches">For Churches</a><a href="/about">About</a></nav>
+      </header>
       <main class="fi-auth__main">
-        <div class="fi-auth__intro"><h1>Welcome to your professional<br>faith community</h1><p>Connect with believers, discover ministry opportunities, and grow your professional network.</p></div>
+        <div class="fi-auth__intro">
+          <h1>A home for faith, prayer and Scripture.</h1>
+          <p class="fi-auth__lead">Join Christians in Cambodia and around the world. Read the Bible in Khmer and English, share prayer requests and encourage one another.</p>
+          <p class="fi-auth__km" lang="km">សហគមន៍គ្រីស្ទាន សម្រាប់ការអធិស្ឋាន និងព្រះបន្ទូល</p>
+          <ul class="fi-auth__points">
+            <li>Khmer and English Bible, side by side</li>
+            <li>Prayer wall and encouraging posts</li>
+            <li>Free, no ads, and your data is never sold</li>
+          </ul>
+        </div>
         <section class="fi-auth__card">
           <button class="fi-auth__close" data-auth-close aria-label="Close sign in"><i class="fa-solid fa-xmark"></i></button>
 
@@ -65,7 +77,7 @@
 
           <div data-auth-view="signin">
             <h2 id="fi-auth-title">Sign in</h2>
-            <p class="fi-auth__subtitle">Stay updated on your professional world.</p>
+            <p class="fi-auth__subtitle">Welcome back. Sign in to continue.</p>
             <form data-auth-form="signin" class="fi-auth__form">
               <label class="sr-only" for="fi-signin-email">Email address</label>
               <input id="fi-signin-email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="Email address" required>
@@ -229,7 +241,7 @@
           </div>
         </section>
       </main>
-      <footer class="fi-auth__footer"><span>FaithIn © 2026</span><a href="/privacy">Privacy</a><a href="/terms">Terms</a></footer>
+      <footer class="fi-auth__footer"><span>© 2026 Faith In Inc.</span><a href="/about">About</a><a href="/help">Help</a><a href="/contact">Contact</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></footer>
     </div>`;
     document.body.appendChild(host);
     let verificationEmail = '';

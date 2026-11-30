@@ -1,45 +1,28 @@
 import Link from "next/link";
 import { site, footerNav } from "@/lib/site-content";
-import { Heart, Shield } from "lucide-react";
 import { BrandWordmark } from "./BrandWordmark";
 
 export function SiteFooter() {
   return (
-    <footer className="fi-footer">
-      <div className="fi-shell">
-        <div className="fi-footer__grid">
-          {/* Brand & Mission Column */}
-          <div className="space-y-4">
-            <Link href="/" className="fi-logo group" aria-label={`${site.name} Homepage`}>
+    <footer className="border-t border-charcoal-200 bg-charcoal-50">
+      <div className="fi-shell py-14">
+        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_repeat(4,1fr)]">
+          <div className="sm:col-span-2 lg:col-span-1">
+            <Link href="/" aria-label={`${site.name} home`}>
               <BrandWordmark textClassName="text-xl" />
             </Link>
-
-            <p className="text-sm leading-relaxed text-charcoal-600 max-w-sm">
-              Discover hope, purpose, and faith for your journey. A reverent, modern sanctuary
-              for bilingual Scripture study, encouraging audio blessings, prayer fellowship, and
-              Christian community worldwide.
+            <p className="mt-4 max-w-xs text-sm leading-relaxed text-charcoal-600">
+              A free, ad-free Christian community for Scripture, prayer and fellowship, in Khmer and English.
             </p>
-
-            <div className="pt-2 flex items-center gap-3 text-xs text-charcoal-500 font-medium">
-              <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white border border-[#EAE7DC]">
-                <Shield className="w-3.5 h-3.5 text-[#059669]" />
-                <span>Private & Ad-Free</span>
-              </span>
-              <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white border border-[#EAE7DC]">
-                <Heart className="w-3.5 h-3.5 text-[#2F5BEA]" />
-                <span>100% Free Forever</span>
-              </span>
-            </div>
           </div>
 
-          {/* Dynamic Navigation Columns */}
           {footerNav.map((col) => (
-            <div key={col.title} className="fi-footer__col">
-              <h4>{col.title}</h4>
-              <ul>
+            <div key={col.title}>
+              <h2 className="text-sm font-semibold text-charcoal-900">{col.title}</h2>
+              <ul className="mt-4 space-y-3">
                 {col.links.map((link) => (
                   <li key={link.label}>
-                    <Link href={link.href} className="hover:text-charcoal-900 transition-colors">
+                    <Link href={link.href} className="text-sm text-charcoal-600 hover:text-charcoal-900 hover:underline">
                       {link.label}
                     </Link>
                   </li>
@@ -49,29 +32,13 @@ export function SiteFooter() {
           ))}
         </div>
 
-        {/* Inspirational Scripture Quote & Bottom Bar */}
-        <div className="mt-8 pt-6 pb-2 border-t border-[#EAE7DC]/60 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-charcoal-500">
-          <div className="flex items-center gap-2 text-center md:text-left">
-            <span className="font-serif italic text-charcoal-700">
-              «ដ្បិតព្រះទ្រង់ស្រឡាញ់មនុស្សលោក ដល់ម៉្លេះបានជាទ្រង់ប្រទានព្រះរាជបុត្រាទ្រង់តែ១»
-            </span>
-            <span className="font-semibold text-[#2F5BEA]">— យ៉ូហាន ៣:១៦</span>
-          </div>
-
-          <div className="flex items-center gap-6">
-            <span>&copy; {new Date().getFullYear()} {site.legalName} All rights reserved.</span>
-            <div className="flex items-center gap-4">
-              <Link href="/privacy" className="hover:text-charcoal-900 transition-colors">
-                Privacy
-              </Link>
-              <Link href="/terms" className="hover:text-charcoal-900 transition-colors">
-                Terms
-              </Link>
-              <Link href="/contact" className="hover:text-charcoal-900 transition-colors">
-                Contact
-              </Link>
-            </div>
-          </div>
+        <div className="mt-12 flex flex-col gap-4 border-t border-charcoal-200 pt-6 text-sm text-charcoal-500 md:flex-row md:items-center md:justify-between">
+          <p>
+            &copy; {new Date().getFullYear()} {site.legalName} All rights reserved.
+          </p>
+          <p className="font-khmer text-charcoal-600">
+            «ដ្បិតព្រះទ្រង់ស្រឡាញ់មនុស្សលោក ដល់ម៉្លេះបានជាទ្រង់ប្រទានព្រះរាជបុត្រាទ្រង់តែ១» — យ៉ូហាន ៣:១៦
+          </p>
         </div>
       </div>
     </footer>

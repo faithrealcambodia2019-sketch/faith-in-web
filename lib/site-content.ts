@@ -32,7 +32,7 @@ export type NavLink = {
 
 export const primaryNav: NavLink[] = [
   { href: "/features", label: "Features" },
-  { href: "/bible-study", label: "Bible Study" },
+  { href: "/bible", label: "Bible" },
   { href: "/for-churches", label: "For Churches" },
   { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },
@@ -43,35 +43,35 @@ export const footerNav: { title: string; links: NavLink[] }[] = [
     title: "Platform",
     links: [
       { href: "/features", label: "All Features" },
-      { href: "/bible-study", label: "Bilingual Bible Studio" },
-      { href: "/for-churches", label: "Church Ministry Toolkit" },
-      { href: "/app", label: "Community Web App" },
+      { href: "/bible", label: "Bible" },
+      { href: "/for-churches", label: "For Churches" },
+      { href: "/help", label: "Help Center" },
     ],
   },
   {
-    title: "Journey & Community",
+    title: "Community",
     links: [
       { href: "/app", label: "Prayer Wall" },
       { href: "/app", label: "Audio Blessings" },
-      { href: "/jobs", label: "Christian Jobs & Ministry" },
-      { href: "/about#vision", label: "Our Faith & Vision" },
+      { href: "/jobs", label: "Jobs & Ministry" },
+      { href: "/about#vision", label: "Our Mission" },
     ],
   },
   {
-    title: "Company & Support",
+    title: "Company",
     links: [
       { href: "/about", label: "About Faith In" },
-      { href: "/contact", label: "Talk to Our Team" },
+      { href: "/contact", label: "Contact" },
       { href: "/for-churches", label: "Church Partnerships" },
-      { href: "mailto:support@faithin.co", label: "Help & Support" },
+      { href: "/about#ethics", label: "Our Principles" },
     ],
   },
   {
-    title: "Privacy & Standards",
+    title: "Legal",
     links: [
       { href: "/privacy", label: "Privacy Policy" },
       { href: "/terms", label: "Terms of Service" },
-      { href: "/about#ethics", label: "Safety & Community Guardrails" },
+      { href: "/help", label: "Help Center" },
     ],
   },
 ];
@@ -157,7 +157,7 @@ export const features: Feature[] = [
     khmerTitle: "ព្រះគម្ពីរ ខ្មែរ–អង់គ្លេស",
     summary: "Side-by-side Khmer Standard Version and English Bible with tailored Khmer font rendering.",
     detail:
-      "Read Scripture with optimized line heights, syllable break handling, instant cross-references, and verse-by-verse translation alignment tailored for bilingual speakers and learners.",
+      "Read Khmer and English Scripture side by side, verse by verse, with clear type that is comfortable for bilingual readers and learners.",
     icon: "book-open",
     category: "Scripture",
     badge: "Essential",
@@ -168,7 +168,7 @@ export const features: Feature[] = [
     khmerTitle: "សហគមន៍ចែករំលែក",
     summary: "A clean, peaceful feed for testimonies, life updates, reflections, and spiritual blessings.",
     detail:
-      "Free from political outrage, algorithmic noise, and intrusive ads. Designed for heartfelt encouragement, respectful discussions, and shared praise.",
+      "A feed without ads or outrage, made for encouragement, respectful conversation and shared praise.",
     icon: "heart-handshake",
     category: "Fellowship",
     badge: "Popular",
@@ -179,7 +179,7 @@ export const features: Feature[] = [
     khmerTitle: "បន្ទប់អធិស្ឋាន",
     summary: "Share your burdens and celebrate answered prayers with compassionate Christians worldwide.",
     detail:
-      "Post prayer requests publicly or anonymously. Click 'I prayed for you' to let believers know they are not walking alone in their struggles.",
+      "Share prayer requests openly or anonymously. Tap “I prayed for this” so others know they are not alone.",
     icon: "hands-praying",
     category: "Fellowship",
     badge: "Live",
@@ -190,7 +190,7 @@ export const features: Feature[] = [
     khmerTitle: "ព្រះពរជាសម្លេង",
     summary: "Listen to high-definition spoken blessings, morning devotions, and peaceful reflections.",
     detail:
-      "Immerse your spirit in spoken Scripture and gentle worship audio tracks, recorded in gentle Khmer and English voices to start and end your day in tranquility.",
+      "Listen to spoken Scripture and short blessings in Khmer and English to start and end your day.",
     icon: "headphones",
     category: "Growth",
     badge: "Popular",
@@ -201,7 +201,7 @@ export const features: Feature[] = [
     khmerTitle: "រចនារូបភាពព្រះបន្ទូល",
     summary: "Transform favorite Bible verses into breathtaking visual cards for Telegram, Instagram, and Facebook.",
     detail:
-      "Choose elegant typography, background wallpapers, and custom layouts designed specifically to respect Khmer vowel/consonant rendering rules.",
+      "Make Scripture cards to share, with backgrounds and layouts that display Khmer text correctly.",
     icon: "palette",
     category: "Growth",
     badge: "New",
@@ -212,7 +212,7 @@ export const features: Feature[] = [
     khmerTitle: "ឱកាសការងារគ្រីស្ទបរិស័ទ",
     summary: "Find purposeful career opportunities with faith-based organizations, churches, and NGOs.",
     detail:
-      "Connect mission-minded professionals with Christian employers, educational institutions, translation teams, and non-profit ministries.",
+      "Find and post jobs with churches, Christian schools, translation teams and ministries.",
     icon: "briefcase",
     category: "Ministry",
     badge: "Live",

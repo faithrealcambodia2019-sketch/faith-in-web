@@ -1,6 +1,7 @@
-import React from 'react';
-import { Search, ChevronDown, Settings, Key, UserCircle, Lock, ShieldAlert, Flag } from 'lucide-react';
-import type { Metadata } from 'next';
+import type { Metadata } from "next";
+import Link from "next/link";
+import { faqs, site } from "@/lib/site-content";
+import { ButtonLink, PageHero, Section, SectionHeading } from "@/components/marketing/ui";
 
 export const metadata: Metadata = {
   title: `Help Center`,
@@ -8,123 +9,88 @@ export const metadata: Metadata = {
     "Get help with your Faith In account: signing in, privacy, safety settings, groups, and reporting problems.",
 };
 
-const sidebarItems = [
-  { name: 'Using Platform', icon: Settings },
-  { name: 'Login, Recovery and Security', icon: Key },
-  { name: 'Managing Your Account', icon: UserCircle },
-  { name: 'Privacy and Safety', icon: Lock },
-  { name: 'Policies', icon: ShieldAlert },
-  { name: 'Reporting', icon: Flag },
-];
-
 const topics = [
   {
-    title: 'Account Settings',
-    desc: 'Adjust settings, manage notifications, learn about name changes and more.',
-    icon: '📝',
+    title: "Signing in and your password",
+    body: "Sign in with email, Google or Facebook. Use “Forgot password?” on the sign-in screen to reset it.",
+    href: site.appPath,
+    link: "Go to sign in",
   },
   {
-    title: 'Login, Recovery and Security',
-    desc: 'Fix login issues and learn how to change or reset your password.',
-    icon: '🔑',
+    title: "Your profile and settings",
+    body: "Change your name, photo, language and notification choices in Settings.",
+    href: "/settings",
+    link: "Open Settings",
   },
   {
-    title: 'Privacy and Safety',
-    desc: 'Control who can see what you share and add extra protection to your account.',
-    icon: '🔒',
+    title: "Privacy and safety",
+    body: "What we collect, what we never do with it, and how to post prayer requests anonymously.",
+    href: "/privacy",
+    link: "Read the Privacy Policy",
   },
   {
-    title: 'Marketplace & Pages',
-    desc: 'Discover and buy items, or manage your organization pages.',
-    icon: '🏪',
-  },
-  {
-    title: 'Groups & Community',
-    desc: 'Connect with people who share your interests and join active groups.',
-    icon: '👥',
-  },
-  {
-    title: 'Policies and Reporting',
-    desc: 'Learn about our community standards and how to report violations.',
-    icon: '🚩',
+    title: "Community standards",
+    body: "The rules every member agrees to, and how we handle content that breaks them.",
+    href: "/terms",
+    link: "Read the Terms",
   },
 ];
 
 export default function HelpCenterPage() {
   return (
-    <div className="min-h-screen bg-white flex relative text-slate-900">
-      {/* Feedback Button (Fixed to left edge) */}
-      <div className="fixed left-0 top-1/2 -translate-y-1/2 bg-blue-600 text-white font-semibold py-3 px-2 rounded-r-md cursor-pointer hover:bg-blue-700 transition-colors z-50 flex items-center justify-center shadow-md border border-blue-500">
-        <span className="[writing-mode:vertical-lr] rotate-180 text-sm tracking-widest flex items-center gap-2">
-          Feedback
-        </span>
-      </div>
+    <>
+      <PageHero
+        khmer="មជ្ឈមណ្ឌលជំនួយ"
+        title="How can we help?"
+        intro="Answers to common questions about using Faith In. If you can't find what you need, our team is one email away."
+      />
 
-      {/* Sidebar */}
-      <aside className="w-[300px] border-r border-slate-200 hidden lg:block shrink-0 h-[calc(100vh-72px)] sticky top-[72px] overflow-y-auto bg-white py-6">
-        <nav className="space-y-1">
-          {sidebarItems.map((item, i) => {
-            const Icon = item.icon;
-            return (
-              <button
-                key={i}
-                className="w-full flex items-center justify-between px-6 py-3 hover:bg-slate-50 transition-colors group"
-              >
-                <div className="flex items-center gap-4">
-                  <div className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-700 group-hover:bg-slate-200 transition-colors">
-                    <Icon className="w-4 h-4" />
-                  </div>
-                  <span className="font-bold text-slate-800 text-[15px]">{item.name}</span>
-                </div>
-                <ChevronDown className="w-4 h-4 text-slate-400" />
-              </button>
-            );
-          })}
-        </nav>
-      </aside>
-
-      {/* Main Content */}
-      <main className="flex-1 max-w-5xl mx-auto w-full px-6 py-12 lg:px-12 bg-white">
-        <div className="max-w-3xl">
-          <h1 className="text-3xl font-extrabold text-slate-900 mb-6">How can we help you?</h1>
-          
-          {/* Search Bar */}
-          <div className="relative mb-14">
-            <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-              <Search className="w-5 h-5 text-slate-400" />
+      <Section tone="muted">
+        <SectionHeading title="Help topics" />
+        <div className="grid gap-5 sm:grid-cols-2">
+          {topics.map((t) => (
+            <div key={t.title} className="flex flex-col rounded-lg border border-charcoal-200 bg-white p-6 sm:p-7">
+              <h3 className="text-lg font-semibold text-charcoal-900">{t.title}</h3>
+              <p className="mt-2 flex-1 text-[15px] leading-relaxed text-charcoal-600">{t.body}</p>
+              <Link href={t.href} className="mt-5 text-[15px] font-semibold text-brand-600 hover:text-brand-700 hover:underline">
+                {t.link}
+              </Link>
             </div>
-            <input
-              type="text"
-              placeholder="Search help articles..."
-              className="w-full bg-[#F0F2F5] text-slate-900 rounded-2xl py-4 pl-12 pr-4 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all text-lg font-medium placeholder:text-slate-500 placeholder:font-normal"
-            />
-          </div>
-
-          <h2 className="text-xl font-bold text-slate-900 mb-6">Popular Topics</h2>
-
-          {/* Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 lg:gap-6">
-            {topics.map((topic, i) => (
-              <div
-                key={i}
-                className="bg-[#F0F2F5] rounded-[24px] p-6 sm:p-8 hover:bg-[#E4E6EB] transition-colors cursor-pointer group flex flex-col items-start text-left"
-              >
-                {/* Center Image / Emoji */}
-                <div className="w-full flex justify-center mb-8 pt-4">
-                  <div className="text-7xl drop-shadow-sm group-hover:scale-105 transition-transform duration-300">
-                    {topic.icon}
-                  </div>
-                </div>
-                
-                <h3 className="font-bold text-slate-900 text-[17px] mb-2 leading-tight">{topic.title}</h3>
-                <p className="text-slate-500 text-[14px] leading-snug">
-                  {topic.desc}
-                </p>
-              </div>
-            ))}
-          </div>
+          ))}
         </div>
-      </main>
-    </div>
+      </Section>
+
+      <Section>
+        <SectionHeading title="Frequently asked questions" khmer="សំណួរដែលសួរញឹកញាប់" />
+        <div className="max-w-3xl divide-y divide-charcoal-200 border-y border-charcoal-200">
+          {faqs.map((item) => (
+            <details key={item.question} className="group py-5">
+              <summary className="flex cursor-pointer list-none items-start justify-between gap-6 text-[17px] font-semibold text-charcoal-900 [&::-webkit-details-marker]:hidden">
+                <span>
+                  {item.question}
+                  {item.khmerQuestion && (
+                    <span className="mt-1 block font-khmer text-[15px] font-normal text-charcoal-500">{item.khmerQuestion}</span>
+                  )}
+                </span>
+                <span className="mt-1 text-xl leading-none text-charcoal-400 group-open:rotate-45 transition-transform" aria-hidden="true">+</span>
+              </summary>
+              <p className="mt-3 text-[15px] leading-relaxed text-charcoal-600">{item.answer}</p>
+            </details>
+          ))}
+        </div>
+      </Section>
+
+      <Section tone="muted">
+        <div className="flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-center">
+          <div>
+            <h2 className="text-xl font-semibold text-charcoal-900">Still need help?</h2>
+            <p className="mt-1 text-[15px] text-charcoal-600">
+              Email <a className="font-semibold text-brand-600 hover:underline" href={`mailto:${site.supportEmail}`}>{site.supportEmail}</a> and tell us what happened.
+            </p>
+          </div>
+          <ButtonLink href="/contact" variant="secondary">Contact us</ButtonLink>
+        </div>
+      </Section>
+    </>
   );
 }
