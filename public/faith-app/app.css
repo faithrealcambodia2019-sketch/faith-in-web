@@ -537,3 +537,7 @@ svg.i.big24 { width: 24px; height: 24px; }
 .lt { min-height: 64px; border-radius: 16px; background: var(--card); font-size: 30px; font-weight: 600; color: var(--brand-color); }
 .lt .sec { opacity: 0.35; }
 .bigletter { position: fixed; inset: 0; z-index: 70; background: color-mix(in srgb, var(--bg) 94%, transparent); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; font-size: 180px; font-weight: 700; color: var(--brand-color); line-height: 1.4; }
+
+.tname { width: 100%; border: 0; outline: 0; background: transparent; font: inherit; font-size: 17px; color: var(--label); min-height: 32px; }
+.setrow .seg { flex-wrap: nowrap; }
+@media (max-width: 520px) { .setrow { flex-wrap: wrap; } .setrow .seg { width: 100%; } }

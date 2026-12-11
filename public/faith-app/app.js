@@ -1194,7 +1194,7 @@
     aShow(); aRun();
   }
   function aRun() {
-    aStop();
+    aStop(); tStop();
     aTick = setInterval(() => {
       A.left = Math.max(0, A.left - 0.1);
       const el = document.getElementById("atimer"); if (el) { const tot = A.mode === "speed" ? 60 : A.mode === "ladder" ? 30 : 15; el.querySelector("i").style.width = A.left / tot * 100 + "%"; el.querySelector(".sec").textContent = kh(Math.ceil(A.left - 1e-9)); el.classList.toggle("low", A.left / tot <= 0.25); }
@@ -1619,6 +1619,64 @@
     const c = e.target.closest("[data-close]"); if (c) c.remove();
   });
 
+  // ---------- Team play (GroupGame.swift) ----------
+  const TS = { count: 2, names: [], rounds: 5, from: "all" };
+  let TG = null, tTick = null;
+  const tStop = () => { if (tTick) { clearInterval(tTick); tTick = null; } };
+  function teamSetup() {
+    for (let i = 0; i < 6; i++) if (!TS.names[i]) TS.names[i] = "";
+    page('<div class="stack12"><div class="row" style="padding-top:8px"><a class="hbtn press" href="#/learn/0" aria-label="' + T("បិទ", "Close") + '">' + icon("x") + "</a></div>" + header(T("លេងជាក្រុម", "Team play"), T("សម្រាប់ក្រុមជំនុំ", "For church groups")) +
+      '<p class="t-cap1 sb sec" style="margin:8px 4px 0">' + T("ក្រុម", "Teams") + '</p><div class="group" style="--div:16px"><div class="setrow"><span class="grow t-body">' + T("ចំនួនក្រុម", "Number of teams") + "</span>" + seg("tcount", TS.count, [2, 3, 4, 5, 6].map((n) => [n, kh(n)])) + "</div>" +
+      Array.from({ length: TS.count }, (_, i) => '<div class="setrow"><input class="tname" data-i="' + i + '" placeholder="' + T("ក្រុម " + kh(i + 1), "Team " + (i + 1)) + '" value="' + esc(TS.names[i]) + '"></div>').join("") + '</div><p class="t-foot sec" style="margin:0 4px">' + T("ចុចលើឈ្មោះ ដើម្បីប្ដូរឈ្មោះក្រុម។", "Tap a name to rename the team.") + "</p>" +
+      '<p class="t-cap1 sb sec" style="margin:8px 4px 0">' + T("សំណួរ និងគម្ពីរ", "Questions and books") + '</p><div class="group" style="--div:16px"><div class="setrow"><span class="grow t-body">' + T("សំណួរសម្រាប់ក្រុមនីមួយៗ", "Questions per team") + "</span>" + seg("trounds", TS.rounds, [[3, kh(3)], [5, kh(5)], [10, kh(10)]]) + "</div>" +
+      '<div class="setrow"><span class="grow t-body">' + T("ពីគម្ពីរ", "From") + "</span>" + seg("tfrom", TS.from, [["all", T("ទាំងអស់", "Whole Bible")], ["ot", T("សញ្ញាចាស់", "Old Testament")], ["nt", T("សញ្ញាថ្មី", "New Testament")]]) + "</div></div>" +
+      '<p class="t-foot sec" style="margin:0 4px;line-height:1.55">' + T("សរុប " + kh(TS.count * TS.rounds) + NB + "សំណួរ។ ក្រុមនីមួយៗឆ្លើយតាមវេន ដោយប្រើទូរស័ព្ទតែមួយ។", TS.count * TS.rounds + NB + "questions in total. Teams take turns on one phone.") + "</p>" +
+      '<button class="btn primary press" data-tm="start">' + icon("play") + T("ចាប់ផ្ដើមលេង", "Start game") + "</button></div>", null);
+    $app.querySelectorAll(".tname").forEach((inp) => inp.addEventListener("input", () => { TS.names[Number(inp.dataset.i)] = inp.value; }));
+  }
+  async function teamStart() {
+    const all = await data("questions");
+    const names = new Set((TS.from === "nt" ? BOOKS.slice(39) : TS.from === "ot" ? BOOKS.slice(0, 39) : BOOKS).map((b) => b.q));
+    const pool = all.filter((q) => names.has(q.book));
+    TG = { teams: Array.from({ length: TS.count }, (_, i) => ({ name: (TS.names[i] || "").trim() || T("ក្រុម " + kh(i + 1), "Team " + (i + 1)), score: 0 })), qs: shuffle(pool).slice(0, TS.count * TS.rounds), i: 0, phase: "handoff" };
+    teamShow();
+  }
+  function teamShow() {
+    tStop();
+    const g = TG, team = g.teams[g.i % g.teams.length], round = Math.floor(g.i / g.teams.length) + 1;
+    const top = '<div class="qtop"><div class="bar1"><button class="hbtn press" data-tm="quit" aria-label="' + T("បិទ", "Close") + '">' + icon("x") + '</button><div class="mid"><p class="t-cap1 sec">' + T("លេងជាក្រុម", "Team play") + '</p><p class="t-sub sb">' + T("ជុំទី " + kh(round) + " នៃ " + kh(TS.rounds), "Round " + round + " of " + TS.rounds) + '</p></div><span style="width:44px"></span></div>' +
+      '<div class="row" style="gap:8px;flex-wrap:wrap">' + g.teams.map((t, k) => '<span class="pill ' + (k === g.i % g.teams.length ? "goldtext" : "grey") + '">' + esc(t.name) + " · " + kh(t.score) + "</span>").join("") + "</div></div>";
+    if (g.phase === "handoff") {
+      page(top + '<div class="card res" style="margin-top:24px"><p class="t-sub sec">' + T("វេនរបស់", "Next up") + '</p><p class="t-large">' + esc(team.name) + '</p><p class="t-sub sec">' + T("ហុចទូរស័ព្ទទៅក្រុមនេះ", "Pass the phone to this team") + '</p><button class="btn primary press" data-tm="ready" style="margin-top:8px">' + T("ត្រៀមរួចហើយ", "Ready") + "</button></div>", null);
+      return;
+    }
+    const q = g.qs[g.i], right = qAnswer(q), answered = g.picked !== undefined, letters = S.lang === "km" ? ["ក", "ខ", "គ", "ឃ"] : ["A", "B", "C", "D"];
+    page(top + (S.timer && !answered ? '<div class="timer" id="ttimer" style="margin-top:12px">' + icon("clock") + '<span class="track"><i style="width:100%"></i></span><span class="sec">' + kh(S.timer) + "</span></div>" : "") +
+      '<div class="stack10' + (answered ? " quiz-pad" : "") + '" style="gap:16px;padding-top:16px"><div class="qcard"><p class="t-sub sb brandc">' + esc(team.name) + NB + "· " + T("ជុំទី " + kh(round), "Round " + round) + '</p><p class="q">' + esc(qText(q)) + '</p></div><div class="opts">' +
+      g.choices.map((c, k) => { let cls = "opt press", mk = ""; if (answered) { if (c === right) { cls += " right"; mk = icon("checkCircle"); } else if (c === g.picked) { cls += " bad shake"; mk = icon("xCircle"); } else cls += " dim"; }
+        return '<button class="' + cls + '" data-tmans="' + k + '"' + (answered ? " disabled" : "") + '><span class="k">' + letters[k] + '</span><span class="tx">' + esc(c) + '</span><span class="mk">' + mk + "</span></button>"; }).join("") + "</div></div>" +
+      (answered ? '<div class="fb ' + (g.picked === right ? "ok" : "no") + '"><div class="in"><div class="head">' + icon(g.picked === right ? "checkCircle" : g.picked === null ? "clockFill" : "xCircle") + '<div class="grow"><p class="h1">' + (g.picked === right ? T("ត្រឹមត្រូវ", "Correct") : g.picked === null ? T("អស់ពេលហើយ", "Time’s up") : T("មិនត្រឹមត្រូវ", "Not quite")) + "</p>" +
+        (g.picked === right ? "" : '<p class="ans">' + T("ចម្លើយត្រឹមត្រូវ៖ ", "Correct answer: ") + esc(right) + "</p>") + '</div></div><button class="btn solid press" data-tm="next">' + (g.i === g.qs.length - 1 ? T("មើលអ្នកឈ្នះ", "See the winner") : T("ក្រុមបន្ទាប់", "Next team")) + "</button></div></div>" : ""), null);
+    if (S.timer && !answered) { let left = S.timer; tTick = setInterval(() => { left = Math.max(0, left - 0.1); const el = document.getElementById("ttimer"); if (el) { el.querySelector("i").style.width = left / S.timer * 100 + "%"; el.querySelector(".sec").textContent = kh(Math.ceil(left - 1e-9)); el.classList.toggle("low", left / S.timer <= 0.25); } if (left <= 0) { tStop(); g.picked = null; teamShow(); } }, 100); }
+  }
+  function teamEnd() {
+    const rank = TG.teams.slice().sort((a, z) => z.score - a.score), top = rank[0].score, winners = TG.teams.filter((t) => t.score === top);
+    page('<div class="stack" style="padding-top:12px"><div class="card res">' + icon("trophy", "star32") + '<h1 class="t-title1">' + (winners.length === 1 ? esc(T(winners[0].name + " ឈ្នះ", winners[0].name + " wins")) : T("ស្មើគ្នា", "It’s a tie")) + "</h1></div>" +
+      '<div class="group" style="--div:16px">' + rank.map((t, i) => '<div class="entry" style="min-height:56px"><b class="brandc">' + kh(i + 1) + '</b><span class="tt grow">' + esc(t.name) + '</span><span class="t-headline num">' + kh(t.score) + "</span></div>").join("") + "</div>" +
+      '<div class="stack12"><button class="btn primary press" data-tm="start">' + icon("ccw") + T("លេងម្ដងទៀត", "Play again") + '</button><a class="btn secondary press" href="#/home">' + icon("house") + T("ទំព័រដើម", "Home") + "</a></div></div>", null);
+  }
+  document.addEventListener("click", (e) => {
+    const sg = e.target.closest('[data-seg="tcount"],[data-seg="trounds"],[data-seg="tfrom"]');
+    if (sg) { e.stopPropagation(); const v = sg.dataset.val; if (sg.dataset.seg === "tcount") TS.count = Number(v); else if (sg.dataset.seg === "trounds") TS.rounds = Number(v); else TS.from = v; teamSetup(); return; }
+    const an = e.target.closest("[data-tmans]"); if (an && TG && TG.picked === undefined) { tStop(); TG.picked = TG.choices[Number(an.dataset.tmans)]; if (TG.picked === qAnswer(TG.qs[TG.i])) TG.teams[TG.i % TG.teams.length].score++; teamShow(); return; }
+    const b = e.target.closest("[data-tm]"); if (!b) return;
+    const a = b.dataset.tm;
+    if (a === "start") teamStart();
+    else if (a === "ready") { TG.phase = "q"; TG.picked = undefined; const q = TG.qs[TG.i]; TG.choices = shuffle([qAnswer(q)].concat(qWrong(q))); teamShow(); }
+    else if (a === "next") { if (TG.i === TG.qs.length - 1) teamEnd(); else { TG.i++; TG.phase = "handoff"; teamShow(); } }
+    else if (a === "quit") { if (confirm(T("បញ្ចប់ហ្គេម?", "End the game?"))) { tStop(); TG = null; location.hash = "#/learn/0"; } }
+  });
+
   // ---------- Me ----------
   function me() {
     const answered = stats.answered, acc = answered ? Math.round(stats.correct / answered * 100) : 0;
@@ -1749,7 +1807,7 @@
         case "notepad": return notepadList();
         case "note": return noteEditor(p[1]);
         case "goal": return goalPage();
-        case "team": return iphoneOnly(p[0]);
+        case "team": return teamSetup();
         default: return home();
       }
     } catch (e) {
