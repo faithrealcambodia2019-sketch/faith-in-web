@@ -1462,8 +1462,8 @@
       '</div><div><div class="stack12">' + sectionTitle(T("ទុកក្នុងព្រះគម្ពីររបស់ខ្ញុំ", "Kept in my Bible")) + '<div class="group" style="--div:70px">' +
         row("#/kept", "pencil", "#D99E1A", T("ខដាក់ពណ៌ និងខដែលបានរក្សាទុក", "Highlights and saved verses"), marks + saved === 0 ? T("ចុចលើខណាមួយ ដើម្បីដាក់ពណ៌ ឬរក្សាទុក", "Tap a verse to highlight or save it") : T(kh(marks) + " ដាក់ពណ៌" + NB + "· " + kh(saved) + " រក្សាទុក", marks + " highlighted" + NB + "· " + saved + " saved")) +
         row("#/notes", "note", "var(--brand-solid)", T("កំណត់ចំណាំ", "Notes"), notes === 0 ? T("ចុចលើខណាមួយ ដើម្បីកត់ចំណាំ", "Tap a verse to write a note") : T(kh(notes) + " កំណត់ចំណាំ", notes + " " + (notes === 1 ? "note" : "notes"))) +
-        row("#/iphone/collections", "stack", "var(--teal)", T("បញ្ជីខគម្ពីរ", "Verse collections"), T("ដាក់ខដែលអ្នកចូលចិត្តជាក្រុម", "Keep favourite verses together")) +
-        row("#/iphone/memory", "heart", "var(--navy)", T("ខគម្ពីរចងចាំ", "Memory verses"), T("រៀនខគម្ពីរឲ្យចាំ ម្ដងមួយខ", "Learn verses by heart, one at a time")) + "</div></div></div></div></div>", "bible", true);
+        row("#/collections", "stack", "var(--teal)", T("បញ្ជីខគម្ពីរ", "Verse collections"), COLS().length ? T(kh(COLS().length) + " បញ្ជី", COLS().length + (COLS().length === 1 ? " collection" : " collections")) : T("ដាក់ខដែលអ្នកចូលចិត្តជាក្រុម", "Keep favourite verses together")) +
+        row("#/memory", "heart", "var(--navy)", T("ខគម្ពីរចងចាំ", "Memory verses"), MEM().length ? T(kh(MEM().length) + NB + "ខ" + NB + "· ចាំបាន " + kh(MEM().filter((x) => x.known).length), MEM().length + " verses" + NB + "· " + MEM().filter((x) => x.known).length + " known") : T("រៀនខគម្ពីរឲ្យចាំ ម្ដងមួយខ", "Learn verses by heart, one at a time")) + "</div></div></div></div></div>", "bible", true);
   }
   async function keptPage(kind) {
     const isNotes = kind === "notes", marks = MARKS(), saved = SAVED(), notes = NOTES();
@@ -1487,6 +1487,7 @@
       '<div class="row" style="gap:12px">' + Object.keys(HL).map((h) => '<button class="hlc' + (mk === h ? " on" : "") + '" style="background:' + HL[h] + '" data-vs="hl" data-h="' + h + '" aria-label="' + h + '"></button>').join("") +
       (mk ? '<button class="t-sub sb sec" data-vs="hl" data-h="">' + T("លុបពណ៌", "Remove colour") + "</button>" : "") + "</div>" +
       '<div class="hrow"><button class="btn secondary press" data-vs="save">' + icon(sv ? "bookmark" : "bookmarkLine") + (sv ? T("បានរក្សាទុក", "Saved") : T("រក្សាទុក", "Save")) + '</button><button class="btn secondary press" data-vs="copy">' + icon("stack") + T("ចម្លង", "Copy") + "</button></div>" +
+      '<div class="hrow"><button class="btn secondary press" data-vs="col">' + icon("stack") + T("ដាក់ក្នុងបញ្ជី", "Add to collection") + '</button><button class="btn secondary press" data-vs="mem">' + icon("heart") + (MEM().some((x) => x.k === k) ? T("កំពុងរៀន", "Learning") : T("រៀនឲ្យចាំ", "Learn by heart")) + "</button></div>" +
       '<textarea id="vnote" rows="3" placeholder="' + T("កត់ចំណាំ…", "Write a note…") + '">' + esc(nt) + '</textarea><button class="btn solid press" data-vs="note">' + T("រក្សាទុកកំណត់ចំណាំ", "Save note") + "</button></div>";
     d.dataset.k = k; d.dataset.text = text;
     document.body.appendChild(d);
@@ -1502,6 +1503,9 @@
     if (act === "hl") { const m = MARKS(); if (a.dataset.h) m[k] = a.dataset.h; else delete m[k]; store.set("marks", m); }
     if (act === "save") { const s = SAVED(); store.set("savedVerses", s.includes(k) ? s.filter((x) => x !== k) : s.concat(k)); }
     if (act === "copy") { const t = sh.dataset.text.replace(/^[០-៩0-9]+/, "").trim() + " — " + vLabel(k); if (navigator.clipboard) navigator.clipboard.writeText(t); }
+    if (act === "col") { const cols = COLS(); let name = cols.length ? prompt(T("ដាក់ក្នុងបញ្ជីណា? សរសេរឈ្មោះ៖\n", "Which collection? Type its name:\n") + cols.map((c) => c.name).join("\n"), cols[0].name) : prompt(T("ឈ្មោះបញ្ជីថ្មី", "New collection name"));
+      if (name && name.trim()) { name = name.trim(); let c = cols.find((x) => x.name === name); if (!c) { c = { name, items: [] }; cols.push(c); } if (!c.items.includes(k)) c.items.push(k); store.set("collections", cols); } }
+    if (act === "mem") { const m = MEM(); if (!m.some((x) => x.k === k)) { m.push({ k, known: false }); store.set("memory", m); } }
     if (act === "note") { const n = NOTES(), t = document.getElementById("vnote").value.trim(); if (t) n[k] = t; else delete n[k]; store.set("notes", n); }
     closeSheet(); applyMarks();
   });
@@ -1677,6 +1681,52 @@
     else if (a === "quit") { if (confirm(T("បញ្ចប់ហ្គេម?", "End the game?"))) { tStop(); TG = null; location.hash = "#/learn/0"; } }
   });
 
+  // ---------- Verse collections and memory verses (on this device) ----------
+  const COLS = () => store.get("collections", []), MEM = () => store.get("memory", []);
+  async function verseText(k) { const [b, c, v] = k.split("."); try { const r = await json("/api/bible/chapter?book=" + b + "&chapter=" + c + "&version=KHMER_OLD_1954"); const it = (r.items || []).find((x) => String(x.v) === v); return it ? String(it.text).replace(/\s*\n\s*/g, " ") : ""; } catch (e) { return ""; } }
+  async function fillTexts() { for (const el of $app.querySelectorAll("[data-vtext]")) { if (el.textContent !== "…") continue; el.textContent = await verseText(el.dataset.vtext); } }
+  function collectionsPage() {
+    const cols = COLS();
+    page('<div class="stack12"><div class="row" style="padding-top:8px"><a class="hbtn press" href="#/bible/4" aria-label="' + T("ថយក្រោយ", "Back") + '">' + icon("chevLeft") + '</a><span class="grow"></span><button class="hbtn press" data-mc="newcol" aria-label="' + T("បញ្ជីថ្មី", "New collection") + '">' + icon("plus") + "</button></div>" +
+      header(T("បញ្ជីខគម្ពីរ", "Verse collections"), T("ដាក់ខដែលអ្នកចូលចិត្តជាក្រុម", "Keep favourite verses together")) +
+      (cols.length ? '<div class="group" style="--div:72px">' + cols.map((c, i) => entryRow("#/collection/" + i, "stack", "var(--teal)", c.name, T(kh(c.items.length) + NB + "ខ", c.items.length === 1 ? "1 verse" : c.items.length + NB + "verses"))).join("") + "</div>"
+        : '<button class="card soon press" data-mc="newcol" style="width:100%">' + tileHTML("stack", "var(--teal)", 52) + '<p class="t-headline">' + T("បញ្ជីថ្មី", "New collection") + '</p><p class="t-sub sec">' + T("បន្ទាប់មក ចុចលើខណាមួយក្នុងព្រះគម្ពីរ ហើយជ្រើស «ដាក់ក្នុងបញ្ជី»។", "Then tap a verse in the Bible and choose “Add to collection”.") + "</p></button>") + "</div>", null);
+  }
+  function collectionPage(i) {
+    const c = COLS()[Number(i)]; if (!c) { location.hash = "#/collections"; return; }
+    page('<div class="stack12"><div class="row" style="padding-top:8px"><a class="hbtn press" href="#/collections" aria-label="' + T("ថយក្រោយ", "Back") + '">' + icon("chevLeft") + '</a><span class="grow"></span><button class="hbtn press" style="color:var(--wrong)" data-mc="delcol" data-i="' + i + '" aria-label="' + T("លុប", "Delete") + '">' + icon("x") + "</button></div>" + header(c.name, T(kh(c.items.length) + NB + "ខ", c.items.length + NB + "verses")) +
+      (c.items.length ? '<div class="group" style="--div:16px">' + c.items.map((k) => { const [b, ch] = k.split("."); return '<a class="entry press" style="flex-direction:column;align-items:flex-start;gap:4px" href="#/bible/read/' + b + "/" + ch + '"><span class="t-cap1 b brandc">' + esc(vLabel(k)) + '</span><span class="t-sub" data-vtext="' + k + '" style="line-height:1.6">…</span></a>'; }).join("") + "</div>"
+        : '<p class="t-sub sec">' + T("ចុចលើខណាមួយក្នុងព្រះគម្ពីរ ហើយជ្រើស «ដាក់ក្នុងបញ្ជី»។", "Tap a verse in the Bible and choose “Add to collection”.") + "</p>") + "</div>", null);
+    fillTexts();
+  }
+  function memoryPage() {
+    const m = MEM(), known = m.filter((x) => x.known).length;
+    page('<div class="stack12"><div class="row" style="padding-top:8px"><a class="hbtn press" href="#/bible/4" aria-label="' + T("ថយក្រោយ", "Back") + '">' + icon("chevLeft") + "</a></div>" + header(T("ខគម្ពីរចងចាំ", "Memory verses"), m.length ? T(kh(m.length) + NB + "ខ" + NB + "· ចាំបាន " + kh(known), m.length + " verses" + NB + "· " + known + " known") : T("រៀនខគម្ពីរឲ្យចាំ ម្ដងមួយខ", "Learn verses by heart, one at a time")) +
+      (m.length ? '<button class="btn primary press" data-mc="review">' + icon("play") + T("រំលឹកខគម្ពីរចងចាំ", "Review memory verses") + '</button><div class="group" style="--div:16px">' + m.map((x) => { const [b, ch] = x.k.split("."); return '<a class="entry press" style="flex-direction:column;align-items:flex-start;gap:4px" href="#/bible/read/' + b + "/" + ch + '"><span class="row" style="width:100%"><span class="t-cap1 b brandc grow">' + esc(vLabel(x.k)) + "</span>" + (x.known ? '<span class="t-cap1 b" style="color:var(--correct)">' + T("ចាំបាន", "Known") + "</span>" : "") + '</span><span class="t-sub" data-vtext="' + x.k + '" style="line-height:1.6">…</span></a>'; }).join("") + "</div>"
+        : soon("heart", "var(--navy)", T("មិនទាន់មានខគម្ពីរចងចាំ", "No memory verses yet"), T("ចុចលើខណាមួយក្នុងព្រះគម្ពីរ ហើយជ្រើស «រៀនឲ្យចាំ»។", "Tap a verse in the Bible and choose “Learn by heart”."))) + "</div>", null);
+    fillTexts();
+  }
+  let MR = null;
+  async function memoryReview() {
+    const m = MEM(); if (!m.length) { location.hash = "#/memory"; return; }
+    if (!MR) MR = { list: shuffle(m.map((x) => x.k)), i: 0, show: false };
+    const k = MR.list[MR.i], text = await verseText(k);
+    const words = text.split(/\s+/), hint = words.map((w, i) => (i % 2 ? w : w.replace(/[^\s]/g, "_").slice(0, 3) + "…")).join(" ");
+    page('<div class="stack12"><div class="row" style="padding-top:8px"><a class="hbtn press" href="#/memory" data-mc="endreview" aria-label="' + T("បិទ", "Close") + '">' + icon("x") + '</a><p class="t-sub sb grow center num">' + kh(MR.i + 1) + " / " + kh(MR.list.length) + '</p><span style="width:44px"></span></div>' +
+      '<div class="card res"><p class="t-title2 brandc">' + esc(vLabel(k)) + '</p><p class="t-title3" style="line-height:1.8">' + esc(MR.show ? text : hint) + "</p></div>" +
+      (MR.show ? '<div class="hrow"><button class="btn secondary press" data-mc="again">' + T("ម្ដងទៀត", "Again") + '</button><button class="btn primary press" data-mc="knew">' + icon("check") + T("ខ្ញុំចាំបាន", "I knew it") + "</button></div>" : '<button class="btn primary press" data-mc="show">' + T("បង្ហាញខគម្ពីរ", "Show the verse") + "</button>") + "</div>", null);
+  }
+  document.addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-mc]"); if (!b) return;
+    const a = b.dataset.mc;
+    if (a === "newcol") { const n = prompt(T("ឈ្មោះបញ្ជី (ឧ. ខគម្ពីរនៃការលើកទឹកចិត្ត)", "Collection name (e.g. Verses of comfort)")); if (n && n.trim()) { store.set("collections", COLS().concat({ name: n.trim().slice(0, 60), items: [] })); route(); } }
+    else if (a === "delcol") { if (confirm(T("លុបបញ្ជីនេះ?", "Delete this collection?"))) { const c = COLS(); c.splice(Number(b.dataset.i), 1); store.set("collections", c); location.hash = "#/collections"; } }
+    else if (a === "review") { MR = null; location.hash = "#/memoryreview"; }
+    else if (a === "endreview") MR = null;
+    else if (a === "show") { MR.show = true; memoryReview(); }
+    else if (a === "knew" || a === "again") { const m = MEM(); const x = m.find((y) => y.k === MR.list[MR.i]); if (x) x.known = a === "knew" ? true : x.known; store.set("memory", m); if (a === "again") MR.list.push(MR.list[MR.i]); MR.i++; MR.show = false; if (MR.i >= MR.list.length) { MR = null; location.hash = "#/memory"; } else memoryReview(); }
+  });
+
   // ---------- Me ----------
   function me() {
     const answered = stats.answered, acc = answered ? Math.round(stats.correct / answered * 100) : 0;
@@ -1798,6 +1848,10 @@
         case "search": return searchPage();
         case "kept": return keptPage("kept");
         case "letters": return lettersPage();
+        case "collections": return collectionsPage();
+        case "collection": return collectionPage(p[1]);
+        case "memory": return memoryPage();
+        case "memoryreview": return memoryReview();
         case "lessons": return lessonsPage();
         case "lesson": return lessonPage(p[1]);
         case "history": return historyPage();
