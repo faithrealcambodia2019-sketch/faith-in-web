@@ -1560,7 +1560,7 @@
     return '<div class="stack12">' + sectionTitle(T("សម្រាប់ក្រុមជំនុំ", "For the church")) + '<div class="group" style="--div:72px">' +
       entryRow("#/sermons", "bookClosed", "var(--brand-color)", T("ជំនួយការអធិប្បាយ", "Sermon Helper"), T("សេចក្ដីអធិប្បាយ " + kh(SERMONS().length) + NB + "· ខចងចាំ " + kh(MEM().length), SERMONS().length + " sermons" + NB + "· " + MEM().length + " memory verses")) +
       entryRow("#/iphone/pdfs", "note", "var(--navy)", T("អាន PDF និងកត់ចំណាំ", "Sermon PDFs and notes"), T("អាន គូសពណ៌ និងកត់ចំណាំ", "Read, highlight and take notes")) +
-      entryRow("#/iphone/audio", "speaker", "var(--teal)", T("សេចក្ដីអធិប្បាយជាសំឡេង", "Audio sermons"), T("ស្ដាប់បន្តពីកន្លែងដែលឈប់", "Listen and pick up where you stopped")) +
+      entryRow("#/audio", "speaker", "var(--teal)", T("សេចក្ដីអធិប្បាយជាសំឡេង", "Audio sermons"), T("ស្ដាប់បន្តពីកន្លែងដែលឈប់", "Listen and pick up where you stopped")) +
       entryRow("#/iphone/churchhistory", "stack", "var(--navy)", T("ប្រវត្តិក្រុមជំនុំ", "Church history"), T("១២" + NB + "សម័យ ពីដំណឹងល្អ រហូតដល់សព្វថ្ងៃ", "12" + NB + "eras, from the Gospel to today")) +
       entryRow("#/history", "globe", "var(--teal)", T("ប្រវត្តិសាស្ត្រពិភពលោក", "World history"), T("១២" + NB + "សម័យ មេរៀន ៣៦ និងសំណួរខ្លីៗ", "12" + NB + "eras, 36" + NB + "lessons and short quizzes")) + "</div></div>";
   }
@@ -2319,6 +2319,79 @@
     if (b.dataset.auth === "signout" && confirm(T("ចាកចេញពីគណនី?", "Sign out?"))) { store.set("auth", null); if (fbAuth) fbAuth.signOut().catch(() => {}); AUTH_MODE = "in"; location.hash = "#/home"; authPage(); }
   });
 
+  // ---------- Audio sermons (AudioSermons.swift + YouTubeSermons.swift) ----------
+  let AS_SEC = store.get("asSec", 0), YT_LIST = null, YT_NOW = null, AS_NOW = null;
+  const audDB = () => new Promise((ok, no) => { const r = indexedDB.open("faithapp-audio", 1); r.onupgradeneeded = () => r.result.createObjectStore("files"); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
+  const audPut = async (k, blob) => { const db = await audDB(); return new Promise((ok, no) => { const tx = db.transaction("files", "readwrite"); tx.objectStore("files").put(blob, k); tx.oncomplete = ok; tx.onerror = () => no(tx.error); }); };
+  const audGet = async (k) => { const db = await audDB(); return new Promise((ok) => { const r = db.transaction("files").objectStore("files").get(k); r.onsuccess = () => ok(r.result); r.onerror = () => ok(null); }); };
+  const audDel = async (k) => { const db = await audDB(); db.transaction("files", "readwrite").objectStore("files").delete(k); };
+  const clock = (s) => { s = Math.max(0, Math.floor(s || 0)); const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = s % 60; return kh((h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(x).padStart(2, "0")); };
+  const ytDate = (iso) => { const d = new Date(iso); return T(kh(d.getDate()) + " " + KMM[d.getMonth()] + " " + kh(d.getFullYear()), d.getDate() + " " + ENM[d.getMonth()] + " " + d.getFullYear()); };
+  async function audioPage() {
+    const sermons = store.get("audioSermons", []), ytpos = store.get("ytpos", {});
+    let body = "";
+    if (AS_SEC === 0) {
+      if (!YT_LIST) { try { YT_LIST = (await (await fetch("/api/faith-app/sermons")).json()).videos || []; } catch (e) { YT_LIST = []; } }
+      const cur = YT_NOW || null;
+      body = '<div class="card yt-head"><span class="tile" style="width:44px;height:44px;border-radius:12px;background:#E62117">' + icon("play") + '</span><span class="grow"><span class="t-headline" style="display:block">' + T("New Life Church នៅលើ YouTube", "New Life Church on YouTube") + '</span><span class="t-cap1 sec">' + T("ព្រះវិហារជីវិតថ្មី ភ្នំពេញ" + NB + "· សេចក្ដីអធិប្បាយថ្មីៗ", "Phnom Penh" + NB + "· Latest sermons") + "</span></span></div>" +
+        (cur ? '<div class="yt-player"><iframe src="https://www.youtube-nocookie.com/embed/' + (cur === "all" ? "videoseries?list=UUHzr_CacIUCtKbItU_MjiSA&" : cur + "?start=" + Math.floor(ytpos[cur] || 0) + "&") + 'rel=0&playsinline=1&autoplay=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="YouTube"></iframe></div>' +
+          (cur !== "all" ? '<div class="row" style="gap:8px;flex-wrap:wrap"><a class="pill grey press" style="min-height:36px;font-size:14px" href="https://www.youtube.com/watch?v=' + cur + '" target="_blank" rel="noopener">' + T("មើលនៅលើ YouTube", "Watch on YouTube") + '</a><button class="pill grey press" style="min-height:36px;font-size:14px" data-as="watched" data-id="' + cur + '">' + icon("check") + T("បានមើល", "Watched") + "</button></div>" : "") : "") +
+        '<button class="card entry press" data-as="all" style="width:100%;border:0;font:inherit;color:inherit;cursor:pointer">' + tileHTML("play", "#E62117", 44) + '<span class="grow" style="text-align:left;min-width:0"><span class="tt" style="display:block">' + T("សេចក្ដីអធិប្បាយទាំងអស់", "All sermons on YouTube") + '</span><span class="ss">' + T("ចុចរូបតារាង ☰ ក្នុងកម្មវិធីចាក់ ដើម្បីជ្រើសវីដេអូផ្សេង។", "Tap the list icon in the player to pick another video.").replace(/^/, "<span style=\"display:block\">") + "</span></span></span></button>" +
+        sectionTitle(T("ថ្មីៗ", "Latest")) +
+        (YT_LIST.length ? '<div class="yt-grid">' + YT_LIST.map((v) => '<button class="card yt-item press' + (v.id === cur ? " on" : "") + '" data-as="yt" data-id="' + v.id + '"><span class="yt-thumb"><img src="https://i.ytimg.com/vi/' + v.id + '/mqdefault.jpg" alt="" loading="lazy">' + (ytpos[v.id] === -1 ? '<span class="yt-done">' + icon("check") + T("បានមើល", "Watched") + "</span>" : "") + '</span><span class="yt-text"><span class="t-sub b clamp2">' + esc(v.title) + '</span><span class="t-cap1 sec">' + ytDate(v.published) + "</span></span></button>").join("") + "</div>"
+          : '<div class="card fempty">' + icon("play") + '<p class="t-sub b">' + T("មិនអាចផ្ទុកវីដេអូបានទេ", "Couldn’t load the videos") + '</p><p class="t-cap1 sec">' + T("សូមពិនិត្យអ៊ីនធឺណិត ហើយសាកម្ដងទៀត។", "Check your internet connection and try again.") + "</p></div>") +
+        '<a class="linkbtn" style="align-self:center;display:flex;align-items:center" href="https://www.youtube.com/@phnompenhnewlifechurch6485/videos" target="_blank" rel="noopener">' + T("បើកប៉ុស្តិ៍ក្នុង YouTube", "Open channel in YouTube") + "</a>";
+    } else {
+      const s = AS_NOW ? sermons.find((x) => x.id === AS_NOW) : null;
+      body = (s ? '<div class="card asplayer"><p class="t-cap1 b brandc">' + T("កំពុងចាក់", "Now playing") + '</p><p class="t-headline">' + esc(s.title) + "</p>" + (s.preacher ? '<p class="t-cap1 sec">' + esc(s.preacher) + "</p>" : "") +
+          '<audio id="asaudio" preload="metadata"></audio><input type="range" id="asseek" min="0" max="1000" value="0" aria-label="' + T("ទីតាំងចាក់", "Position") + '"><div class="row t-cap1 sec num"><span id="ascur">0:00</span><span class="grow"></span><span id="asdur"></span></div>' +
+          '<div class="row" style="justify-content:center;gap:18px"><button class="asbtn" data-as="back" aria-label="' + T("ថយក្រោយ ១៥" + NB + "វិនាទី", "Back 15" + NB + "seconds") + '">−' + kh(15) + '</button><button class="asbtn big" data-as="toggle" id="astoggle" aria-label="' + T("ចាក់", "Play") + '">' + icon("play") + '</button><button class="asbtn" data-as="fwd" aria-label="' + T("ទៅមុខ ១៥" + NB + "វិនាទី", "Forward 15" + NB + "seconds") + '">+' + kh(15) + "</button></div>" +
+          '<div class="row" style="justify-content:center;gap:6px"><span class="t-cap1 sec">' + T("ល្បឿន", "Speed") + "</span>" + [0.75, 1, 1.25, 1.5, 2].map((r) => '<button class="pill grey' + ((store.get("asRate", 1) === r) ? " on" : "") + '" data-as="rate" data-r="' + r + '">' + kh(r) + "×</button>").join("") + "</div></div>" : "") +
+        '<label class="btn secondary press" style="cursor:pointer">' + icon("plus") + T("បន្ថែមពី Files", "Add from Files") + '<input type="file" accept="audio/*" multiple data-as-add hidden></label><p class="t-cap1 sec" id="asmsg"></p>' +
+        (sermons.length ? '<div class="group" style="--div:72px">' + sermons.slice().sort((a, z) => (z.added || 0) - (a.added || 0)).map((x) => { const pos = store.get("aspos", {})[x.id]; return '<div class="entry" style="gap:10px"><button class="row grow press" style="gap:12px;background:none;border:0;padding:0;text-align:left;font:inherit;color:inherit;min-width:0" data-as="play" data-id="' + x.id + '">' + tileHTML(x.id === AS_NOW ? "speaker" : "headphones", "var(--teal)", 44) + '<span class="grow" style="min-width:0"><span class="tt" style="display:block">' + esc(x.title) + '</span><span class="ss">' + esc([x.preacher, pos === -1 ? T("បានស្ដាប់", "Listened") : pos > 0 ? T("បន្តស្ដាប់", "Continue listening") + " " + clock(pos) : ""].filter(Boolean).join(" · ")) + '</span></span></button><button class="life" data-as="edit" data-id="' + x.id + '" aria-label="' + T("កែ", "Edit") + '">' + icon("pencil") + '</button><button class="life" style="color:var(--wrong)" data-as="del" data-id="' + x.id + '" aria-label="' + T("លុប", "Delete") + '">' + icon("x") + "</button></div>"; }).join("") + "</div>"
+          : '<div class="card soon">' + tileHTML("headphones", "var(--teal)", 52) + '<p class="t-headline">' + T("មិនទាន់មានសេចក្ដីអធិប្បាយជាសំឡេងនៅឡើយទេ", "No audio sermons yet") + '</p><p class="t-sub sec">' + T("ស្ដាប់ឯកសារសំឡេងរបស់អ្នក", "Listen to your sermon recordings") + "</p></div>") +
+        '<p class="t-cap1 sec center">' + T("រក្សាទុកនៅលើឧបករណ៍នេះប៉ុណ្ណោះ។", "Kept on this device only.") + "</p>";
+    }
+    page('<div class="stack12">' + finBack("#/learn/3", T("សេចក្ដីអធិប្បាយជាសំឡេង", "Audio sermons")) + seg("assec", AS_SEC, [[0, "YouTube"], [1, T("សំឡេងរបស់ខ្ញុំ", "My audio")]]) + body + "</div>", null);
+    if (AS_SEC === 1 && AS_NOW) wireAudio();
+  }
+  async function wireAudio() {
+    const a = document.getElementById("asaudio"), blob = await audGet(AS_NOW); if (!a || !blob) return;
+    const id = AS_NOW, posAll = store.get("aspos", {}), seek = document.getElementById("asseek");
+    a.src = URL.createObjectURL(blob); a.playbackRate = store.get("asRate", 1);
+    a.addEventListener("loadedmetadata", () => { document.getElementById("asdur").textContent = clock(a.duration); if (posAll[id] > 0) a.currentTime = posAll[id]; a.play().catch(() => {}); }, { once: true });
+    const setIcon = () => { const b = document.getElementById("astoggle"); if (b) b.innerHTML = icon(a.paused ? "play" : "pause"); };
+    a.addEventListener("play", setIcon); a.addEventListener("pause", setIcon);
+    let last = 0;
+    a.addEventListener("timeupdate", () => { const c = document.getElementById("ascur"); if (!c) { a.pause(); return; } c.textContent = clock(a.currentTime); if (a.duration) seek.value = Math.round((a.currentTime / a.duration) * 1000);
+      if (Date.now() - last > 3000) { last = Date.now(); const p = store.get("aspos", {}); p[id] = a.currentTime; store.set("aspos", p); } });
+    a.addEventListener("ended", () => { const p = store.get("aspos", {}); p[id] = -1; store.set("aspos", p); });
+    seek.addEventListener("input", () => { if (a.duration) a.currentTime = (seek.value / 1000) * a.duration; });
+  }
+  document.addEventListener("change", async (e) => {
+    if (!e.target.matches("[data-as-add]")) return;
+    const files = [...e.target.files], list = store.get("audioSermons", []), msg = document.getElementById("asmsg"); let added = 0;
+    if (msg) msg.textContent = T("កំពុងបន្ថែម…", "Adding…");
+    for (const f of files) { if (!f.type.startsWith("audio/") && !/\.(mp3|m4a|aac|wav|ogg)$/i.test(f.name)) continue; const id = "au" + Date.now() + Math.random().toString(36).slice(2, 6);
+      try { await audPut(id, f); list.push({ id, title: f.name.replace(/\.[^.]+$/, ""), preacher: "", added: Date.now() }); added++; } catch (err) {} }
+    store.set("audioSermons", list); audioPage().then(() => { const m = document.getElementById("asmsg"); if (m) m.textContent = added === files.length ? (added === 1 ? T("បានបន្ថែមសេចក្ដីអធិប្បាយ ១", "Added 1" + NB + "sermon") : T("បានបន្ថែមសេចក្ដីអធិប្បាយ " + kh(added), "Added " + added + NB + "sermons")) : T("បានបន្ថែម " + kh(added) + "។ ឯកសារខ្លះមិនមែនជាសំឡេងដែលអាចចាក់បានទេ។", "Added " + added + ". Some files aren’t playable audio."); });
+  });
+  document.addEventListener("click", async (e) => {
+    const sg = e.target.closest('[data-seg="assec"]'); if (sg) { e.stopPropagation(); AS_SEC = Number(sg.dataset.val); store.set("asSec", AS_SEC); audioPage(); return; }
+    const b = e.target.closest("[data-as]"); if (!b) return;
+    const a = b.dataset.as, au = document.getElementById("asaudio");
+    if (a === "yt") { YT_NOW = b.dataset.id; await audioPage(); window.scrollTo({ top: 0, behavior: "smooth" }); }
+    if (a === "all") { YT_NOW = "all"; await audioPage(); window.scrollTo({ top: 0, behavior: "smooth" }); }
+    if (a === "watched") { const p = store.get("ytpos", {}); p[b.dataset.id] = -1; store.set("ytpos", p); audioPage(); }
+    if (a === "play") { AS_NOW = b.dataset.id; await audioPage(); window.scrollTo({ top: 0, behavior: "smooth" }); }
+    if (a === "toggle" && au) { if (au.paused) au.play(); else au.pause(); }
+    if (a === "back" && au) au.currentTime = Math.max(0, au.currentTime - 15);
+    if (a === "fwd" && au) au.currentTime = Math.min(au.duration || 0, au.currentTime + 15);
+    if (a === "rate") { const r = Number(b.dataset.r); store.set("asRate", r); if (au) au.playbackRate = r; b.parentNode.querySelectorAll("[data-r]").forEach((x) => x.classList.toggle("on", x === b)); }
+    if (a === "edit") { const l = store.get("audioSermons", []), s = l.find((x) => x.id === b.dataset.id); if (!s) return; const t = prompt(T("ចំណងជើង", "Title"), s.title); if (t === null) return; const p = prompt(T("អ្នកអធិប្បាយ", "Preacher"), s.preacher || ""); s.title = t.trim() || s.title; if (p !== null) s.preacher = p.trim(); store.set("audioSermons", l); audioPage(); }
+    if (a === "del" && confirm(T("លុបសេចក្ដីអធិប្បាយនេះ?", "Delete this sermon?") + "\n" + T("ឯកសារសំឡេងនឹងត្រូវលុបចេញពីកម្មវិធីនេះ។", "The audio file will be removed from this app."))) { const id = b.dataset.id; store.set("audioSermons", store.get("audioSermons", []).filter((x) => x.id !== id)); audDel(id); if (AS_NOW === id) AS_NOW = null; audioPage(); }
+  });
+
   // ---------- Me ----------
   function me() {
     const answered = stats.answered, acc = answered ? Math.round(stats.correct / answered * 100) : 0;
@@ -2463,6 +2536,7 @@
         case "sermons": return sermonsPage();
         case "fin": return finRoute(p);
         case "family": return familyRoute(p);
+        case "audio": return audioPage();
         case "sermon": return sermonEdit(p[1]);
         case "preach": return preachPage(p[1]);
         default: return home();
