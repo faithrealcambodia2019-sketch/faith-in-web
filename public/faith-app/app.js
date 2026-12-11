@@ -274,7 +274,7 @@
       "</div><div>" + dailyCard(qs) +
       wordCard(words) +
       versePicCard(pics) +
-      '<a class="card entry press" href="#/community" style="min-height:68px;padding-top:0;padding-bottom:0">' + tileHTML("map", "var(--brand-solid)", 42) +
+      '<a class="card entry press" href="#/churches" style="min-height:68px;padding-top:0;padding-bottom:0">' + tileHTML("map", "var(--brand-solid)", 42) +
         '<span class="grow"><span class="tt" style="display:block">' + T("រកព្រះវិហារ", "Find a church") + '</span><span class="ss" style="display:block;margin-top:2px">' + T("ព្រះវិហារនៅទូទាំងកម្ពុជា នៅលើផែនទី", "Churches across Cambodia on a map") + "</span></span>" + icon("chev", "chev") + "</a></div></div>" +
       '<footer class="footer"><img src="/faith-app/icons/logo.png" alt=""><span class="t-foot sb">Faith App</span><span class="t-cap1">' +
         T("ព្រះបន្ទូលទ្រង់ជាចង្កៀងដល់ជើងទូលបង្គំ" + NB + "· ទំនុកដំកើង" + NB + "១១៩:១០៥", "Your word is a lamp to my feet" + NB + "· Psalm" + NB + "119:105") + "</span></footer>" +
@@ -488,6 +488,7 @@
   // ---------- Community ----------
   function community() {
     page('<div class="stack">' + header(T("សហគមន៍", "Community"), T("ការចែករំលែក ការជជែក និងព្រះវិហារ", "Posts, chats and churches")) +
+      '<a class="card entry press" href="#/churches">' + tileHTML("map", "var(--brand-solid)", 44) + '<span class="grow"><span class="tt" style="display:block">' + T("រកព្រះវិហារ", "Find a church") + '</span><span class="ss" style="display:block">' + T("ព្រះវិហារនៅទូទាំងកម្ពុជា នៅលើផែនទី", "Churches across Cambodia on a map") + "</span></span>" + icon("chev", "chev") + "</a>" +
       soon("people", "var(--navy)", T("មាននៅក្នុងកម្មវិធី iPhone", "In the iPhone app"), T("សហគមន៍ ការជជែក និងផែនទីព្រះវិហារ ត្រូវការចូលគណនី។ វានឹងមកលើវេបសាយបន្តិចម្ដងៗ។", "Community, chats and the church map need you to sign in. They come to the website step by step.")) + "</div>", "community");
   }
 
@@ -1852,6 +1853,26 @@
     }
   });
 
+  // ---------- Find a church (ChurchMap.swift areas; opens Google Maps) ----------
+  const AREAS = [["pp", "ភ្នំពេញ", "Phnom Penh", 11.5564, 104.9282], ["sr", "សៀមរាប", "Siem Reap", 13.3633, 103.8564], ["bb", "បាត់ដំបង", "Battambang", 13.0957, 103.2022], ["shv", "ព្រះសីហនុ", "Sihanoukville", 10.6253, 103.5234],
+    ["kd", "កណ្ដាល", "Kandal", 11.4833, 104.95], ["kc", "កំពង់ចាម", "Kampong Cham", 11.9934, 105.4635], ["kpt", "កំពត", "Kampot", 10.6104, 104.1815], ["kep", "កែប", "Kep", 10.4829, 104.3167], ["tk", "តាកែវ", "Takeo", 10.9908, 104.785],
+    ["ksp", "កំពង់ស្ពឺ", "Kampong Speu", 11.4533, 104.5206], ["kch", "កំពង់ឆ្នាំង", "Kampong Chhnang", 12.25, 104.6667], ["ps", "ពោធិ៍សាត់", "Pursat", 12.5388, 103.9192], ["kt", "កំពង់ធំ", "Kampong Thom", 12.7111, 104.8887],
+    ["pv", "ព្រៃវែង", "Prey Veng", 11.4868, 105.3253], ["svr", "ស្វាយរៀង", "Svay Rieng", 11.0879, 105.7993], ["tbk", "ត្បូងឃ្មុំ", "Tbong Khmum", 11.912, 105.6556], ["kr", "ក្រចេះ", "Kratie", 12.4881, 106.0188], ["st", "ស្ទឹងត្រែង", "Stung Treng", 13.5259, 105.9683],
+    ["rk", "រតនគិរី", "Ratanakiri", 13.7394, 106.9873], ["mk", "មណ្ឌលគិរី", "Mondulkiri", 12.4558, 107.1881], ["pvh", "ព្រះវិហារ", "Preah Vihear", 13.8077, 104.98], ["om", "ឧត្ដរមានជ័យ", "Oddar Meanchey", 14.1818, 103.5176],
+    ["bm", "បន្ទាយមានជ័យ", "Banteay Meanchey", 13.5859, 102.9737], ["pl", "ប៉ៃលិន", "Pailin", 12.8489, 102.6093], ["kk", "កោះកុង", "Koh Kong", 11.6175, 102.9849]];
+  const mapsURL = (lat, lon) => "https://www.google.com/maps/search/church/@" + lat + "," + lon + ",13z";
+  function churchesPage() {
+    page('<div class="stack12"><div class="row" style="padding-top:8px"><button class="hbtn press" data-act="back" aria-label="' + T("ថយក្រោយ", "Back") + '">' + icon("chevLeft") + "</button></div>" + header(T("រកព្រះវិហារ", "Find a church"), T("ព្រះវិហារនៅទូទាំងកម្ពុជា នៅលើផែនទី", "Churches across Cambodia on a map")) +
+      '<button class="btn primary press" data-church="near">' + icon("map") + T("ព្រះវិហារនៅជិតខ្ញុំ", "Churches near me") + "</button>" + sectionTitle(T("តាមខេត្ត", "By province")) +
+      '<div class="group" style="--div:72px">' + AREAS.map((a) => '<a class="entry press" style="min-height:56px" target="_blank" rel="noopener" href="' + mapsURL(a[3], a[4]) + '">' + tileHTML("map", "var(--brand-solid)", 40) + '<span class="tt grow">' + esc(T(a[1], a[2])) + "</span>" + icon("chev", "chev") + "</a>").join("") + "</div>" +
+      '<p class="t-cap1 sec" style="line-height:1.55">' + T("បើកក្នុងផែនទី Google។ ផែនទីព្រះវិហារពេញលេញ និងព្រះវិហារដែលបានរក្សាទុក មាននៅក្នុងកម្មវិធី iPhone។", "Opens in Google Maps. The full church map and saved churches are in the iPhone app.") + "</p></div>", null);
+  }
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest('[data-church="near"]')) return;
+    if (!navigator.geolocation) { window.open(mapsURL(11.5564, 104.9282), "_blank"); return; }
+    navigator.geolocation.getCurrentPosition((p) => window.open(mapsURL(p.coords.latitude.toFixed(4), p.coords.longitude.toFixed(4)), "_blank"), () => window.open("https://www.google.com/maps/search/church", "_blank"), { timeout: 8000 });
+  });
+
   // ---------- Me ----------
   function me() {
     const answered = stats.answered, acc = answered ? Math.round(stats.correct / answered * 100) : 0;
@@ -1989,6 +2010,7 @@
         case "team": return teamSetup();
         case "balloons": return balloonIntro();
         case "practice": return practicePage();
+        case "churches": return churchesPage();
         default: return home();
       }
     } catch (e) {
