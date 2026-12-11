@@ -3125,6 +3125,8 @@
     quiz: T("សំណួរ", "Quiz"), plan: T("ផែនការអាន", "Reading plans"), games: T("ហ្គេមព្រះគម្ពីរ", "Bible games"), journey: T("ហ្គេមព្រះគម្ពីរ", "Bible games"), words: T("ពាក្យក្នុងព្រះគម្ពីរ", "Bible words"), word: T("ពាក្យក្នុងព្រះគម្ពីរ", "Bible words"), search: T("ស្វែងរក", "Search"), goal: T("គោលដៅប្រចាំថ្ងៃ", "Daily goal"),
     notepad: T("សៀវភៅកត់ត្រា", "Notepad"), churches: T("រកព្រះវិហារ", "Find a church"), sermons: T("ជំនួយការអធិប្បាយ", "Sermon Helper"), fin: T("ហិរញ្ញវត្ថុគ្រួសារ", "Family finance"), family: T("គ្រួសារយើង", "Our family"), audio: T("សេចក្ដីអធិប្បាយជាសំឡេង", "Audio sermons"), pdfs: T("សេចក្ដីអធិប្បាយ PDF", "Sermon PDFs"), maths: T("គណិតវិទ្យា ថ្នាក់ទី ១", "Maths Grade 1"), chats: T("ការជជែក", "Chats"), chat: T("ការជជែក", "Chats"), group: T("ការជជែក", "Chats"), cgroups: T("ក្រុមព្រះវិហារ", "Church groups"), cgroup: T("ក្រុមព្រះវិហារ", "Church groups"), person: T("ប្រវត្តិរូប", "Profile"), runner: T("រត់ប្រណាំងជំនឿ", "Faith Run"), block: T("កោះប្លុក", "Block Island") });
   function setTitle() { const k = (location.hash || "#/home").replace(/^#\/?/, "").split("/")[0] || "home", t = TITLES()[k]; document.title = signedIn() ? (t ? t + " · Faith App" : "Faith App") : T("ចូលគណនី", "Sign in") + " · Faith App"; document.documentElement.lang = S.lang; }
+  function routeError() { page('<p class="loading">' + T("មិនអាចបើកបានទេ។ សូមពិនិត្យអ៊ីនធឺណិត។", "Could not open. Please check the internet.") + '<br><br><button class="btn secondary" style="width:auto;display:inline-flex;padding:10px 18px" data-act="retry">' + T("ព្យាយាមម្ដងទៀត", "Try again") + "</button></p>", "home"); }
+  const go = () => route().catch((e) => { console.error(e); routeError(); });
   async function route() {
     setTitle();
     if (!signedIn()) return authPage();
@@ -3208,13 +3210,13 @@
       }
     } catch (e) {
       console.error(e);
-      page('<p class="loading">' + T("មិនអាចបើកបានទេ។ សូមពិនិត្យអ៊ីនធឺណិត។", "Could not open. Please check the internet.") + '<br><br><button class="btn secondary" style="width:auto;display:inline-flex;padding:10px 18px" data-act="retry">' + T("ព្យាយាមម្ដងទៀត", "Try again") + "</button></p>", "home");
+      routeError();
     }
   }
   document.documentElement.lang = S.lang;
-  window.addEventListener("hashchange", route);
+  window.addEventListener("hashchange", go);
   if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("/faith-app-sw.js", { scope: "/" }).catch(() => {}));
   const netNote = () => { let n = document.getElementById("offline"); if (navigator.onLine) { if (n) n.remove(); return; } if (!n) { n = document.createElement("div"); n.id = "offline"; n.setAttribute("role", "status"); document.body.appendChild(n); } n.textContent = T("គ្មានអ៊ីនធឺណិត។ ផ្នែកខ្លះត្រូវការអ៊ីនធឺណិត។", "You’re offline. Some parts need the internet."); };
   window.addEventListener("online", netNote); window.addEventListener("offline", netNote); netNote();
-  route();
+  go();
 })();
