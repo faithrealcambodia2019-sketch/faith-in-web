@@ -2135,6 +2135,111 @@
   });
   document.addEventListener("change", (e) => { if (e.target.matches("[data-fin-rate]")) { const d = FD(), r = parseMoney(e.target.value); if (r > 0) { d.rate = r; fsave(d); } } });
 
+  // ---------- Our family (FamilyAlbum.swift; people, moments and photos kept on this device) ----------
+  const FGEN = () => [["grand", T("ជីដូនជីតា", "Grandparents"), "people"], ["parents", T("ឪពុកម្ដាយ", "Parents"), "people"], ["us", T("យើង", "Us"), "heart"], ["children", T("កូនៗ", "Children"), "person"], ["grandchildren", T("ចៅៗ", "Grandchildren"), "person"]];
+  const FAM = () => store.get("family", { people: [], moments: [] });
+  const famSave = (f) => store.set("family", f);
+  let FAM_SEC = 0;
+  const photoDB = () => new Promise((ok, no) => { const r = indexedDB.open("faithapp", 1); r.onupgradeneeded = () => r.result.createObjectStore("photos"); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
+  const photoPut = async (key, url) => { const db = await photoDB(); return new Promise((ok) => { const tx = db.transaction("photos", "readwrite"); tx.objectStore("photos").put(url, key); tx.oncomplete = ok; }); };
+  const photoGet = async (key) => { const db = await photoDB(); return new Promise((ok) => { const r = db.transaction("photos").objectStore("photos").get(key); r.onsuccess = () => ok(r.result); r.onerror = () => ok(null); }); };
+  const photoDel = async (key) => { const db = await photoDB(); db.transaction("photos", "readwrite").objectStore("photos").delete(key); };
+  const shrink = (file, max) => new Promise((ok) => { const img = new Image(); img.onload = () => { const s = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement("canvas"); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s); c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(img.src); ok(c.toDataURL("image/jpeg", 0.82)); }; img.onerror = () => ok(null); img.src = URL.createObjectURL(file); });
+  const fphoto = (key, cls) => key ? '<img class="' + cls + '" data-fp="' + key + '" alt="">' : '<span class="' + cls + ' fph">' + icon("person") + "</span>";
+  const hydratePhotos = () => $app.querySelectorAll("img[data-fp]").forEach(async (im) => { const u = await photoGet(im.dataset.fp); if (u) im.src = u; });
+  const famDate = (iso) => { if (!iso) return ""; const [y, m, d] = iso.split("-").map(Number); return T(kh(d) + " " + KMM[m - 1] + " " + kh(y), d + " " + ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"][m - 1] + " " + y); };
+  const famYears = (p) => !p.born ? "" : p.died ? T(kh(p.born.slice(0, 4)) + " – " + kh(p.died.slice(0, 4)), p.born.slice(0, 4) + " – " + p.died.slice(0, 4)) : T("កើត " + kh(p.born.slice(0, 4)), "Born " + p.born.slice(0, 4));
+  function familyPage() {
+    const f = FAM(), faces = f.people.filter((p) => p.photo).slice(0, 3);
+    const empty = (ic, title, text, btn, href) => '<div class="card soon fam-empty"><span class="fam-eic">' + icon(ic) + '</span><p class="t-title3 b">' + title + '</p><p class="t-sub sec">' + text + '</p><a class="pill fsave press" style="min-height:44px" href="' + href + '">' + icon("plus") + btn + "</a></div>";
+    let body;
+    if (FAM_SEC === 0) {
+      body = !f.people.length ? empty("people", T("ចាប់ផ្ដើមមែកធាងគ្រួសារ", "Start your family tree"), T("បន្ថែមខ្លួនអ្នក ប្ដីឬប្រពន្ធ កូនៗ ឪពុកម្ដាយ និងជីដូនជីតា ជាមួយរូបថត។", "Add yourself, your spouse, children, parents and grandparents, with photos."), T("បន្ថែមសមាជិកដំបូង", "Add the first person"), "#/family/person/new/us")
+        : FGEN().filter(([g]) => g === "us" || f.people.some((p) => p.gen === g)).map(([g, title, ic], i) => (i ? '<div class="fam-link"><i></i><b></b><i></i></div>' : "") +
+          '<div class="card fam-gen"><div class="row"><span class="fam-tag">' + icon(ic) + title + '</span><span class="grow"></span><a class="hbtn press brandc" style="background:none" href="#/family/person/new/' + g + '" aria-label="' + T("បន្ថែមក្នុង " + title, "Add to " + title) + '">' + icon("plus") + '</a></div><div class="fam-flow">' +
+          f.people.filter((p) => p.gen === g).map((p) => '<a class="fam-person press" href="#/family/p/' + p.id + '">' + fphoto(p.photo, "fam-face" + (p.died ? " gone" : "")) + '<span class="t-foot b">' + esc(p.name || T("គ្មានឈ្មោះ", "No name")) + "</span>" + (p.relation ? '<span class="t-cap2 sec">' + esc(p.relation) + "</span>" : "") + (p.born ? '<span class="t-cap2 sec num">' + famYears(p) + "</span>" : "") + "</a>").join("") + "</div></div>").join("");
+    } else {
+      const ms = f.moments.slice().sort((a, z) => z.date.localeCompare(a.date)), years = [...new Set(ms.map((m) => m.date.slice(0, 4)))];
+      body = !ms.length ? empty("map", T("ដំណើរជីវិតយើង", "Our life journey"), T("រក្សាទុកថ្ងៃសំខាន់ៗ ដូចជាថ្ងៃរៀបការ កំណើតកូន ការជ្រមុជទឹក និងការធ្វើដំណើរ ជាមួយរូបថតជាច្រើន។", "Keep your big days, like weddings, births, baptisms and trips, with lots of" + NB + "photos."), T("បន្ថែមអនុស្សាវរីយ៍ដំបូង", "Add the first moment"), "#/family/moment/new")
+        : years.map((y) => '<p class="t-title2 b brandc" style="margin-top:8px">' + kh(y) + "</p>" + ms.filter((m) => m.date.startsWith(y)).map((m, i, arr) => '<div class="fam-step"><span class="fam-rail' + (i === arr.length - 1 ? " last" : "") + '"><b></b><i></i></span><a class="card fam-moment press" href="#/family/moment/' + m.id + '">' +
+          (m.photos.length ? '<span class="fam-cover">' + fphoto(m.photos[0], "fam-coverimg") + (m.photos.length > 1 ? '<span class="fam-count">' + icon("camera") + kh(m.photos.length) + "</span>" : "") + "</span>" : "") +
+          '<span class="fam-mtext"><span class="t-cap1 b brandc">' + famDate(m.date) + '</span><span class="t-headline">' + esc(m.title || T("គ្មានចំណងជើង", "Untitled")) + "</span>" + (m.place ? '<span class="t-cap1 sec">' + icon("map") + " " + esc(m.place) + "</span>" : "") + (m.story ? '<span class="t-sub sec clamp3">' + esc(m.story) + "</span>" : "") +
+          (m.people.length ? '<span class="fam-faces">' + m.people.slice(0, 6).map((id) => fphoto(f.people.find((p) => p.id === id)?.photo, "fam-mini")).join("") + "</span>" : "") + "</span></a></div>").join("")).join("");
+    }
+    page('<div class="stack12">' + finBack("#/me", T("គ្រួសារយើង", "Our family"), '<a class="hbtn press" href="' + (FAM_SEC === 0 ? "#/family/person/new/us" : "#/family/moment/new") + '" aria-label="' + (FAM_SEC === 0 ? T("បន្ថែមសមាជិក", "Add a person") : T("បន្ថែមអនុស្សាវរីយ៍", "Add a moment")) + '">' + icon("plus") + "</a>") +
+      '<div class="fam-hero"><div class="grow"><p class="t-title2 b">' + T("គ្រួសារយើង", "Our family") + '</p><p class="t-sub" style="opacity:.85">' + (!f.people.length && !f.moments.length ? T("មនុស្ស និងអនុស្សាវរីយ៍គ្រួសាររបស់អ្នក", "Your family and special moments") : T(kh(f.people.length) + NB + "នាក់" + NB + "· " + kh(f.moments.length) + " អនុស្សាវរីយ៍", f.people.length + (f.people.length === 1 ? " person" : " people") + NB + "· " + f.moments.length + (f.moments.length === 1 ? " moment" : " moments"))) + "</p>" +
+      '<p class="t-cap1" style="opacity:.8;margin-top:4px">' + T("«ខ្ញុំ និងក្រុមគ្រួសារខ្ញុំ យើងនឹងគោរពប្រតិបត្តិដល់ព្រះយេហូវ៉ា»", "“As for me and my house, we will serve the Lord.”") + '</p><p class="t-cap2 sb" style="opacity:.7">' + T("យ៉ូស្វេ" + NB + "២៤:១៥", "Joshua" + NB + "24:15") + "</p></div>" +
+      (faces.length ? '<span class="fam-faces big">' + faces.map((p) => fphoto(p.photo, "fam-hface")).join("") + "</span>" : '<span class="fam-house">' + icon("house") + "</span>") + "</div>" +
+      seg("famsec", FAM_SEC, [[0, T("មែកធាងគ្រួសារ", "Family tree")], [1, T("ដំណើរជីវិតយើង", "Our life journey")]]) + '<div class="stack12 fam-body">' + body + "</div>" +
+      '<p class="t-cap1 sec center">' + T("រក្សាទុកនៅលើឧបករណ៍នេះប៉ុណ្ណោះ។", "Kept on this device only.") + "</p></div>", null);
+    hydratePhotos();
+  }
+  function personView(id) {
+    const f = FAM(), p = f.people.find((x) => x.id === id); if (!p) { location.hash = "#/family"; return; }
+    const ms = f.moments.filter((m) => m.people.includes(id)).sort((a, z) => z.date.localeCompare(a.date));
+    const row = (l, v) => '<div class="row"><span class="grow t-sub sec">' + l + '</span><span class="t-sub b">' + v + "</span></div>";
+    page('<div class="stack12">' + finBack("#/family", "", '<a class="pill grey press" style="min-height:40px;font-size:15px" href="#/family/person/' + id + '">' + icon("pencil") + T("កែប្រែ", "Edit") + "</a>") +
+      '<div class="center stack8" style="align-items:center">' + fphoto(p.photo, "fam-big" + (p.died ? " gone" : "")) + '<p class="t-title2 b">' + esc(p.name || T("គ្មានឈ្មោះ", "No name")) + "</p>" + (p.relation ? '<p class="t-sub sec">' + esc(p.relation) + "</p>" : "") + "</div>" +
+      (p.born || p.died ? '<div class="card shcard">' + (p.born ? row(T("ថ្ងៃកើត", "Born"), famDate(p.born)) : "") + (p.died ? row(T("ទៅនៅជាមួយព្រះអម្ចាស់", "Passed away"), famDate(p.died)) : "") + "</div>" : "") +
+      (p.note ? '<div class="card shcard"><p class="ptext2" style="font-size:17px">' + esc(p.note) + "</p></div>" : "") +
+      (ms.length ? sectionTitle(T("អនុស្សាវរីយ៍", "Moments")) + '<div class="group" style="--div:16px">' + ms.map((m) => '<a class="entry press" href="#/family/moment/' + m.id + '"><span class="grow"><span class="tt">' + esc(m.title || T("គ្មានចំណងជើង", "Untitled")) + '</span><span class="ss">' + famDate(m.date) + "</span></span></a>").join("") + "</div>" : "") + "</div>", null);
+    hydratePhotos();
+  }
+  let FAM_EDIT = null;
+  function personEdit(id, gen) {
+    const f = FAM(), old = f.people.find((x) => x.id === id);
+    FAM_EDIT = old ? { ...old } : { id: "p" + Date.now(), name: "", relation: "", gen: gen || "us", born: "", died: "", note: "", photo: null, isNew: true };
+    const e = FAM_EDIT, fld = (label, inner) => '<label class="shf"><span class="t-cap1 sb sec">' + label + "</span>" + inner + "</label>";
+    page('<div class="stack12">' + finBack(old ? "#/family/p/" + id : "#/family", old ? T("កែប្រែ", "Edit") : T("សមាជិកថ្មី", "New person"), '<button class="pill fsave press" data-fam="saveperson" style="min-height:40px">' + T("រក្សាទុក", "Save") + "</button>") +
+      '<label class="center" style="display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer"><span id="famface">' + fphoto(e.photo, "fam-big") + '</span><span class="t-sub b brandc">' + T("ជ្រើសរូបថត", "Choose photo") + '</span><input type="file" accept="image/*" data-fam-photo hidden></label>' +
+      '<div class="card shcard">' + fld(T("ឈ្មោះ", "Name"), '<input data-fp-f="name" value="' + esc(e.name) + '">') + fld(T("ទំនាក់ទំនង (ឧ. ម្ដាយ ប្អូនប្រុស)", "Relation (e.g. Mum, Brother)"), '<input data-fp-f="relation" value="' + esc(e.relation) + '">') +
+      fld(T("ជំនាន់", "Generation"), '<select data-fp-f="gen">' + FGEN().map(([g, t]) => '<option value="' + g + '"' + (g === e.gen ? " selected" : "") + ">" + t + "</option>").join("") + "</select>") +
+      fld(T("ថ្ងៃកើត", "Date of birth"), '<input type="date" data-fp-f="born" value="' + (e.born || "") + '">') + fld(T("បានទៅនៅជាមួយព្រះអម្ចាស់", "Passed away"), '<input type="date" data-fp-f="died" value="' + (e.died || "") + '">') +
+      fld(T("កំណត់ចំណាំ", "Notes"), '<textarea data-fp-f="note" rows="3">' + esc(e.note) + "</textarea>") + "</div>" +
+      (old ? '<button class="btn secondary press" style="color:var(--wrong)" data-fam="delperson">' + T("លុប", "Delete") + "</button>" : "") + "</div>", null);
+    hydratePhotos();
+  }
+  function momentEdit(id) {
+    const f = FAM(), old = f.moments.find((x) => x.id === id);
+    FAM_EDIT = old ? { ...old, photos: old.photos.slice(), people: old.people.slice() } : { id: "m" + Date.now(), date: todayISO(), title: "", place: "", story: "", photos: [], people: [], isNew: true };
+    const e = FAM_EDIT, fld = (label, inner) => '<label class="shf"><span class="t-cap1 sb sec">' + label + "</span>" + inner + "</label>";
+    page('<div class="stack12">' + finBack("#/family", old ? T("កែប្រែ", "Edit") : T("អនុស្សាវរីយ៍ថ្មី", "New moment"), '<button class="pill fsave press" data-fam="savemoment" style="min-height:40px">' + T("រក្សាទុក", "Save") + "</button>") +
+      '<div class="card shcard">' + fld(T("ចំណងជើង (ឧ. ថ្ងៃរៀបការ)", "Title (e.g. Our wedding)"), '<input data-fm-f="title" value="' + esc(e.title) + '">') + fld(T("កាលបរិច្ឆេទ", "Date"), '<input type="date" data-fm-f="date" value="' + e.date + '">') + fld(T("ទីកន្លែង", "Place"), '<input data-fm-f="place" value="' + esc(e.place) + '">') +
+      fld(T("រឿងរ៉ាវ", "Story"), '<textarea data-fm-f="story" rows="4" placeholder="' + T("តើមានអ្វីកើតឡើង? តើព្រះបានប្រទានពរយ៉ាងដូចម្ដេច?", "What happened? How did God bless you?") + '">' + esc(e.story) + "</textarea>") + "</div>" +
+      '<p class="t-cap1 b sec">' + T("រូបថត", "Photos") + '</p><div class="card shcard"><div class="fam-grid" id="famgrid"></div><label class="btn secondary press" style="cursor:pointer">' + icon("camera") + T("បន្ថែមរូបថត", "Add photos") + '<input type="file" accept="image/*" multiple data-fam-photos hidden></label><p class="t-cap1 sec">' + T("ជ្រើសបានដល់ ៣០ រូបក្នុងមួយដង។ រូបទីមួយ ជារូបក្រប។", "Pick up to 30 at a time. The first photo is the cover.") + "</p></div>" +
+      (f.people.length ? '<p class="t-cap1 b sec">' + T("អ្នកដែលនៅទីនោះ", "Who was there") + '</p><div class="card fam-who">' + f.people.map((p) => '<button class="fam-chip' + (e.people.includes(p.id) ? " on" : "") + '" data-fam-who="' + p.id + '">' + fphoto(p.photo, "fam-mini") + esc(p.name || T("គ្មានឈ្មោះ", "No name")) + "</button>").join("") + "</div>" : "") +
+      (old ? '<button class="btn secondary press" style="color:var(--wrong)" data-fam="delmoment">' + T("លុប", "Delete") + "</button>" : "") + "</div>", null);
+    drawGrid(); hydratePhotos();
+  }
+  function drawGrid() {
+    const g = document.getElementById("famgrid"); if (!g) return;
+    g.innerHTML = FAM_EDIT.photos.map((k, i) => '<span class="fam-thumb">' + fphoto(k, "fam-timg") + '<button data-fam-rm="' + i + '" aria-label="' + T("ដករូបថតចេញ", "Remove photo") + '">' + icon("x") + "</button></span>").join("");
+    hydratePhotos();
+  }
+  function familyRoute(p) {
+    if (p[1] === "p") return personView(p[2]);
+    if (p[1] === "person") return personEdit(p[2] === "new" ? null : p[2], p[3]);
+    if (p[1] === "moment") return momentEdit(p[2] === "new" ? null : p[2]);
+    return familyPage();
+  }
+  document.addEventListener("change", async (ev) => {
+    const t = ev.target;
+    if (t.matches("[data-fam-photo]") && t.files[0] && FAM_EDIT) { const u = await shrink(t.files[0], 600); if (!u) return; const k = "ph" + Date.now(); await photoPut(k, u); FAM_EDIT.photo = k; document.getElementById("famface").innerHTML = fphoto(k, "fam-big"); hydratePhotos(); }
+    if (t.matches("[data-fam-photos]") && FAM_EDIT) { for (const file of [...t.files].slice(0, 30)) { const u = await shrink(file, 1400); if (!u) continue; const k = "ph" + Date.now() + Math.random().toString(36).slice(2, 6); await photoPut(k, u); FAM_EDIT.photos.push(k); } t.value = ""; drawGrid(); }
+  });
+  document.addEventListener("click", (ev) => {
+    const sg = ev.target.closest('[data-seg="famsec"]'); if (sg) { ev.stopPropagation(); FAM_SEC = Number(sg.dataset.val); familyPage(); return; }
+    const who = ev.target.closest("[data-fam-who]"); if (who && FAM_EDIT) { const id = who.dataset.famWho, l = FAM_EDIT.people; if (l.includes(id)) l.splice(l.indexOf(id), 1); else l.push(id); who.classList.toggle("on"); return; }
+    const rm = ev.target.closest("[data-fam-rm]"); if (rm && FAM_EDIT) { FAM_EDIT.photos.splice(Number(rm.dataset.famRm), 1); drawGrid(); return; }
+    const b = ev.target.closest("[data-fam]"); if (!b || !FAM_EDIT) return;
+    const a = b.dataset.fam, f = FAM(), e = FAM_EDIT;
+    const val = (attr, k) => $app.querySelector("[" + attr + '="' + k + '"]')?.value ?? "";
+    if (a === "saveperson") { ["name", "relation", "gen", "born", "died", "note"].forEach((k) => (e[k] = val("data-fp-f", k).trim ? val("data-fp-f", k).trim() : val("data-fp-f", k))); delete e.isNew; f.people = f.people.filter((x) => x.id !== e.id).concat([e]); famSave(f); FAM_SEC = 0; location.hash = "#/family/p/" + e.id; }
+    if (a === "delperson" && confirm(T("លុប " + (e.name || "") + "?", "Delete " + (e.name || "") + "?"))) { f.people = f.people.filter((x) => x.id !== e.id); f.moments.forEach((m) => (m.people = m.people.filter((x) => x !== e.id))); if (e.photo) photoDel(e.photo); famSave(f); location.hash = "#/family"; }
+    if (a === "savemoment") { ["title", "date", "place", "story"].forEach((k) => (e[k] = val("data-fm-f", k).trim())); if (!e.date) e.date = todayISO(); delete e.isNew; f.moments = f.moments.filter((x) => x.id !== e.id).concat([e]); famSave(f); FAM_SEC = 1; location.hash = "#/family"; }
+    if (a === "delmoment" && confirm(T("លុបអនុស្សាវរីយ៍នេះ?", "Delete this moment?"))) { f.moments = f.moments.filter((x) => x.id !== e.id); e.photos.forEach(photoDel); famSave(f); FAM_SEC = 1; location.hash = "#/family"; }
+  });
+
   // ---------- Me ----------
   function me() {
     const answered = stats.answered, acc = answered ? Math.round(stats.correct / answered * 100) : 0;
@@ -2147,7 +2252,7 @@
         '<span class="wbar"><i style="width:' + Math.min(100, stats.answered) + '%"></i></span><span><button class="editp press" data-act="name">' + icon("pencil") + T("កែប្រវត្តិរូប", "Edit profile") + "</button></span></div></div>" +
         '<div class="stats3"><div><b>' + icon("flame") + kh(quizStreak()) + "</b><span>" + T("ថ្ងៃលេងជាប់គ្នា", "Quiz streak") + "</span></div><i></i><div><b>" + icon("checkCircle") + khCount(stats.correct) + "</b><span>" + T("ចម្លើយត្រូវ", "Correct") +
         "</span></div><i></i><div><b>" + icon("bookOpen") + kh((stats.readStories || []).length) + "</b><span>" + T("រឿងបានអាន", "Stories") + "</span></div></div></div>" +
-      '</div><div><div class="group" style="--div:72px">' + entryRow("#/iphone/family", "house", "var(--brand-color)", T("គ្រួសារយើង", "Our family"), T("មែកធាងគ្រួសារ និងដំណើរជីវិតយើង", "Family tree and our life journey")) +
+      '</div><div><div class="group" style="--div:72px">' + entryRow("#/family", "house", "var(--brand-color)", T("គ្រួសារយើង", "Our family"), T("មែកធាងគ្រួសារ និងដំណើរជីវិតយើង", "Family tree and our life journey")) +
         entryRow("#/fin", "pie", "var(--brand-solid)", T("ហិរញ្ញវត្ថុគ្រួសារ", "Family finance"), T("គណនី ថវិកា និងគោលដៅ", "Accounts, budgets and goals")) +
         entryRow("#/notepad", "note", "var(--navy)", T("សៀវភៅកត់ត្រា", "Notepad"), T("គំនិត សេចក្ដីអធិស្ឋាន បញ្ជី និងគំរូ", "Thoughts, prayers, lists and templates")) + "</div></div></div>" +
       '<div class="stack12">' + sectionTitle(T("សកម្មភាពរបស់ខ្ញុំ", "My activity")) + '<div class="card"><div class="statgrid">' +
@@ -2275,6 +2380,7 @@
         case "churches": return churchesPage();
         case "sermons": return sermonsPage();
         case "fin": return finRoute(p);
+        case "family": return familyRoute(p);
         case "sermon": return sermonEdit(p[1]);
         case "preach": return preachPage(p[1]);
         default: return home();
