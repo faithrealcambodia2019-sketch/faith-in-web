@@ -391,3 +391,37 @@ svg.i { width: 1em; height: 1em; display: inline-block; vertical-align: -0.125em
 .soon { padding: 22px 18px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 8px; }
 .soon .tile { margin-bottom: 4px; }
 @media (min-width: 700px) { #app { padding-left: 32px; padding-right: 32px; } .rtools, .paper { margin: 0 -32px; padding-left: 32px; padding-right: 32px; } }
+
+/* Bible stories */
+.sfield { display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 14px; border-radius: 12px; background: var(--card); color: var(--secondary); }
+.sfield svg.i { width: 17px; height: 17px; }
+.sfield input { flex: 1; border: 0; outline: 0; background: transparent; font: inherit; font-size: 17px; color: var(--label); min-width: 0; -webkit-appearance: none; }
+.track1 { display: block; height: 4px; border-radius: 2px; background: rgba(128, 128, 128, 0.2); overflow: hidden; }
+.track1 i { display: block; height: 100%; background: var(--brand-color); border-radius: 2px; }
+canvas.scene { display: block; width: 100%; height: 100%; background: rgba(128, 128, 128, 0.12); }
+.cthumb { width: 72px; height: 54px; border-radius: 12px; overflow: hidden; flex: none; }
+.sgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.stile { background: var(--card); border-radius: 20px; padding: 8px; display: flex; flex-direction: column; gap: 8px; color: var(--label); }
+.stile .cov { position: relative; display: block; aspect-ratio: 4 / 3; border-radius: 12px; overflow: hidden; }
+.stile .rd { position: absolute; top: 6px; right: 6px; width: 22px; height: 22px; border-radius: 11px; background: #fff; color: var(--correct); display: grid; place-items: center; }
+.stile .rd svg.i { width: 22px; height: 22px; }
+.stile .tt { padding: 0 4px; font-size: 15px; font-weight: 600; line-height: 1.55; min-height: 3.1em; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.snav { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 8px; padding: calc(env(safe-area-inset-top) + 6px) 0 8px; margin: calc(-8px - env(safe-area-inset-top)) -20px 0; padding-left: 20px; padding-right: 20px; background: color-mix(in srgb, var(--bg) 88%, transparent); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+.spage { display: flex; flex-direction: column; gap: 16px; padding: 20px 0 130px; }
+.sframe { position: relative; display: block; aspect-ratio: 4 / 3; border-radius: 20px; overflow: hidden; }
+.endcov { max-height: 240px; width: auto; align-self: center; aspect-ratio: 4 / 3; height: 240px; overflow: visible; }
+.endcov canvas.scene { border-radius: 20px; }
+.endcov .seal { position: absolute; right: -10px; bottom: -10px; width: 42px; height: 42px; border-radius: 21px; background: #fff; color: var(--correct); display: grid; place-items: center; }
+.endcov .seal svg.i { width: 34px; height: 34px; }
+.stext { font-size: 20px; line-height: 2; }
+.sctl { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; padding: 12px 20px calc(env(safe-area-inset-bottom) + 12px); background: color-mix(in srgb, var(--card) 85%, transparent); -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%); border-top: 0.5px solid var(--separator); }
+.sctl .in { max-width: 720px; margin: 0 auto; display: flex; align-items: center; gap: 14px; }
+.sprev, .snext { width: 50px; height: 50px; border-radius: 25px; display: grid; place-items: center; flex: none; }
+.sprev { background: var(--card); color: var(--brand-color); }
+.snext { background: var(--brand); color: #fff; }
+.sprev svg.i, .snext svg.i { width: 18px; height: 18px; }
+.sprev.off, .snext.off { background: var(--card); color: var(--tertiary); pointer-events: none; }
+.dots { display: flex; justify-content: center; gap: 5px; flex-wrap: wrap; }
+.dots i { width: 7px; height: 7px; border-radius: 4px; background: rgba(128, 128, 128, 0.25); transition: width 0.3s; }
+.dots i.on { width: 18px; background: var(--brand-color); }
+.center { text-align: center; }

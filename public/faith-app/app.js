@@ -148,7 +148,7 @@
   const shuffle = (list) => { const a = list.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
   // ---------- Stats (like Stats in the app) ----------
-  const ST0 = { answered: 0, correct: 0, quizzes: 0, streak: 0, bestStreak: 0, dailyDays: [], todayScore: null, today: { d: -1, n: 0 }, missed: [], saved: [], mastered: [], readDays: [], readChapters: [] };
+  const ST0 = { readStories: [], storyDays: [], answered: 0, correct: 0, quizzes: 0, streak: 0, bestStreak: 0, dailyDays: [], todayScore: null, today: { d: -1, n: 0 }, missed: [], saved: [], mastered: [], readDays: [], readChapters: [] };
   const stats = Object.assign({}, ST0, store.get("stats", {}));
   const saveStats = () => store.set("stats", stats);
   const answeredToday = () => (stats.today.d === today() ? stats.today.n : 0);
@@ -211,7 +211,9 @@
   };
 
   async function home() {
-    const [verses, words, pics, covers] = await Promise.all([data("verses"), optional("/faith-app/scenes/words.json"), optional("/faith-app/scenes/versepics.json"), optional("/faith-app/scenes/covers.json")]);
+    const [verses, words, pics, covers, allStories] = await Promise.all([data("verses"), optional("/faith-app/scenes/words.json"), optional("/faith-app/scenes/versepics.json"), optional("/faith-app/scenes/covers.json"), loadStories().catch(() => [])]);
+    const nextStory = allStories.find((s) => !isRead(s.id)) || allStories[0];
+    const storyToday = (stats.storyDays || []).includes(today());
     const name = S.name.trim();
     const pos = lastRead(), b = bookOf(pos.b);
     // Verse of the day: the app's own rule (same verse for everyone each day).
@@ -240,7 +242,7 @@
         '<p class="t-sub sec" style="margin-top:2px">' + nudge() + "</p></div>" +
         '<div class="group" style="--div:70px">' +
           todayRow("#/bible/3", "calendar", "var(--brand-color)", T("ផែនការអាន", "Reading plans"), T("ព្រះគម្ពីរក្នុងមួយឆ្នាំ ដំណឹងល្អ និងច្រើនទៀត", "Bible in a year, the Gospels and more"), false) +
-          todayRow("#/learn/stories", "bookPages", "var(--teal)", T("រឿងព្រះគម្ពីរ", "Bible story"), T("ព្រះបង្កើតពិភពលោក", "God creates the world"), false) +
+          todayRow(nextStory ? "#/story/" + nextStory.id : "#/stories", "bookPages", "var(--teal)", T("រឿងព្រះគម្ពីរ", "Bible story"), nextStory ? storyTitle(nextStory) : "", storyToday) +
           todayRow("#/bible/2", "cup", "var(--gold)", T("នំម៉ាណាប្រចាំថ្ងៃ", "Our Daily Bread"), T("សេចក្ដីសញ្ជឹងគិតថ្ងៃនេះ" + NB + "· មានសំឡេង", "Today’s devotion" + NB + "· With audio"), false) +
         "</div></div>" +
       dailyCard(qs) +
@@ -472,7 +474,7 @@
         '<div class="stack12">' + sectionTitle(T("តាមគម្ពីរ", "By book")) + '<div class="grid2">' +
           testamentTile("ot", "scroll", "var(--teal)", T("គម្ពីរសញ្ញាចាស់", "Old Testament"), ot) + testamentTile("nt", "bookClosed", "var(--brand-color)", T("គម្ពីរសញ្ញាថ្មី", "New Testament"), nt) + "</div></div>" +
         '<div class="stack12">' + sectionTitle(T("រឿង និងហ្គេម", "Stories and games")) + '<div class="group" style="--div:72px">' +
-          entryRow("#/learn/stories", "bookPages", "var(--teal)", T("រឿងព្រះគម្ពីរ", "Bible stories"), T(kh(150) + NB + "រឿង មានរូបភាព", "150 picture stories")) +
+          entryRow("#/stories", "bookPages", "var(--teal)", T("រឿងព្រះគម្ពីរ", "Bible stories"), T(kh(150) + NB + "រឿង មានរូបភាព", "150 picture stories")) +
           entryRow("#/learn/games", "gamepad", "var(--brand-color)", T("ហ្គេមព្រះគម្ពីរ", "Bible games"), T("ដំណើរព្រះគម្ពីរ ប៉េងប៉ោង រត់ប្រណាំងជំនឿ" + NB + "និងច្រើនទៀត", "Journey, balloons, Faith Run and more")) + "</div></div>";
     } else {
       const what = [null, [T("ពាក្យ និងភាសា", "Words and languages"), "globe", "var(--teal)"], [T("កុមារ", "Children"), "gradcap", "var(--brand-color)"], [T("ក្រុមជំនុំ", "Church"), "people", "var(--navy)"]][g];
@@ -532,6 +534,7 @@
       list = shuffle(all.filter((q) => ids.has(q.id))).slice(0, 20); limit = null;
       title = kind === "missed" ? T("សំណួរដែលធ្លាប់ខុស", "Missed questions") : T("សំណួរដែលបានរក្សាទុក", "Saved questions");
     } else if (kind === "review") { const ids = new Set(arg); list = shuffle(all.filter((q) => ids.has(q.id))).slice(0, 20); limit = null; title = T("សំណួរដែលធ្លាប់ខុស", "Missed questions"); }
+    else if (kind === "story") { const st = (await loadStories()).find((x) => x.id === arg); const pool = st ? await storyQuestions(st) : []; list = shuffle(pool).slice(0, Math.min(S.roundLength, pool.length)); title = st ? storyTitle(st) : ""; }
     else if (kind === "book") { const b = bookOf(arg); list = shuffle(all.filter((q) => q.book === b.q)).slice(0, S.roundLength); title = bookName(b); }
     else if (kind === "testament") { const names = new Set((arg === "nt" ? BOOKS.slice(39) : BOOKS.slice(0, 39)).map((b) => b.q)); list = shuffle(all.filter((q) => names.has(q.book))).slice(0, S.roundLength); title = arg === "nt" ? T("គម្ពីរសញ្ញាថ្មី", "New Testament") : T("គម្ពីរសញ្ញាចាស់", "Old Testament"); }
     else { list = shuffle(all).slice(0, S.roundLength); title = T("សំណួររហ័ស", "Quick quiz"); kind = "quick"; }
@@ -686,6 +689,154 @@
     box.querySelectorAll(".rev > svg.i").forEach((s, k) => { s.style.color = items[k].picked === qAnswer(items[k].q) ? "var(--correct)" : "var(--wrong)"; });
   }
 
+  // ---------- Bible stories (Storybook.swift: library, reader, end page) ----------
+  let STORIES = null;
+  const loadStories = async () => STORIES || (STORIES = await data("storybooks"));
+  const STORY_SECTIONS = () => [["beginnings", T("ដើមកំណើត", "Beginnings")], ["patriarchs", T("បុព្វបុរស", "The patriarchs")], ["exodus", T("ការចេញពីស្រុកអេស៊ីព្ទ", "Out of Egypt")],
+    ["judges", T("ទឹកដីសន្យា និងពួកចៅហ្វាយ", "The promised land and the judges")], ["kingdom", T("រាជាណាចក្រ", "The kingdom")], ["prophets", T("ពួកហោរា", "The prophets")],
+    ["exile", T("ការនិរទេស", "The exile")], ["birth", T("កំណើតព្រះយេស៊ូវ", "The birth of Jesus")], ["ministry", T("ការបម្រើរបស់ព្រះយេស៊ូវ", "Jesus’ ministry")],
+    ["miracles", T("ការអស្ចារ្យ", "Miracles")], ["parables", T("រឿងប្រៀបប្រដូច", "Parables")], ["passion", T("ការសុគត និងការរស់ឡើងវិញ", "The cross and the resurrection")],
+    ["church", T("ក្រុមជំនុំដំបូង", "The early church")], ["end", T("ថ្ងៃចុងក្រោយ", "The last days")]];
+  const FEATURED = { creation: "creation", noah: "noah", stars_promise: "abraham", joseph_dreams: "joseph", red_sea: "moses", jericho: "jericho", david_goliath: "david",
+    daniel_lions: "daniel", jonah: "jonah", jesus_birth: "birth", resurrection: "cross", shipwreck: "paul" };
+  const storyTitle = (s) => (S.lang === "en" && s.title_en ? s.title_en : s.title);
+  const pageText = (p) => (S.lang === "en" && p.text_en ? p.text_en : p.text);
+  function englishRef(ref) {     // "លោកុប្បត្តិ ១:១-៥" -> "Genesis 1:1-5" (BibleBooks.englishRef)
+    const names = BOOKS.map((b) => b.q).filter(Boolean).sort((a, z) => z.length - a.length);
+    const k = names.find((q) => ref.startsWith(q));
+    const b = k && BOOKS.find((x) => x.q === k);
+    return (b ? b.en : k || "") + toLatin(k ? ref.slice(k.length) : ref);
+  }
+  const pageRef = (p) => (S.lang === "en" ? englishRef(p.ref) : p.ref);
+  const storyPages = () => store.get("storyPages", {});
+  const savePlace = (id, page, count) => {
+    const d = storyPages();
+    if (page > 0 && page < count - 1) { d[id] = page; store.set("storyLast", id); }
+    else { delete d[id]; if (store.get("storyLast", "") === id) store.set("storyLast", ""); }
+    store.set("storyPages", d);
+  };
+  const isRead = (id) => (stats.readStories || []).includes(id);
+  function markRead(id) {
+    stats.readStories = stats.readStories || []; stats.storyDays = stats.storyDays || [];
+    if (!stats.readStories.includes(id)) { stats.readStories.push(id); if (navigator.vibrate) navigator.vibrate(15); }
+    if (!stats.storyDays.includes(today())) stats.storyDays.push(today());
+    saveStats();
+  }
+  async function storyQuestions(st) {
+    const qs = await data("questions");
+    return qs.filter((q) => st.ranges.some((r) => { const ch = parseInt(String(q.ref), 10); return q.book === r.book && ch >= r.from && ch <= r.to; }));
+  }
+
+  // Pictures: drawn live by scenes.js (the app's own picture engine).
+  let sceneStops = [], coverWatch = null;
+  function stopScenes() { sceneStops.forEach((f) => { try { if (typeof f === "function") f(); } catch (e) { /* gone */ } }); sceneStops = []; if (coverWatch) { coverWatch.disconnect(); coverWatch = null; } }
+  function drawScene(cv, animate) {
+    const FS = window.FaithScenes, st = STORIES && STORIES.find((s) => s.id === cv.dataset.story);
+    if (!FS || !st) return;
+    const opts = { lang: S.lang, names: cv.dataset.names === "1" };
+    const run = (spec) => { if (animate && FS.attach) sceneStops.push(FS.attach(cv, spec, opts)); else FS.render(cv, spec, opts); };
+    const runStory = (key) => { if (animate && FS.attachStory) sceneStops.push(FS.attachStory(cv, key, opts)); else if (FS.renderStory) FS.renderStory(cv, key, opts); };
+    if (cv.dataset.page === "cover") {
+      if (FEATURED[st.id] && FS.renderStory) return runStory(FEATURED[st.id]);
+      opts.names = false;
+      return st.pages[0] && run(st.pages[0].scene);
+    }
+    const p = st.pages[Number(cv.dataset.page)];
+    if (p) run(p.scene);
+  }
+  function paintScenes() {
+    const list = $app.querySelectorAll("canvas[data-story]");
+    if (!list.length) return;
+    coverWatch = "IntersectionObserver" in window ? new IntersectionObserver((es) => es.forEach((en) => { if (en.isIntersecting) { coverWatch.unobserve(en.target); drawScene(en.target, false); } }), { rootMargin: "300px" }) : null;
+    list.forEach((cv) => { if (cv.dataset.anim === "1") drawScene(cv, true); else if (coverWatch) coverWatch.observe(cv); else drawScene(cv, false); });
+  }
+  const sceneCanvas = (id, page, names, anim) => '<canvas class="scene" data-story="' + esc(id) + '" data-page="' + page + '" data-names="' + (names ? 1 : 0) + '" data-anim="' + (anim ? 1 : 0) + '" aria-hidden="true"></canvas>';
+
+  const STORY_UI = { search: "", filter: 0 };
+  async function storyLibrary() {
+    const all = await loadStories();
+    const read = all.filter((s) => isRead(s.id)).length, total = all.length, pct = total ? Math.round(read / total * 100) : 0;
+    const lastId = store.get("storyLast", ""), lastPage = storyPages()[lastId] || 0, last = all.find((s) => s.id === lastId);
+    const resume = last && lastPage > 0 && lastPage < last.pages.length ? last : null;
+    page('<div class="stack"><div class="row"><a class="hbtn press" href="#/learn/0" aria-label="' + T("ថយក្រោយ", "Back") + '">' + icon("chevLeft") + "</a></div>" +
+      header(T("រឿងព្រះគម្ពីរ", "Bible stories"), T(kh(total) + NB + "រឿង មានរូបភាព", total + " picture stories")) +
+      '<div class="stack12"><label class="sfield">' + icon("search") + '<input id="storysearch" type="search" placeholder="' + T("ស្វែងរករឿង", "Search stories") + '" value="' + esc(STORY_UI.search) + '" autocomplete="off"></label>' +
+        (resume ? '<a class="card entry press" style="padding:14px" href="#/story/' + resume.id + "/" + lastPage + '"><span class="cthumb">' + sceneCanvas(resume.id, "cover", false, false) + "</span>" +
+          '<span class="grow"><span class="t-cap1 sb brandc" style="display:block">' + T("អានបន្ត", "Continue reading") + '</span><span class="tt" style="display:block">' + esc(storyTitle(resume)) + '</span><span class="ss" style="display:block">' +
+          T("ទំព័រ " + kh(lastPage + 1) + " / " + kh(resume.pages.length), "Page " + (lastPage + 1) + " of " + resume.pages.length) + "</span></span>" + icon("chev", "chev") + "</a>" : "") +
+        '<div class="card" style="padding:12px 16px;display:flex;flex-direction:column;gap:8px"><div class="row"><span class="t-sub sb grow">' + T("បានអាន " + kh(read) + " / " + kh(total) + NB + "រឿង", read + " of " + total + NB + "stories read") +
+          '</span><span class="t-sub sb brandc num">' + kh(pct) + '%</span></div><span class="track1"><i style="width:' + pct + '%"></i></span></div>' +
+        seg("storyfilter", STORY_UI.filter, [[0, T("ទាំងអស់", "All")], [1, T("មិនទាន់អាន", "Not read yet")], [2, T("បានអាន", "Read")]]) + "</div>" +
+      '<div id="storylist" class="stack"></div></div>', null);
+    drawStoryList();
+    const input = document.getElementById("storysearch");
+    let timer = null;
+    input.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(() => { STORY_UI.search = input.value.trim(); drawStoryList(); }, 150); });
+  }
+  function drawStoryList() {
+    const box = document.getElementById("storylist"); if (!box) return;
+    stopScenes();
+    const q = STORY_UI.search.toLowerCase();
+    const match = (s) => !q || storyTitle(s).toLowerCase().includes(q) || s.pages.some((p) => pageText(p).toLowerCase().includes(q));
+    const pass = (s) => STORY_UI.filter === 0 || (STORY_UI.filter === 1 ? !isRead(s.id) : isRead(s.id));
+    let html = "";
+    STORY_SECTIONS().forEach(([key, title]) => {
+      const list = STORIES.filter((s) => s.section === key && match(s) && pass(s));
+      if (!list.length) return;
+      html += '<div class="stack12">' + sectionTitle(title) + '<div class="sgrid">' + list.map((s) =>
+        '<a class="stile press" href="#/story/' + s.id + '"><span class="cov">' + sceneCanvas(s.id, "cover", false, false) + (isRead(s.id) ? '<span class="rd">' + icon("checkCircle") + "</span>" : "") + "</span>" +
+        '<span class="tt">' + esc(storyTitle(s)) + '</span><span class="t-cap1 sec" style="padding:0 4px">' + T(kh(s.pages.length) + NB + "ទំព័រ", s.pages.length === 1 ? "1" + NB + "page" : s.pages.length + NB + "pages") + "</span></a>").join("") + "</div></div>";
+    });
+    if (!html) html = '<p class="t-sub sec center" style="padding-top:20px">' + (q ? T("រកមិនឃើញ «" + esc(STORY_UI.search) + "» ទេ។ សាកពាក្យផ្សេង ឬពិនិត្យអក្ខរាវិរុទ្ធ។", "Nothing matches “" + esc(STORY_UI.search) + "”. Try another word or check the spelling.")
+      : STORY_UI.filter === 1 ? T("អ្នកបានអានរឿងទាំងអស់ហើយ។", "You have read every story.") : T("មិនទាន់អានរឿងណាមួយនៅឡើយ។ ចុចលើរឿងមួយ ដើម្បីចាប់ផ្ដើមអាន។", "No stories read yet. Tap a story to start reading.")) + "</p>";
+    box.innerHTML = html;
+    paintScenes();
+  }
+
+  let READING = null;
+  async function storyReader(id, pageArg) {
+    const all = await loadStories();
+    const st = all.find((s) => s.id === id);
+    if (!st) { location.hash = "#/stories"; return; }
+    const count = st.pages.length + 1;
+    let p = pageArg != null && pageArg !== "" ? Math.max(0, Math.min(count - 1, Number(pageArg) || 0)) : (storyPages()[id] || 0);
+    if (p >= st.pages.length - 1) markRead(st.id);
+    savePlace(st.id, p, st.pages.length);
+    READING = { st, p, count };
+    let body;
+    if (p < st.pages.length) {
+      const pg = st.pages[p];
+      body = '<div class="spage"><span class="sframe">' + sceneCanvas(st.id, p, true, true) + "</span>" +
+        '<div><span class="refchip">' + icon("bookClosedLine") + esc(pageRef(pg)) + '</span></div><p class="stext">' + esc(pageText(pg)) + "</p></div>";
+    } else {
+      const qs = await storyQuestions(st);
+      const next = all[all.indexOf(st) + 1];
+      body = '<div class="spage" style="align-items:stretch;gap:16px"><span class="sframe endcov">' + sceneCanvas(st.id, "cover", false, true) + '<span class="seal">' + icon("seal") + "</span></span>" +
+        '<div class="center" style="display:flex;flex-direction:column;gap:4px"><h2 class="t-title2">' + T("អានចប់ហើយ", "The end") + '</h2><p class="t-headline sec">' + esc(storyTitle(st)) + "</p></div>" +
+        (qs.length ? '<a class="btn primary press" href="#/quiz/story/' + st.id + '">' + icon("qCircle") + T("សំណួរអំពីរឿងនេះ (" + kh(qs.length) + ")", "Quiz on this story (" + qs.length + ")") + "</a>" : "") +
+        '<a class="btn secondary press" href="#/story/' + st.id + '/0">' + icon("ccw") + T("អានម្ដងទៀត", "Read again") + "</a>" +
+        (next ? '<a class="btn secondary press one" href="#/story/' + next.id + '/0">' + icon("arrowRight") + '<span class="one">' + esc(T("រឿងបន្ទាប់៖ ", "Next story: ") + storyTitle(next)) + "</span></a>" : "") + "</div>";
+    }
+    let dots = "";
+    for (let i = 0; i < count; i++) dots += '<i class="' + (i === p ? "on" : "") + '"></i>';
+    page('<div class="snav"><a class="hbtn press" href="#/stories" aria-label="' + T("ថយក្រោយ", "Back") + '">' + icon("chevLeft") + '</a><p class="t-headline one grow center">' + esc(storyTitle(st)) + '</p><span style="width:44px"></span></div>' +
+      body + '<div class="sctl"><div class="in"><a class="sprev press' + (p === 0 ? " off" : "") + '" href="#/story/' + st.id + "/" + Math.max(0, p - 1) + '" aria-label="' + T("ទំព័រមុន", "Previous page") + '">' + icon("chevLeft") + "</a>" +
+      '<div class="grow center"><div class="dots">' + dots + '</div><p class="t-cap1 sb sec num" style="margin-top:6px">' + (p < st.pages.length ? T("ទំព័រ " + kh(p + 1) + " / " + kh(st.pages.length), "Page " + (p + 1) + " of " + st.pages.length) : T("ចប់", "End")) + "</p></div>" +
+      '<a class="snext press' + (p === count - 1 ? " off" : "") + '" href="#/story/' + st.id + "/" + Math.min(count - 1, p + 1) + '" aria-label="' + T("ទំព័របន្ទាប់", "Next page") + '">' + icon("chev") + "</a></div></div>", null);
+    paintScenes();
+  }
+  // Swipe left or right to turn the page, like the app.
+  let touch0 = null;
+  document.addEventListener("touchstart", (e) => { if (READING && e.target.closest(".spage")) { const t = e.touches[0]; touch0 = { x: t.clientX, y: t.clientY }; } else touch0 = null; }, { passive: true });
+  document.addEventListener("touchend", (e) => {
+    if (!touch0 || !READING) return;
+    const t = e.changedTouches[0], dx = t.clientX - touch0.x, dy = t.clientY - touch0.y; touch0 = null;
+    if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    const { st, p, count } = READING;
+    if (dx < 0 && p < count - 1) location.replace("#/story/" + st.id + "/" + (p + 1));
+    else if (dx > 0 && p > 0) location.replace("#/story/" + st.id + "/" + (p - 1));
+  }, { passive: true });
+
   // ---------- Me ----------
   function me() {
     const answered = stats.answered, acc = answered ? Math.round(stats.correct / answered * 100) : 0;
@@ -697,7 +848,7 @@
         '<span class="row" style="gap:6px;flex-wrap:wrap"><span class="lvl">' + icon("star") + T("កម្រិត " + kh(1), "Level 1") + '</span><span class="t-cap1 sb" style="opacity:.85">' + T("សមិទ្ធផល " + kh(0) + " នៃ " + kh(26), "0 of 26" + NB + "badges") + "</span></span>" +
         '<span class="wbar"><i style="width:' + Math.min(100, stats.answered) + '%"></i></span><span><button class="editp press" data-act="name">' + icon("pencil") + T("កែប្រវត្តិរូប", "Edit profile") + "</button></span></div></div>" +
         '<div class="stats3"><div><b>' + icon("flame") + kh(quizStreak()) + "</b><span>" + T("ថ្ងៃលេងជាប់គ្នា", "Quiz streak") + "</span></div><i></i><div><b>" + icon("checkCircle") + khCount(stats.correct) + "</b><span>" + T("ចម្លើយត្រូវ", "Correct") +
-        "</span></div><i></i><div><b>" + icon("bookOpen") + kh(stats.readChapters.length) + "</b><span>" + T("ជំពូកបានអាន", "Chapters read") + "</span></div></div></div>" +
+        "</span></div><i></i><div><b>" + icon("bookOpen") + kh((stats.readStories || []).length) + "</b><span>" + T("រឿងបានអាន", "Stories") + "</span></div></div></div>" +
       '<div class="group" style="--div:72px">' + entryRow("#/iphone/family", "house", "var(--brand-color)", T("គ្រួសារយើង", "Our family"), T("មែកធាងគ្រួសារ និងដំណើរជីវិតយើង", "Family tree and our life journey")) +
         entryRow("#/iphone/finance", "pie", "var(--brand-solid)", T("ហិរញ្ញវត្ថុគ្រួសារ", "Family finance"), T("គណនី ថវិកា និងគោលដៅ", "Accounts, budgets and goals")) +
         entryRow("#/iphone/notepad", "note", "var(--navy)", T("សៀវភៅកត់ត្រា", "Notepad"), T("គំនិត សេចក្ដីអធិស្ឋាន បញ្ជី និងគំរូ", "Thoughts, prayers, lists and templates")) + "</div>" +
@@ -730,6 +881,7 @@
       if (name === "bible") { location.hash = "#/bible/" + val; return; }
       if (name === "learn") { location.hash = "#/learn/" + val; return; }
       if (name === "pick") { location.hash = "#/bible/pick/" + val; return; }
+      if (name === "storyfilter") { STORY_UI.filter = val; sg.parentNode.querySelectorAll("button").forEach((b) => b.classList.toggle("on", b === sg)); drawStoryList(); return; }
       if (name.startsWith("set-")) {
         const key = name.slice(4); S[key] = val; store.set(key, val);
         if (key === "lang") document.documentElement.lang = S.lang;
@@ -771,6 +923,8 @@
   async function route() {
     const p = (location.hash || "#/home").replace(/^#\/?/, "").split("/");
     if (p[0] !== "quiz") stopTimer();
+    stopScenes();
+    if (p[0] !== "story") READING = null;
     try {
       if (!BOOKS.length) BOOKS = await data("books");
       switch (p[0]) {
@@ -781,9 +935,12 @@
         case "community": return community();
         case "learn":
           if (p[1] === "books") return quizBooks(p[2]);
-          if (p[1] === "stories" || p[1] === "games" || p[1] === "words") return iphoneOnly(p[1]);
+          if (p[1] === "stories") return storyLibrary();
+          if (p[1] === "games" || p[1] === "words") return iphoneOnly(p[1]);
           return learn(p[1]);
         case "quiz": return startQuiz(p[1] || "quick", p[2]);
+        case "stories": return storyLibrary();
+        case "story": return storyReader(p[1], p[2]);
         case "me": return me();
         case "versepic": return versePicDetail();
         case "iphone": return iphoneOnly(p[1]);
