@@ -196,7 +196,7 @@
   function page(html, tab, wide) {
     document.body.classList.toggle("no-tabs", !tab);
     $app.classList.toggle("wide", !!wide || (WIDE.has(tab) && !/^#\/(quiz|story)/.test(location.hash)));
-    if (tab) tabs(tab);
+    if (tab) tabs(tab); else if (!$tabs.innerHTML) tabs("");
     $app.innerHTML = html + (tab ? siteFooter() : "");
     if (!keepScroll) window.scrollTo(0, 0);
     keepScroll = false;
