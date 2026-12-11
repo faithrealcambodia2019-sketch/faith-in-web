@@ -806,3 +806,11 @@ body.gate { padding-top: 0 !important; }
 @media (max-width: 420px) { .runhud .grow { flex-basis: 100%; height: 0; order: 3; } .runhud #runmult, .runhud #runscore { order: 4; } }
 .runopts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 6px; }
 .runopts b { color: #fff; border-radius: 8px; padding: 6px 4px; font-size: 13px; text-align: center; line-height: 1.35; }
+/* Block Island */
+.bihero { background: linear-gradient(135deg, #3E8E5E, #2E6CC8); color: #fff; border-radius: 20px; padding: 20px; display: flex; flex-direction: column; gap: 6px; }
+.m1tile.locked { opacity: .55; }
+.m1tile .m1ic .i { width: 20px; height: 20px; }
+.bipad { position: absolute; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom) + 14px); display: flex; gap: 12px; padding: 0 16px; pointer-events: none; }
+.bipad button { pointer-events: auto; width: 68px; height: 68px; border-radius: 50%; border: 0; background: rgba(255,255,255,.75); color: #1c1c1e; font-size: 26px; touch-action: none; user-select: none; -webkit-user-select: none; cursor: pointer; }
+.bipad .bij { width: 80px; height: 80px; background: rgba(41,87,189,.85); color: #fff; }
+@media (hover: hover) and (pointer: fine) { .bipad { opacity: .6; } }

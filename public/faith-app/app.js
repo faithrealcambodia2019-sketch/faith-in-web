@@ -1126,7 +1126,7 @@
       '<h2 class="st" style="padding-top:10px">' + T("ហ្គេម", "Games") + '</h2><div class="gcols">' +
         row("#/balloons", "balloon", "#E65261", T("ប៉េងប៉ោងព្រះគម្ពីរ", "Bible balloons"), T("ចុចប៉េងប៉ោងចម្លើយត្រូវ មុនវាហោះបាត់", "Pop the right answer before it floats away"), 0) +
         row("#/runner", "run", "#E86A1A", T("រត់ប្រណាំងជំនឿ", "Faith Run"), T("ហ្គេម 3D" + NB + "· រត់ លោត ឆ្លើយសំណួរ", "3D game" + NB + "· Run, jump, answer"), 0) +
-        row("#/iphone/games", "stack", "#3E8E5E", T("កោះប្លុក", "Block Island"), T("ហ្គេម 3D សម្រាប់គ្រប់វ័យ៖ កម្រិត ១៦ មេដាយ និងស្លាកសញ្ញា", "3D Bible game for all ages: 16" + NB + "levels and medals"), 0) + "</div>" +
+        row("#/block", "stack", "#3E8E5E", T("កោះប្លុក", "Block Island"), T("ហ្គេម 3D សម្រាប់គ្រប់វ័យ៖ កម្រិត ១៦ មេដាយ និងស្លាកសញ្ញា", "3D Bible game for all ages: 16" + NB + "levels and medals"), 0) + "</div>" +
       '<h2 class="st" style="padding-top:10px">' + T("សំណួររហ័ស", "Quick challenges") + '</h2><div class="gcols">' +
         row("#/arcade/survival", "heart", "#E04D66", T("បីជីវិត", "Three lives"), T("ឆ្លើយខុស បាត់មួយជីវិត", "Lose a life for each wrong answer"), best.survival || 0) +
         row("#/arcade/speed", "stopwatch", "#F28C1F", T("ល្បឿន ៦០" + NB + "វិនាទី", "60-second speed"), T("ឆ្លើយឲ្យបានច្រើនបំផុត", "Answer as many as you can"), best.speed || 0) +
@@ -2781,6 +2781,110 @@
     if (b.dataset.run === "pause" && RUN) RUN.paused = !RUN.paused;
   });
 
+  // ---------- Block Island (BlockLevels.swift + BlockBible.swift as a 2D block platform game) ----------
+  const BI_THEME = [["#5C9EF5", "#DDEFFF", "#6FAF4E", "#8B5E3C", "#5E9460", 0], ["#6AAEF0", "#E8F4FF", "#7DB35A", "#8B6A45", "#3F7FB8", 1], ["#8FB8E8", "#F2F2F0", "#9AA3AD", "#6B7280", "#4A6E8F", 0], ["#F2A66B", "#FCE3C2", "#B8A17E", "#8C7558", "#5E8FA8", 2],
+    ["#8FD1F5", "#FFFFFF", "#F2F2F2", "#C9D6E3", "#6FB3E6", 2], ["#7CC0F0", "#E6F6FF", "#73B84C", "#80593A", "#4A86B8", 0], ["#3B4A5C", "#7A8795", "#5E8C45", "#5C4532", "#3C5F7A", 0], ["#F5B56B", "#FFE9C7", "#E3C27A", "#B89255", "#C9A35F", 0],
+    ["#6EB4E8", "#E2F2FF", "#D9C08A", "#A8895A", "#2F6FB0", 1], ["#D98A5E", "#F7D3B0", "#A6855F", "#7A5E40", "#8A6E4E", 2], ["#78B9EB", "#E4F4FF", "#86B85E", "#7A5A3A", "#3A84B8", 1], ["#E8A56B", "#FBE0C0", "#C9A574", "#9C7A50", "#8A6E4E", 2],
+    ["#E9B37A", "#FBE6C8", "#CDAE7A", "#A07D50", "#8A6E4E", 0], ["#79BDEB", "#E9F7FF", "#D8C28E", "#A88B5E", "#3B8CC4", 1], ["#4A5A6E", "#8E9AA8", "#8A7A62", "#5E5040", "#2E4F6E", 1], ["#86C2EE", "#F1F8FF", "#D9C9A6", "#B09A72", "#5E8FA8", 0]];
+  const BI_ITEM = { scroll: ["#F2D38A", T("ក្រាំង", "scrolls")], animal: ["#C98A4E", T("សត្វ", "animals")], manna: ["#FFF6DE", T("នំម៉ាណា", "manna")], stone: ["#9AA0A6", T("ថ្ម", "stones")], fish: ["#5EA8D9", T("ត្រី", "fish")] };
+  let BI = null, BI_LEVELS = null;
+  const biStars = () => store.get("biStars", {});
+  const mulberry = (a) => () => { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  async function blockHub() {
+    BI_LEVELS = BI_LEVELS || (await data("block_levels"));
+    const st = biStars(), earned = Object.values(st).reduce((s, x) => s + x, 0), next = BI_LEVELS.find((l) => !st[l.id]);
+    page('<div class="stack12">' + finBack("#/games", T("កោះប្លុក", "Block Island")) + '<div class="bihero"><p class="t-title2 b">' + T("កោះប្លុក", "Block Island") + '</p><p class="t-sub" style="opacity:.9">' + T("ដំណើរផ្សងព្រេងព្រះគម្ពីរ" + NB + "· សម្រាប់គ្រប់វ័យ", "Bible adventures" + NB + "· For all ages") + '</p><span class="t-cap1 sb" style="background:rgba(255,255,255,.2);border-radius:999px;padding:4px 10px;align-self:flex-start">★ ' + T("ផ្កាយ " + kh(earned) + " ក្នុង " + kh(BI_LEVELS.length * 3), earned + " of " + BI_LEVELS.length * 3 + NB + "stars") + "</span></div>" +
+      sectionTitle(T("ជ្រើសកម្រិត", "Choose a level")) + '<div class="m1grid">' + BI_LEVELS.map((l, i) => { const s = st[l.id] || 0, open = i === 0 || st[BI_LEVELS[i - 1].id] || s, isNext = next && next.id === l.id, c = BI_THEME[l.id][0];
+        return '<a class="m1tile press' + (isNext ? " next" : "") + (open ? "" : " locked") + '" style="--c:' + c + (s || isNext ? ";border-color:" + c : "") + '" href="' + (open ? "#/block/" + l.id : "#/block") + '">' + (isNext ? '<span class="m1next">' + T("ថ្មី", "New") + "</span>" : "") + '<span class="row"><span class="m1ic">' + (open ? kh(i + 1) : icon("lock")) + '</span><span class="grow"></span></span><span class="t-sub b">' + esc(T(l.km, l.en)) + '</span><span class="m1stars">' + [0, 1, 2].map((k) => '<i class="' + (k < s ? "on" : "") + '">★</i>').join("") + "</span></a>"; }).join("") + "</div></div>", null);
+  }
+  async function blockStory(id) {
+    BI_LEVELS = BI_LEVELS || (await data("block_levels")); const l = BI_LEVELS.find((x) => x.id === Number(id)); if (!l) { location.hash = "#/block"; return; }
+    page('<div class="stack12">' + finBack("#/block", T("កម្រិត " + kh(l.id + 1), "Level " + (l.id + 1))) + '<div class="card shcard" style="border-top:6px solid ' + BI_THEME[l.id][0] + '"><p class="t-title2 b">' + esc(T(l.km, l.en)) + '</p><p class="ptext2" style="font-size:18px">' + esc(T(l.storyKm, l.storyEn)) + '</p><p class="t-headline brandc">' + icon("flagChecker") + " " + esc(T(l.taskKm, l.taskEn)) + "</p></div>" +
+      '<a class="btn primary press" href="#/block/' + l.id + '/play">' + icon("play") + T("ចាប់ផ្ដើម", "Start") + '</a><p class="t-cap1 sec center">' + T("← → ដើរ" + NB + "· ↑ ឬ Space លោត" + NB + "· លើទូរស័ព្ទ ប្រើប៊ូតុងលើអេក្រង់", "← → walk" + NB + "· ↑ or Space jump" + NB + "· On a phone, use the buttons on screen") + "</p></div>", null);
+  }
+  function biBuild(l) {
+    const rnd = mulberry(1000 + l.id * 7919), th = BI_THEME[l.id], climb = th[5] === 2, water = th[5] === 1, q = l.quest[0], arg = l.quest[1] || "";
+    const W = q === "laps" ? 46 : climb ? 70 : 110, H = 18, tiles = Array.from({ length: H }, () => new Array(W).fill(0)), items = [];
+    let gy = 12, x = 0;
+    const col = (xx, top) => { for (let y = top; y < H; y++) tiles[y][xx] = y === top ? 1 : 2; };
+    while (x < W) {
+      if (q === "laps" || x < 6 || x > W - 8) { col(x, gy); x++; continue; }
+      const r = rnd();
+      if (climb && r < 0.5) { gy = Math.max(4, gy - 1); const len = 2 + Math.floor(rnd() * 3); for (let k = 0; k < len && x < W - 8; k++) col(x++, gy); continue; }
+      if (r < 0.22) { const gap = 2 + Math.floor(rnd() * 2); x += gap; for (let k = 0; k < 4 && x < W; k++) col(x++, gy); continue; }
+      if (r < 0.4) { const py = gy - 2 - Math.floor(rnd() * 2), len = 3 + Math.floor(rnd() * 3); for (let k = 0; k < len && x + k < W; k++) tiles[py][x + k] = 3; for (let k = 0; k < len && x < W - 8; k++) col(x++, gy); continue; }
+      if (!climb && r < 0.55) gy = Math.min(14, Math.max(8, gy + (rnd() < 0.5 ? -1 : 1)));
+      col(x++, gy);
+    }
+    const need = q === "collect" ? Number((l.taskEn.match(/\d+/) || [3])[0]) : 0, kind = q === "collect" ? arg.replace(".", "") : null;
+    if (need) { const spots = []; for (let xx = 8; xx < W - 10; xx++) { for (let y = 2; y < H; y++) if (tiles[y][xx]) { if (y > 2) spots.push([xx, y - 1]); break; } } for (let k = 0; k < need; k++) { const s = spots[Math.floor((k + 0.5) * spots.length / need)]; items.push({ x: s[0], y: s[1], got: false }); } }
+    let fy = 0; for (let y = 0; y < H; y++) if (tiles[y][W - 4]) { fy = y; break; }
+    return { W, H, tiles, items, kind, need, goal: { x: W - 4, y: fy - 1 }, water, timed: q === "timed" ? Number(arg) : 0, laps: q === "laps" ? Number(arg) : 0, start: { x: 2.5, y: tiles.findIndex((row) => row[2] > 0) } };
+  }
+  async function blockPlay(id) {
+    BI_LEVELS = BI_LEVELS || (await data("block_levels")); const l = BI_LEVELS.find((x) => x.id === Number(id)); if (!l) { location.hash = "#/block"; return; }
+    document.body.classList.add("no-tabs");
+    $app.innerHTML = '<div class="runwrap"><canvas id="bicv"></canvas><div class="runhud"><a class="hbtn" href="#/block/' + l.id + '" aria-label="' + T("បិទ", "Close") + '">' + icon("x") + '</a><span class="runpill" id="bitask"></span><span class="grow"></span><span class="runpill" id="bitime"></span></div>' +
+      '<div class="bipad"><button data-bi="L" aria-label="' + T("ឆ្វេង", "Left") + '">◀</button><button data-bi="R" aria-label="' + T("ស្ដាំ", "Right") + '">▶</button><span class="grow"></span><button data-bi="J" class="bij" aria-label="' + T("លោត", "Jump") + '">▲</button></div><div class="runover" id="biover" hidden></div></div>';
+    const cv = document.getElementById("bicv"), g = cv.getContext("2d"), lv = biBuild(l), th = BI_THEME[l.id];
+    const st = { x: lv.start.x, y: lv.start.y, vx: 0, vy: 0, on: false, face: 1, coy: 0, keys: {}, t: 0, done: false, lap: 0, side: 0, check: { ...lv.start }, last: performance.now() };
+    BI = st;
+    const fit = () => { const r = cv.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1); cv.width = r.width * d; cv.height = r.height * d; g.setTransform(d, 0, 0, d, 0, 0); }; fit(); addEventListener("resize", fit);
+    const kd = (e, v) => { const m = { ArrowLeft: "L", ArrowRight: "R", ArrowUp: "J", " ": "J", a: "L", d: "R", w: "J" }[e.key]; if (m) { st.keys[m] = v; e.preventDefault(); } };
+    const down = (e) => kd(e, true), up = (e) => kd(e, false); addEventListener("keydown", down); addEventListener("keyup", up);
+    document.querySelectorAll("[data-bi]").forEach((b) => { const k = b.dataset.bi; const on = (e) => { e.preventDefault(); st.keys[k] = true; }, off = (e) => { e.preventDefault(); st.keys[k] = false; }; b.addEventListener("pointerdown", on); b.addEventListener("pointerup", off); b.addEventListener("pointerleave", off); b.addEventListener("pointercancel", off); });
+    const solid = (tx, ty) => tx < 0 || (ty >= 0 && ty < lv.H && tx < lv.W && lv.tiles[ty][tx] > 0);
+    const task = () => { const el = document.getElementById("bitask"); if (!el) return; el.textContent = lv.need ? kh(lv.items.filter((i) => i.got).length) + " / " + kh(lv.need) + " " + BI_ITEM[lv.kind][1] : lv.laps ? T("ជុំ " + kh(st.lap) + " / " + kh(lv.laps), "Lap " + st.lap + " / " + lv.laps) : T(l.km, l.en); };
+    task();
+    const physics = (dt) => {
+      const acc = 45, maxv = 5.6, ax = (st.keys.R ? 1 : 0) - (st.keys.L ? 1 : 0); if (ax) st.face = ax;
+      st.vx += ax * acc * dt; if (!ax) st.vx *= Math.pow(0.0005, dt); st.vx = Math.max(-maxv, Math.min(maxv, st.vx));
+      st.coy = st.on ? 0.1 : st.coy - dt; if (st.keys.J && st.coy > 0) { st.vy = -15.5; st.coy = 0; st.keys.J = false; } st.vy = Math.min(20, st.vy + 34 * dt);
+      const hw = 0.3, hh = 0.9;
+      st.x += st.vx * dt; for (const yy of [st.y - hh + 0.05, st.y - 0.05]) { if (st.vx > 0 && solid(Math.floor(st.x + hw), Math.floor(yy))) { st.x = Math.floor(st.x + hw) - hw - 0.001; st.vx = 0; } if (st.vx < 0 && solid(Math.floor(st.x - hw), Math.floor(yy))) { st.x = Math.floor(st.x - hw) + 1 + hw + 0.001; st.vx = 0; } }
+      st.y += st.vy * dt; st.on = false;
+      if (st.vy >= 0 && (solid(Math.floor(st.x - hw + 0.02), Math.floor(st.y)) || solid(Math.floor(st.x + hw - 0.02), Math.floor(st.y)))) { st.y = Math.floor(st.y); st.vy = 0; st.on = true; if (Math.floor(st.x) % 12 === 0) st.check = { x: Math.floor(st.x) + 0.5, y: st.y }; }
+      if (st.vy < 0 && (solid(Math.floor(st.x - hw + 0.02), Math.floor(st.y - hh)) || solid(Math.floor(st.x + hw - 0.02), Math.floor(st.y - hh)))) { st.y = Math.floor(st.y - hh) + 1 + hh; st.vy = 0; }
+      if (st.y > lv.H + 1) { st.x = st.check.x; st.y = st.check.y - 0.5; st.vx = st.vy = 0; }
+      st.x = Math.min(lv.W - 0.5, st.x);
+      for (const it of lv.items) if (!it.got && Math.abs(it.x + 0.5 - st.x) < 0.7 && Math.abs(it.y + 0.5 - (st.y - 0.5)) < 0.9) { it.got = true; task(); }
+      if (lv.laps) { if (st.side !== 1 && st.x > lv.W - 5) { st.side = 1; st.lap++; task(); } else if (st.side !== -1 && st.x < 4 && st.lap > 0) { st.side = -1; } }
+      const ready = (!lv.need || lv.items.every((i) => i.got)) && (!lv.laps || st.lap >= lv.laps);
+      if (ready && Math.abs(st.x - (lv.goal.x + 0.5)) < 1 && st.y <= lv.goal.y + 1.5) finish(true);
+      if (lv.timed && st.t > lv.timed) finish(false);
+    };
+    const finish = (ok) => {
+      if (st.done) return; st.done = true; const par = lv.timed ? lv.timed * 0.6 : lv.W * 0.32 + lv.need * 3 + lv.laps * 9, stars = !ok ? 0 : st.t <= par ? 3 : st.t <= par * 1.6 ? 2 : 1;
+      if (ok) { const s = biStars(); s[l.id] = Math.max(s[l.id] || 0, stars); store.set("biStars", s); }
+      const nx = BI_LEVELS.find((x) => x.id === l.id + 1), o = document.getElementById("biover"); o.hidden = false;
+      o.innerHTML = '<div class="card shcard" style="max-width:440px;width:100%;text-align:center;align-items:center">' + (ok ? '<div class="m1big">' + [0, 1, 2].map((k) => '<i class="' + (k < stars ? "on" : "") + '">★</i>').join("") + '</div><p class="t-title2 b">' + esc(T(l.goalKm, l.goalEn)) + '</p><p class="t-cap1 sec">' + clock(st.t) + '</p><p class="ptext2" style="font-size:16px;white-space:pre-line">' + esc(T(l.verseKm, l.verseEn)) + "</p>" : '<p class="t-title2 b">' + T("អស់ពេលហើយ", "Time’s up") + '</p><p class="t-sub sec">' + esc(T(l.taskKm, l.taskEn)) + "</p>") +
+        '<button class="btn ' + (ok ? "secondary" : "primary") + ' press" data-bi-again="' + l.id + '">' + T("លេងម្ដងទៀត", "Play again") + "</button>" + (ok && nx ? '<a class="btn primary press" href="#/block/' + nx.id + '">' + T("កម្រិតបន្ទាប់", "Next level") + "</a>" : "") + '<a class="btn secondary press" href="#/block">' + T("ជ្រើសកម្រិត", "Choose a level") + "</a></div>";
+    };
+    const draw = () => {
+      const Wc = cv.clientWidth, Hc = cv.clientHeight, ts = Math.max(24, Math.min(48, Hc / 13)), camX = Math.max(0, Math.min(lv.W * ts - Wc, st.x * ts - Wc * 0.4)), camY = Math.max(0, Math.min(lv.H * ts - Hc, (st.y - 6) * ts));
+      const sk = g.createLinearGradient(0, 0, 0, Hc); sk.addColorStop(0, th[0]); sk.addColorStop(1, th[1]); g.fillStyle = sk; g.fillRect(0, 0, Wc, Hc);
+      if (l.id === 4) { ["#E64040", "#F28033", "#F2C619", "#33B34D", "#3380E6", "#7A4DC9"].forEach((c, i) => { g.strokeStyle = c; g.lineWidth = 8; g.beginPath(); g.arc(Wc * 0.6 - camX * 0.1, Hc * 0.9, Hc * 0.6 - i * 8, Math.PI, 0); g.stroke(); }); }
+      g.fillStyle = "rgba(255,255,255,.7)"; for (let i = 0; i < 6; i++) { const cx = ((i * 260 - camX * 0.3) % (Wc + 300) + Wc + 300) % (Wc + 300) - 150, cy = 40 + (i * 53) % 120; g.fillRect(cx, cy, 90, 22); g.fillRect(cx + 20, cy - 14, 50, 16); }
+      if (lv.water) { g.fillStyle = th[4]; g.fillRect(0, 15.6 * ts - camY, Wc, Hc); }
+      const x0 = Math.floor(camX / ts), x1 = Math.ceil((camX + Wc) / ts);
+      for (let y = 0; y < lv.H; y++) for (let xx = x0; xx <= x1 && xx < lv.W; xx++) { const t = lv.tiles[y][xx]; if (!t) continue; const px = xx * ts - camX, py = y * ts - camY;
+        g.fillStyle = t === 1 ? th[2] : t === 3 ? th[2] : th[3]; g.fillRect(px, py, ts + 0.5, ts + 0.5); if (t === 1 || t === 3) { g.fillStyle = th[3]; g.fillRect(px, py + ts * 0.32, ts + 0.5, ts * 0.68 + 0.5); g.fillStyle = "rgba(255,255,255,.18)"; g.fillRect(px, py, ts, ts * 0.1); } g.strokeStyle = "rgba(0,0,0,.08)"; g.strokeRect(px + 0.5, py + 0.5, ts - 1, ts - 1); }
+      for (const it of lv.items) { if (it.got) continue; const px = it.x * ts - camX + ts * 0.2, py = it.y * ts - camY + ts * 0.25 + Math.sin(st.t * 4 + it.x) * 3; g.fillStyle = BI_ITEM[lv.kind][0]; g.fillRect(px, py, ts * 0.6, ts * 0.5); g.strokeStyle = "rgba(0,0,0,.35)"; g.lineWidth = 2; g.strokeRect(px, py, ts * 0.6, ts * 0.5); }
+      const gx = lv.goal.x * ts - camX, gyy = (lv.goal.y + 1) * ts - camY, ready = (!lv.need || lv.items.every((i) => i.got)) && (!lv.laps || st.lap >= lv.laps);
+      g.fillStyle = "#6B4426"; g.fillRect(gx + ts * 0.45, gyy - ts * 2.6, ts * 0.1, ts * 2.6); g.fillStyle = ready ? "#F2B819" : "#B0B0B0"; g.beginPath(); g.moveTo(gx + ts * 0.55, gyy - ts * 2.6); g.lineTo(gx + ts * 1.4, gyy - ts * 2.25); g.lineTo(gx + ts * 0.55, gyy - ts * 1.9); g.fill();
+      if (lv.laps) { g.fillStyle = "#B89A6A"; g.fillRect((lv.W / 2 - 4) * ts - camX, 6 * ts - camY, 8 * ts, 6 * ts); g.fillStyle = "#8C7350"; for (let k = 0; k < 8; k += 2) g.fillRect((lv.W / 2 - 4 + k) * ts - camX, 5.4 * ts - camY, ts, ts * 0.6); }
+      const px = st.x * ts - camX, py = st.y * ts - camY, u = ts, step = st.on && Math.abs(st.vx) > 0.5 ? Math.sin(st.t * 18) * u * 0.12 : 0;
+      g.fillStyle = "#7A5236"; g.fillRect(px - u * 0.2 + step, py - u * 0.32, u * 0.14, u * 0.32); g.fillRect(px + u * 0.06 - step, py - u * 0.32, u * 0.14, u * 0.32);
+      g.fillStyle = "#2E6CC8"; g.fillRect(px - u * 0.28, py - u * 0.85, u * 0.56, u * 0.56); g.fillStyle = "#E8B23A"; g.fillRect(px - u * 0.28, py - u * 0.55, u * 0.56, u * 0.07);
+      g.fillStyle = "#C48A5E"; g.fillRect(px - u * 0.2, py - u * 1.2, u * 0.4, u * 0.36); g.fillStyle = "#3A2A1A"; g.fillRect(px - u * 0.22, py - u * 1.26, u * 0.44, u * 0.12); g.fillRect(px + st.face * u * 0.06 - u * 0.03, py - u * 1.06, u * 0.06, u * 0.06);
+      const tm = document.getElementById("bitime"); if (tm) tm.textContent = lv.timed ? clock(Math.max(0, lv.timed - st.t)) : clock(st.t);
+    };
+    const loop = (now) => { if (BI !== st || !document.getElementById("bicv")) { removeEventListener("keydown", down); removeEventListener("keyup", up); removeEventListener("resize", fit); return; } const dt = Math.max(0, Math.min(0.04, (now - st.last) / 1000)); st.last = now; if (!st.done) { st.t += dt; physics(dt); } draw(); requestAnimationFrame(loop); };
+    if (location.hostname === "localhost") window.__biTest = (fn) => fn(st, lv, physics);
+    requestAnimationFrame(loop);
+  }
+  document.addEventListener("click", (e) => { const b = e.target.closest("[data-bi-again]"); if (b) blockPlay(b.dataset.biAgain); });
+
   // ---------- Me ----------
   function me() {
     const answered = stats.answered, acc = answered ? Math.round(stats.correct / answered * 100) : 0;
@@ -2876,6 +2980,7 @@
     const p = (location.hash || "#/home").replace(/^#\/?/, "").split("/");
     if (p[0] !== "quiz") stopTimer();
     if (!(p[0] === "runner" && p[1] === "play")) RUN = null;
+    if (!(p[0] === "block" && p[2] === "play")) BI = null;
     aStop();
     stopScenes();
     closeSheet();
@@ -2934,6 +3039,7 @@
         case "family": return familyRoute(p);
         case "audio": return audioPage();
         case "pdfs": return pdfsPage();
+        case "block": return p[2] === "play" ? blockPlay(p[1]) : p[1] ? blockStory(p[1]) : blockHub();
         case "runner": return p[1] === "play" ? runnerStart() : runnerIntro();
         case "maths": return p[1] ? mathPlay(p[1]) : mathMap();
         case "pdf": return pdfReader(p[1], p[2]);
