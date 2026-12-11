@@ -2935,28 +2935,33 @@
       '<p class="t-cap1 sec center">' + T("ចុចរូប ឬឈ្មោះមនុស្សក្នុងសហគមន៍ ដើម្បីផ្ញើសារ។", "Tap a person’s photo or name in Community to send a message.") + "</p></div>", null);
     const me = myUid(); let list = [];
     try { const r = await fsReq(":runQuery", "POST", { structuredQuery: { from: [{ collectionId: "chats" }], where: { fieldFilter: { field: { fieldPath: "members" }, op: "ARRAY_CONTAINS", value: { stringValue: me } } }, limit: 200 } });
-      list = r.filter((x) => x.document).map((x) => fdoc(x.document)).filter((c) => c.lastBy).sort((a, z) => String(z.updated || "").localeCompare(String(a.updated || "")));
+      list = r.filter((x) => x.document).map((x) => fdoc(x.document)).filter((c) => c.lastBy);
+      try { const g = await fsReq(":runQuery", "POST", { structuredQuery: { from: [{ collectionId: "groupChats" }], where: { fieldFilter: { field: { fieldPath: "members" }, op: "ARRAY_CONTAINS", value: { stringValue: me } } }, limit: 100 } }); list = list.concat(g.filter((x) => x.document).map((x) => ({ ...fdoc(x.document), group: true }))); } catch (e) {}
+      list.sort((a, z) => String(z.updated || "").localeCompare(String(a.updated || "")));
       await loadProfiles(list.map((c) => (c.members || []).find((m) => m !== me) || me));
     } catch (e) { const b = document.getElementById("chats"); if (b) b.innerHTML = '<div class="card fempty"><p class="t-sub b">' + T("មិនអាចផ្ទុកការជជែកបានទេ", "Couldn’t load chats") + '</p><p class="t-cap1 sec">' + T("សូមពិនិត្យអ៊ីនធឺណិត ហើយសាកម្ដងទៀត។", "Check your internet connection and try again.") + "</p></div>"; return; }
     const box = document.getElementById("chats"); if (!box) return;
-    box.innerHTML = list.length ? '<div class="group" style="--div:72px">' + list.map((c) => { const other = (c.members || []).find((m) => m !== me) || me, name = other === me ? T("សារដែលបានរក្សាទុក", "Saved Messages") : (PROFILES[other] || {}).name || (c.names || {})[other] || T("សមាជិក", "Member"), unread = c.lastBy !== me && (!(c.seen || {})[me] || (c.seen || {})[me] < c.updated);
+    box.innerHTML = list.length ? '<div class="group" style="--div:72px">' + list.map((c) => { if (c.group) { const unread = c.lastBy && c.lastBy !== me && (!(c.seen || {})[me] || (c.seen || {})[me] < c.updated);
+        return '<a class="entry press" href="#/group/' + c.id + '"><span class="cav" style="width:48px;height:48px">' + icon("people") + '</span><span class="grow" style="min-width:0"><span class="tt" style="display:block">' + esc(c.name || T("ក្រុម", "Group")) + '</span><span class="ss ell" style="' + (unread ? "color:var(--label);font-weight:700" : "") + '">' + (c.lastBy ? (c.lastBy === me ? T("អ្នក៖ ", "You: ") : esc(((c.names || {})[c.lastBy] || "") + ": ")) : "") + esc(c.last || T("សមាជិក " + kh((c.members || []).length), (c.members || []).length + " members")) + '</span></span><span class="t-cap2 sec">' + (c.updated ? ago(c.updated) : "") + "</span>" + (unread ? '<span class="udot"></span>' : "") + "</a>"; }
+      const other = (c.members || []).find((m) => m !== me) || me, name = other === me ? T("សារដែលបានរក្សាទុក", "Saved Messages") : (PROFILES[other] || {}).name || (c.names || {})[other] || T("សមាជិក", "Member"), unread = c.lastBy !== me && (!(c.seen || {})[me] || (c.seen || {})[me] < c.updated);
       return '<a class="entry press" href="#/chat/' + other + '">' + cavatar(other, name, 48) + '<span class="grow" style="min-width:0"><span class="tt' + (unread ? "" : "") + '" style="display:block">' + esc(name) + '</span><span class="ss ell" style="' + (unread ? "color:var(--label);font-weight:700" : "") + '">' + (c.lastBy === me ? T("អ្នក៖ ", "You: ") : "") + esc(c.last || "") + '</span></span><span class="t-cap2 sec">' + (c.updated ? ago(c.updated) : "") + "</span>" + (unread ? '<span class="udot"></span>' : "") + "</a>"; }).join("") + "</div>"
       : '<div class="card soon">' + tileHTML("qBubble", "var(--brand-color)", 52) + '<p class="t-headline">' + T("មិនទាន់មានការជជែកនៅឡើយទេ", "No chats yet") + "</p></div>";
   }
-  async function chatPage(other) {
+  async function chatPage(other, gid) {
     clearInterval(CHAT_POLL);
-    const me = myUid(), cid = chatId(me, other); await Promise.all([loadProfiles([other, me]), myName()]);
-    const name = other === me ? T("សារដែលបានរក្សាទុក", "Saved Messages") : (PROFILES[other] || {}).name || T("សមាជិក", "Member");
-    page('<div class="chatwrap">' + finBack("#/chats", esc(name), '<a href="#/person/' + other + '" aria-label="' + T("ប្រវត្តិរូប", "Profile") + '">' + cavatar(other, name, 40) + "</a>") + '<div id="msgs" class="msgs" aria-live="polite"><p class="t-sub sec center">' + T("កំពុងផ្ទុកសារ", "Loading messages") + '</p></div>' +
-      '<div class="chatbar"><textarea class="fadd grow" rows="1" maxlength="2000" data-chat-text placeholder="' + T("សរសេរសារ…", "Write a message…") + '"></textarea><button class="pill fsave press" style="min-height:44px" data-chat-send="' + other + '">' + T("ផ្ញើ", "Send") + "</button></div></div>", null);
+    const me = myUid(), cid = gid || chatId(me, other), path = (gid ? "/groupChats/" : "/chats/") + cid; await myName();
+    let grp = null; if (gid) { try { grp = fdoc(await fsReq(path)); } catch (e) { page('<div class="stack12">' + finBack("#/chats", T("ក្រុម", "Group")) + '<div class="card fempty"><p class="t-sub b">' + T("មិនអាចបើកក្រុមនេះបានទេ", "Couldn’t open this group") + "</p></div></div>", null); return; } } else await loadProfiles([other, me]);
+    const name = gid ? grp.name || T("ក្រុម", "Group") : other === me ? T("សារដែលបានរក្សាទុក", "Saved Messages") : (PROFILES[other] || {}).name || T("សមាជិក", "Member");
+    page('<div class="chatwrap">' + finBack("#/chats", esc(name), gid ? '<span class="t-cap1 sec">' + T("សមាជិក " + kh((grp.members || []).length), (grp.members || []).length + " members") + "</span>" : '<a href="#/person/' + other + '" aria-label="' + T("ប្រវត្តិរូប", "Profile") + '">' + cavatar(other, name, 40) + "</a>") + '<div id="msgs" class="msgs" aria-live="polite"><p class="t-sub sec center">' + T("កំពុងផ្ទុកសារ", "Loading messages") + '</p></div>' +
+      '<div class="chatbar"><textarea class="fadd grow" rows="1" maxlength="2000" data-chat-text placeholder="' + T("សរសេរសារ…", "Write a message…") + '"></textarea><button class="pill fsave press" style="min-height:44px" data-chat-send="' + (gid ? "g:" + gid : other) + '">' + T("ផ្ញើ", "Send") + "</button></div></div>", null);
     let lastKey = "";
     const load = async (seen) => {
-      try { const r = await fsReq("/chats/" + cid + ":runQuery", "POST", { structuredQuery: { select: { fields: ["author", "text", "created", "photo", "replyText", "verse", "edited", "hasVoice"].map((f) => ({ fieldPath: f })) }, from: [{ collectionId: "messages" }], orderBy: [{ field: { fieldPath: "created" }, direction: "DESCENDING" }], limit: 60 } });
+      try { const r = await fsReq(path + ":runQuery", "POST", { structuredQuery: { select: { fields: ["author", "text", "created", "photo", "replyText", "verse", "edited", "hasVoice"].map((f) => ({ fieldPath: f })) }, from: [{ collectionId: "messages" }], orderBy: [{ field: { fieldPath: "created" }, direction: "DESCENDING" }], limit: 60 } });
         const ms = r.filter((x) => x.document).map((x) => fdoc(x.document)).reverse(), key = ms.map((m) => m.id).join(); const box = document.getElementById("msgs"); if (!box) { clearInterval(CHAT_POLL); return; }
         if (key !== lastKey) { lastKey = key; let day = "";
-          box.innerHTML = ms.length ? ms.map((m) => { const d = (m.created || "").slice(0, 10), sep = d && d !== day ? '<p class="t-cap2 sec center msgday">' + ytDate(m.created) + "</p>" : ""; day = d || day; return sep + '<div class="msg ' + (m.author === me ? "me" : "them") + '">' + (m.photo ? '<img src="data:image/jpeg;base64,' + m.photo + '" alt="' + T("រូបថត", "Photo") + '">' : "") + (m.replyText ? '<span class="mreply">' + esc(m.replyText) + "</span>" : "") + (m.text ? '<span class="mtext">' + esc(m.text) + "</span>" : m.hasVoice ? '<span class="mtext">' + icon("speaker") + " " + T("សារជាសំឡេង (បើកក្នុង iPhone)", "Voice message (open on iPhone)") + "</span>" : "") + '<span class="mtime">' + (m.created ? new Date(m.created).toLocaleTimeString(S.lang === "km" ? "km-KH" : "en-GB", { hour: "2-digit", minute: "2-digit" }) : "") + (m.edited ? T(" · បានកែ", " · edited") : "") + "</span></div>"; }).join("")
+          box.innerHTML = ms.length ? ms.map((m) => { const d = (m.created || "").slice(0, 10), sep = d && d !== day ? '<p class="t-cap2 sec center msgday">' + ytDate(m.created) + "</p>" : ""; day = d || day; return sep + '<div class="msg ' + (m.author === me ? "me" : "them") + '">' + (gid && m.author !== me ? '<span class="t-cap2 b" style="color:var(--brand-color)">' + esc((grp.names || {})[m.author] || T("សមាជិក", "Member")) + "</span>" : "") + (m.photo ? '<img src="data:image/jpeg;base64,' + m.photo + '" alt="' + T("រូបថត", "Photo") + '">' : "") + (m.replyText ? '<span class="mreply">' + esc(m.replyText) + "</span>" : "") + (m.text ? '<span class="mtext">' + esc(m.text) + "</span>" : m.hasVoice ? '<span class="mtext">' + icon("speaker") + " " + T("សារជាសំឡេង (បើកក្នុង iPhone)", "Voice message (open on iPhone)") + "</span>" : "") + '<span class="mtime">' + (m.created ? new Date(m.created).toLocaleTimeString(S.lang === "km" ? "km-KH" : "en-GB", { hour: "2-digit", minute: "2-digit" }) : "") + (m.edited ? T(" · បានកែ", " · edited") : "") + "</span></div>"; }).join("")
             : '<p class="t-sub sec center">' + T("ផ្ញើសារដំបូង", "Send the first message") + "</p>"; box.scrollTop = box.scrollHeight; }
-        if (seen && ms.length && ms[ms.length - 1].author !== me) fsReq(":commit", "POST", { writes: [{ transform: { document: FS_BASE + "/chats/" + cid, fieldTransforms: [{ fieldPath: "seen.`" + me + "`", setToServerValue: "REQUEST_TIME" }] }, currentDocument: { exists: true } }] }).catch(() => {});
+        if (seen && ms.length && ms[ms.length - 1].author !== me) fsReq(":commit", "POST", { writes: [{ transform: { document: FS_BASE + path, fieldTransforms: [{ fieldPath: "seen.`" + me + "`", setToServerValue: "REQUEST_TIME" }] }, currentDocument: { exists: true } }] }).catch(() => {});
       } catch (e) { const box = document.getElementById("msgs"); if (box && !lastKey) box.innerHTML = '<p class="t-sub sec center">' + T("ផ្ញើសារដំបូង", "Send the first message") + "</p>"; }
     };
     await load(true); CHAT_POLL = setInterval(() => { if (!document.getElementById("msgs")) return clearInterval(CHAT_POLL); if (!document.hidden) load(true); }, 6000);
@@ -2965,7 +2970,13 @@
   document.addEventListener("click", async (e) => {
     const b = e.target.closest("[data-chat-send]"); if (!b) return;
     const ta = document.querySelector("[data-chat-text]"), text = ta.value.trim(); if (!text) return;
-    const me = myUid(), other = b.dataset.chatSend, cid = chatId(me, other), names = { [me]: { stringValue: await myName() } }; if (other !== me) names[other] = { stringValue: (PROFILES[other] || {}).name || "" };
+    const meG = myUid(); if (b.dataset.chatSend.startsWith("g:")) { const gid = b.dataset.chatSend.slice(2); b.disabled = true;
+      try { await fsReq(":commit", "POST", { writes: [
+          { update: { name: FS_BASE + "/groupChats/" + gid, fields: { last: { stringValue: text.slice(0, 140) }, lastBy: { stringValue: meG } } }, updateMask: { fieldPaths: ["last", "lastBy"] }, updateTransforms: [{ fieldPath: "updated", setToServerValue: "REQUEST_TIME" }, { fieldPath: "seen.`" + meG + "`", setToServerValue: "REQUEST_TIME" }], currentDocument: { exists: true } },
+          { update: { name: FS_BASE + "/groupChats/" + gid + "/messages/" + newId(), fields: { author: { stringValue: meG }, text: { stringValue: text } } }, updateTransforms: [{ fieldPath: "created", setToServerValue: "REQUEST_TIME" }], currentDocument: { exists: false } }] });
+        ta.value = ""; if (window.__chatReload) window.__chatReload(); } catch (err) { alert(T("មិនអាចផ្ញើបានទេ។ សូមព្យាយាមម្ដងទៀត។", "Couldn’t send. Please try again.")); }
+      b.disabled = false; ta.focus(); return; }
+    const me = meG, other = b.dataset.chatSend, cid = chatId(me, other), names = { [me]: { stringValue: await myName() } }; if (other !== me) names[other] = { stringValue: (PROFILES[other] || {}).name || "" };
     b.disabled = true;
     try { await fsReq(":commit", "POST", { writes: [
         { update: { name: FS_BASE + "/chats/" + cid, fields: { members: { arrayValue: { values: [me, other].sort().map((x) => ({ stringValue: x })) } }, names: { mapValue: { fields: names } }, last: { stringValue: text.slice(0, 140) }, lastBy: { stringValue: me } } }, updateMask: { fieldPaths: ["members", "names", "last", "lastBy", "lastExpires"] }, updateTransforms: [{ fieldPath: "updated", setToServerValue: "REQUEST_TIME" }, { fieldPath: "seen.`" + me + "`", setToServerValue: "REQUEST_TIME" }] },
@@ -3071,7 +3082,7 @@
     document.body.classList.remove("gate");
     const p = (location.hash || "#/home").replace(/^#\/?/, "").split("/");
     if (p[0] !== "quiz") stopTimer();
-    if (p[0] !== "chat") clearInterval(CHAT_POLL);
+    if (p[0] !== "chat" && p[0] !== "group") clearInterval(CHAT_POLL);
     if (!(p[0] === "runner" && p[1] === "play")) RUN = null;
     if (!(p[0] === "block" && p[2] === "play")) BI = null;
     aStop();
@@ -3090,6 +3101,7 @@
         case "person": return personPage(p[1], p[2] === "edit");
         case "chats": return chatsPage();
         case "chat": return chatPage(p[1]);
+        case "group": return chatPage(null, p[1]);
         case "learn":
           if (p[1] === "books") return quizBooks(p[2]);
           if (p[1] === "stories") return storyLibrary();
