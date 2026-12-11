@@ -1125,8 +1125,8 @@
         '<div class="row t-sub sb num"><span class="grow row" style="gap:6px">' + icon("flag") + T(kh(done) + " នៃ " + kh(jb.length) + " កម្រិត", done + " of " + jb.length + NB + "levels") + '</span><span class="row" style="gap:6px">' + icon("star") + T(kh(stars) + " នៃ " + kh(jb.length * 3), stars + " of " + jb.length * 3) + "</span></div></a>" +
       '<h2 class="st" style="padding-top:10px">' + T("ហ្គេម", "Games") + '</h2><div class="gcols">' +
         row("#/balloons", "balloon", "#E65261", T("ប៉េងប៉ោងព្រះគម្ពីរ", "Bible balloons"), T("ចុចប៉េងប៉ោងចម្លើយត្រូវ មុនវាហោះបាត់", "Pop the right answer before it floats away"), 0) +
-        row("#/runner", "run", "#E86A1A", T("រត់ប្រណាំងជំនឿ", "Faith Run"), T("ហ្គេម 3D" + NB + "· រត់ លោត ឆ្លើយសំណួរ", "3D game" + NB + "· Run, jump, answer"), 0) +
-        row("#/block", "stack", "#3E8E5E", T("កោះប្លុក", "Block Island"), T("ហ្គេម 3D សម្រាប់គ្រប់វ័យ៖ កម្រិត ១៦ មេដាយ និងស្លាកសញ្ញា", "3D Bible game for all ages: 16" + NB + "levels and medals"), 0) + "</div>" +
+        row("#/runner", "run", "#E86A1A", T("រត់ប្រណាំងជំនឿ", "Faith Run"), T("រត់ លោត ហើយឆ្លើយសំណួរ" + NB + "· ពិភព ៤", "Run, jump, answer" + NB + "· 4 worlds"), 0) +
+        row("#/block", "stack", "#3E8E5E", T("កោះប្លុក", "Block Island"), T("ហ្គេមព្រះគម្ពីរសម្រាប់គ្រប់វ័យ៖ កម្រិត ១៦ និងផ្កាយ", "Bible game for all ages: 16" + NB + "levels and stars"), 0) + "</div>" +
       '<h2 class="st" style="padding-top:10px">' + T("សំណួររហ័ស", "Quick challenges") + '</h2><div class="gcols">' +
         row("#/arcade/survival", "heart", "#E04D66", T("បីជីវិត", "Three lives"), T("ឆ្លើយខុស បាត់មួយជីវិត", "Lose a life for each wrong answer"), best.survival || 0) +
         row("#/arcade/speed", "stopwatch", "#F28C1F", T("ល្បឿន ៦០" + NB + "វិនាទី", "60-second speed"), T("ឆ្លើយឲ្យបានច្រើនបំផុត", "Answer as many as you can"), best.speed || 0) +
@@ -2991,7 +2991,7 @@
       '</div><div><div class="group" style="--div:72px">' + entryRow("#/family", "house", "var(--brand-color)", T("គ្រួសារយើង", "Our family"), T("មែកធាងគ្រួសារ និងដំណើរជីវិតយើង", "Family tree and our life journey")) +
         entryRow("#/fin", "pie", "var(--brand-solid)", T("ហិរញ្ញវត្ថុគ្រួសារ", "Family finance"), T("គណនី ថវិកា និងគោលដៅ", "Accounts, budgets and goals")) +
         entryRow("#/person/me", "person", "var(--navy)", T("ប្រវត្តិរូបសហគមន៍", "Community profile"), T("ឈ្មោះ ព្រះវិហារ និងខគម្ពីរ ដែលអ្នកដទៃឃើញ", "Name, church and verse others see")) +
-        '<button class="entry press" data-auth="signout">' + tileHTML("person", "#8E8E93", 44) + '<span class="grow" style="text-align:left"><span class="tt">' + T("ចាកចេញ", "Sign out") + '</span><span class="ss">' + esc((AUTH() || {}).email || "") + "</span></span></button>" +
+        '<button class="entry press" data-auth="signout">' + tileHTML("person", "#8E8E93", 44) + '<span class="grow" style="text-align:left"><span class="tt" style="display:block">' + T("ចាកចេញ", "Sign out") + '</span><span class="ss" style="display:block">' + esc((AUTH() || {}).email || "") + "</span></span></button>" +
         entryRow("#/notepad", "note", "var(--navy)", T("សៀវភៅកត់ត្រា", "Notepad"), T("គំនិត សេចក្ដីអធិស្ឋាន បញ្ជី និងគំរូ", "Thoughts, prayers, lists and templates")) + "</div></div></div>" +
       '<div class="stack12">' + sectionTitle(T("សកម្មភាពរបស់ខ្ញុំ", "My activity")) + '<div class="card"><div class="statgrid">' +
         cell("qCircle", khCount(answered), T("សំណួរបានឆ្លើយ", "Answered")) + cell("target", kh(acc) + "%", T("ភាពត្រឹមត្រូវ", "Accuracy")) + cell("flame", kh(stats.bestStreak), T("ថ្ងៃជាប់គ្នាល្អបំផុត", "Best streak")) +
