@@ -555,3 +555,13 @@ svg.i.big24 { width: 24px; height: 24px; }
 .balloon i { width: 2px; height: 30px; background: rgba(80, 80, 80, 0.45); }
 .balloon.wrong .bb { background: #9A9AA1; }
 .balloon.reveal .bb { box-shadow: 0 0 0 4px var(--correct); }
+
+.ptext { font-size: 20px; line-height: 1.8; font-family: var(--font); }
+.pw { font: inherit; color: inherit; padding: 0 1px; border-radius: 4px; }
+.pw:hover, .pw:active { background: color-mix(in srgb, var(--brand-color) 14%, transparent); }
+.pgloss { padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, var(--brand-color) 8%, transparent); font-size: 15px; line-height: 1.6; }
+.pround { width: 72px; height: 72px; border-radius: 36px; background: var(--fill); color: var(--brand-color); display: grid; place-items: center; }
+.pround.on { background: var(--brand); color: #fff; }
+.pround svg.i { width: 26px; height: 26px; }
+.pans { width: 100%; border: 0; outline: 0; font: inherit; font-size: 17px; color: var(--label); background: var(--card); border-radius: 16px; padding: 14px; font-family: var(--font); }
+.card .life { background: var(--fill); }

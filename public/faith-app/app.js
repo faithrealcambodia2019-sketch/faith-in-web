@@ -1270,7 +1270,7 @@
     const n = myWords().length;
     return '<div class="stack12">' + sectionTitle(T("ពាក្យ និងភាសា", "Words and languages")) + '<div class="group" style="--div:72px">' +
       entryRow("#/words", "bookClosed", "var(--teal)", T("ពាក្យទាំងអស់ក្នុងព្រះគម្ពីរ", "Every word in the Bible"), T(khCount(5859) + NB + "ពាក្យ" + NB + "· ខ្មែរ" + NB + "· អង់គ្លេស" + NB + "· កូរ៉េ", "5,859" + NB + "words" + NB + "· Khmer" + NB + "· English" + NB + "· Korean")) +
-      entryRow("#/iphone/translate", "globe", "var(--navy)", T("ហាត់ភាសាអង់គ្លេស និងកូរ៉េ", "English and Korean practice"), T("អាន" + NB + "· ស្ដាប់" + NB + "· និយាយ" + NB + "· បកប្រែ", "Read" + NB + "· Listen" + NB + "· Speak" + NB + "· Translate")) +
+      entryRow("#/practice", "globe", "var(--navy)", T("ហាត់ភាសាអង់គ្លេស និងកូរ៉េ", "English and Korean practice"), T("អាន" + NB + "· ស្ដាប់" + NB + "· និយាយ" + NB + "· បកប្រែ", "Read" + NB + "· Listen" + NB + "· Speak" + NB + "· Translate")) +
       entryRow("#/mywords", "bookmark", "var(--gold)", T("ពាក្យរបស់ខ្ញុំ", "My words"), n ? (n === 1 ? T("ពាក្យដែលបានរក្សាទុក ១", "1 saved word") : T("ពាក្យដែលបានរក្សាទុក " + khCount(n), n + " saved words")) : T("រក្សាទុកពាក្យពេលអានព្រះគម្ពីរ", "Save words as you read the Bible")) + "</div>" +
       '<a class="card entry press" href="#/wordquiz" style="padding:14px">' + tileHTML("qBubble", "var(--teal)", 44) + '<span class="grow"><span class="tt" style="display:block">' + T("ល្បែងសំណួរពាក្យ", "Word quiz") + '</span><span class="ss" style="display:block">' +
         T("រូបភាព" + NB + "· ស្ដាប់" + NB + "· ៣" + NB + "ភាសា", "Pictures" + NB + "· Listening" + NB + "· 3" + NB + "languages") + '</span></span><span class="playpill">' + T("លេង", "Play") + "</span></a></div>";
@@ -1796,6 +1796,62 @@
   document.addEventListener("pointerdown", (e) => { const b = e.target.closest("[data-bb]"); if (b && BG) { e.preventDefault(); bPop(Number(b.dataset.bb)); } });
   document.addEventListener("click", (e) => { const b = e.target.closest("[data-bl]"); if (!b) return; if (b.dataset.bl === "start") balloonStart(); else if (b.dataset.bl === "quit" && confirm(T("បញ្ចប់ហ្គេម?\nពិន្ទុនៃហ្គេមនេះនឹងមិនត្រូវបានរក្សាទុកទេ។", "End the game?\nYour score for this game won’t be saved."))) { cancelAnimationFrame(bRaf); BG = null; location.hash = "#/games"; } });
 
+  // ---------- Language practice (KhmerBibleTranslate.swift, English) ----------
+  let EW = null, PR = null;
+  const PMODES = () => [["read", T("អាន", "Read")], ["listen", T("ស្ដាប់", "Listen")], ["speak", T("និយាយ", "Speak")], ["translate", T("បកប្រែ", "Translate")]];
+  const PHELP = { read: ["អានខគម្ពីរ ស្ដាប់ ហើយចុច" + NB + "«ពាក្យ» ដើម្បីមើលន័យ។ បង្ហាញភាសាខ្មែរ ពេលអ្នកត្រូវការ។", "Read the verse, listen, and tap a word to see what it means. Show the Khmer when you need it."], listen: ["ស្ដាប់ខគម្ពីរ ហើយសរសេរអ្វីដែលអ្នកឮ។", "Listen to the verse and write what you hear."], speak: ["អានខគម្ពីរឲ្យឮៗ។ ទូរស័ព្ទនឹងពិនិត្យពាក្យដែលអ្នកនិយាយ។", "Read the verse aloud. The phone checks the words you say."], translate: ["បកប្រែខគម្ពីរដោយខ្លួនឯង រួចប្រៀបធៀបជាមួយអត្ថបទព្រះគម្ពីរ។", "Translate the verse yourself, then compare it with the Bible text."] };
+  const say = (t, rate) => { if (!("speechSynthesis" in window)) return; const u = new SpeechSynthesisUtterance(t); u.lang = "en-US"; u.rate = rate || 0.95; speechSynthesis.cancel(); speechSynthesis.speak(u); };
+  const norm = (t) => t.toLowerCase().replace(/[^a-z' ]/g, " ").split(/\s+/).filter(Boolean);
+  async function practicePage() {
+    if (!EW) EW = await data("english_words");
+    const verses = await data("verses");
+    if (!PR) PR = { mode: "read", v: null, khmer: false, answer: "", checked: null, word: null };
+    if (!PR.v) PR.v = verses[Math.floor(Math.random() * verses.length)];
+    const st = store.get("practice", { done: 0, good: 0 }), saved = myWords().length, v = PR.v;
+    const wordsHTML = v.text_en.split(/(\s+)/).map((w) => /\s+/.test(w) ? w : '<button class="pw" data-pw="' + esc(w.replace(/[^A-Za-z']/g, "").toLowerCase()) + '">' + esc(w) + "</button>").join("");
+    let body = "";
+    if (PR.mode === "read") body = '<p class="ptext">' + wordsHTML + "</p>" + (PR.word ? '<div class="pgloss"><b>' + esc(PR.word) + "</b> · " + esc(EW[PR.word] ? EW[PR.word].k : T("រកមិនឃើញ", "Not found")) + (EW[PR.word] && EW[PR.word].e ? '<span class="sec"> — ' + esc(EW[PR.word].e) + "</span>" : "") + "</div>" : "");
+    else if (PR.mode === "listen") body = '<div class="row" style="gap:16px;justify-content:center"><button class="pround on" data-pr="play" aria-label="' + T("ស្ដាប់", "Play") + '">' + icon("play") + '</button><button class="pround" data-pr="slow" aria-label="' + T("យឺតៗ", "Slow") + '">' + icon("speaker") + '</button></div><p class="t-cap1 sec center">' + T("ស្ដាប់ប៉ុន្មានដងក៏បាន", "Listen as many times as you like") + "</p>";
+    else if (PR.mode === "speak") body = '<p class="ptext">' + esc(v.text_en) + '</p><button class="btn secondary press" data-pr="mic">' + icon("speaker") + T("ចុច ហើយអានខគម្ពីរឲ្យឮៗ", "Tap, then read the verse aloud") + "</button>";
+    else body = '<p class="ptext" style="font-family:\'Koh Santepheap\',var(--font)">' + esc(v.text) + "</p>";
+    const needsAnswer = PR.mode === "listen" || PR.mode === "translate" || PR.mode === "speak";
+    page('<div class="stack12"><div class="row" style="padding-top:8px"><a class="hbtn press" href="#/learn/1" aria-label="' + T("ថយក្រោយ", "Back") + '">' + icon("chevLeft") + "</a></div>" +
+      '<div class="jcard"><div><p class="t-cap1 sb" style="opacity:.75">' + T("រៀនភាសាជាមួយព្រះគម្ពីរ", "Learn with the Bible") + '</p><p class="t-title2">' + T("ហាត់ភាសាអង់គ្លេស", "English practice") + '</p></div><div class="stats3" style="background:none;padding:0"><div><b>' + kh(st.done) + "</b><span>" + T("បានហាត់", "Practised") + "</span></div><i></i><div><b>" + (st.done ? kh(Math.round(st.good / st.done * 100)) + "%" : "–") + "</b><span>" + T("ត្រឹមត្រូវ", "Correct") + "</span></div><i></i><div><b>" + kh(saved) + "</b><span>" + T("ពាក្យរក្សាទុក", "Words saved") + "</span></div></div></div>" +
+      seg("pmode", PR.mode, PMODES()) + '<p class="t-sub sec" style="line-height:1.55">' + esc(T(PHELP[PR.mode][0], PHELP[PR.mode][1])) + "</p>" +
+      '<div class="card" style="padding:18px;display:flex;flex-direction:column;gap:14px"><span class="refchip" style="align-self:flex-start">' + icon("bookClosedLine") + esc(S.lang === "km" ? v.book + " " + v.ref : v.en) + "</span>" + body +
+      (PR.mode === "read" ? '<div class="row" style="gap:8px;flex-wrap:wrap"><button class="life" data-pr="play">' + icon("speaker") + T("ស្ដាប់", "Listen") + '</button><button class="life" data-pr="slow">' + T("យឺតៗ", "Slow") + '</button><button class="life" data-pr="khmer">' + (PR.khmer ? T("លាក់ខ្មែរ", "Hide Khmer") : T("ខ្មែរ", "Khmer")) + "</button></div>" + (PR.khmer ? '<p class="t-body sec" style="line-height:1.8">' + esc(v.text) + "</p>" : "") : "") + "</div>" +
+      (needsAnswer && PR.mode !== "speak" ? '<textarea id="pans" rows="3" class="pans" placeholder="' + (PR.mode === "listen" ? T("សរសេរអ្វីដែលអ្នកឮ", "Write what you hear") : T("សរសេរការបកប្រែរបស់អ្នក ជាភាសាអង់គ្លេស", "Write your translation in English")) + '">' + esc(PR.answer) + '</textarea><button class="btn solid press" data-pr="check">' + T("ពិនិត្យ", "Check") + "</button>" : "") +
+      (PR.checked ? '<div class="card" style="padding:16px;display:flex;flex-direction:column;gap:6px"><p class="t-headline" style="color:' + (PR.checked.pct >= 70 ? "var(--correct)" : "var(--wrong)") + '">' + T("ត្រូវ " + kh(PR.checked.pct) + "%", PR.checked.pct + "% right") + '</p><p class="t-sub sec">' + T("ខគម្ពីរ៖", "The verse:") + '</p><p class="t-body" style="line-height:1.6">' + esc(v.text_en) + "</p></div>" : "") +
+      '<button class="btn secondary press" data-pr="next">' + T("ខគម្ពីរបន្ទាប់", "Next verse") + icon("arrowRight") + "</button></div>", null);
+    const ta = document.getElementById("pans"); if (ta) ta.addEventListener("input", () => { PR.answer = ta.value; });
+  }
+  function prCheck(text) {
+    const want = norm(PR.v.text_en), got = new Set(norm(text));
+    const pct = want.length ? Math.round(want.filter((w) => got.has(w)).length / want.length * 100) : 0;
+    PR.checked = { pct };
+    const st = store.get("practice", { done: 0, good: 0 }); st.done++; if (pct >= 70) st.good++; store.set("practice", st);
+    practicePage();
+  }
+  document.addEventListener("click", (e) => {
+    const sg = e.target.closest('[data-seg="pmode"]'); if (sg) { e.stopPropagation(); PR.mode = sg.dataset.val; PR.checked = null; PR.answer = ""; PR.word = null; practicePage(); return; }
+    const w = e.target.closest("[data-pw]"); if (w) { PR.word = w.dataset.pw; say(w.textContent); practicePage(); return; }
+    const b = e.target.closest("[data-pr]"); if (!b || !PR) return;
+    const a = b.dataset.pr;
+    if (a === "play") say(PR.v.text_en);
+    else if (a === "slow") say(PR.v.text_en, 0.6);
+    else if (a === "khmer") { PR.khmer = !PR.khmer; practicePage(); }
+    else if (a === "check") prCheck(PR.answer);
+    else if (a === "next") { PR.v = null; PR.checked = null; PR.answer = ""; PR.word = null; PR.khmer = false; practicePage(); }
+    else if (a === "mic") {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) { alert(T("មិនអាចស្គាល់សំឡេងភាសានេះបានទេ ពេលនេះ។", "Speech checking for this language is not available now.")); return; }
+      const r = new SR(); r.lang = "en-US"; r.interimResults = false; b.textContent = T("កំពុងស្ដាប់…", "Listening…");
+      r.onresult = (ev) => prCheck(Array.from(ev.results).map((x) => x[0].transcript).join(" "));
+      r.onerror = () => alert(T("សូមអនុញ្ញាតមីក្រូហ្វូន។", "Please allow the microphone."));
+      r.start();
+    }
+  });
+
   // ---------- Me ----------
   function me() {
     const answered = stats.answered, acc = answered ? Math.round(stats.correct / answered * 100) : 0;
@@ -1932,6 +1988,7 @@
         case "goal": return goalPage();
         case "team": return teamSetup();
         case "balloons": return balloonIntro();
+        case "practice": return practicePage();
         default: return home();
       }
     } catch (e) {
