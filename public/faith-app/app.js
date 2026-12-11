@@ -2292,7 +2292,13 @@
       (up ? "" : '<button type="button" class="linkbtn" data-auth="forgot">' + T("ភ្លេចពាក្យសម្ងាត់?", "Forgot password?") + "</button>") + "</form>" +
       '<button type="button" class="linkbtn b" data-auth="mode">' + (up ? T("មានគណនីហើយ? ចូល", "Have an account? Sign in") : T("បង្កើតគណនីថ្មី", "Create an account")) + "</button>" +
       '<div class="row" style="justify-content:center;gap:8px">' + seg("authlang", S.lang, [["km", "ខ្មែរ"], ["en", "English"]]) + "</div>" +
-      '<p class="t-cap1 sec center">' + T("គណនីដូចគ្នានឹងកម្មវិធី Faith App លើ iPhone។", "The same account as the Faith App on iPhone.") + "</p></div>";
+      '<p class="t-cap1 sec center">' + T("គណនីដូចគ្នានឹងកម្មវិធី Faith App លើ iPhone។", "The same account as the Faith App on iPhone.") + "</p>" +
+      '<div class="card shcard gatefeat"><p class="t-headline">' + T("មានអ្វីខ្លះក្នុង Faith App", "What’s inside Faith App") + "</p>" +
+      [["bookOpen", "#2957BD", T("ព្រះគម្ពីរខ្មែរ និងអង់គ្លេស", "The Bible in Khmer and English"), T("អាន ស្ដាប់ គូសពណ៌ និងផែនការអាន", "Read, listen, highlight and follow reading plans")],
+       ["gamepad", "#E86A1A", T("សំណួរ និងហ្គេមព្រះគម្ពីរ", "Bible quizzes and games"), T("ដំណើរព្រះគម្ពីរ Faith Run និងកោះប្លុក", "Bible journey, Faith Run and Block Island")],
+       ["bookPages", "#2185A8", T("រឿងព្រះគម្ពីរមានរូបភាព", "Bible stories with pictures"), T("១៥០ រឿង សម្រាប់កូនៗ និងគ្រួសារ", "150 stories for children and families")],
+       ["people", "#218C4D", T("សហគមន៍ និងក្រុមព្រះវិហារ", "Community and church groups"), T("ផុស ការអធិស្ឋាន និងការជជែក", "Posts, prayer and chats")]]
+        .map(([ic, c, a, b]) => '<div class="row" style="gap:12px">' + tileHTML(ic, c, 40) + '<span class="grow"><span class="t-sub b" style="display:block">' + a + '</span><span class="t-cap1 sec">' + b + "</span></span></div>").join("") + "</div></div>";
   }
   document.addEventListener("submit", async (e) => {
     if (e.target.id !== "authform") return; e.preventDefault();
