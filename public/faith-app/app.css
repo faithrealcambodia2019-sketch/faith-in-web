@@ -669,3 +669,7 @@ body.gate { padding-top: 0 !important; }
 .pwrow input { flex: 1; }
 .linkbtn { background: none; border: 0; color: var(--brand-color); font: inherit; font-size: 15px; min-height: 44px; cursor: pointer; }
 .gatebox > .linkbtn { align-self: center; } .gatebox .linkbtn + .row .seg, .gatebox .row .seg { width: 220px; } #authform .linkbtn { align-self: center; }
+.gbtn { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 52px; border-radius: 16px; background: var(--card); border: 1px solid rgba(128,128,128,.3); font: inherit; font-size: 17px; font-weight: 600; color: var(--label); cursor: pointer; }
+.gbtn b { font-size: 20px; color: #4285F5; font-family: ui-rounded, system-ui, sans-serif; }
+.ordiv { display: flex; align-items: center; gap: 10px; }
+.ordiv i { flex: 1; height: 1px; background: var(--separator); }

@@ -2258,10 +2258,33 @@
     const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error?.message || "error"); return j;
   }
   let AUTH_MODE = "in";
+  const FB_SDK = "https://www.gstatic.com/firebasejs/11.10.0/";
+  let fbAuth = null;
+  async function fbAuthLib() {
+    const [{ initializeApp }, A] = await Promise.all([import(FB_SDK + "firebase-app.js"), import(FB_SDK + "firebase-auth.js")]);
+    if (!fbAuth) fbAuth = A.getAuth(initializeApp({ apiKey: FB_KEY, authDomain: "faith-app-ddce6.firebaseapp.com", projectId: "faith-app-ddce6" }));
+    return A;
+  }
+  function keepGoogleUser(u) {
+    store.set("auth", { uid: u.uid, email: u.email || "", refreshToken: u.refreshToken, name: u.displayName || "", provider: "google.com" });
+    if (u.displayName && !S.name) { S.name = u.displayName; store.set("name", S.name); }
+    document.body.classList.remove("gate"); route();
+  }
+  const googleErr = (code) => code === "auth/unauthorized-domain" ? T("ការចូលដោយ Google មិនទាន់បើកសម្រាប់វេបសាយនេះទេ។ សូមប្រើអ៊ីមែលសិន។", "Google sign-in isn’t turned on for this website yet. Please use email for now.")
+    : code === "auth/network-request-failed" ? authErr("offline") : code === "auth/account-exists-with-different-credential" ? T("អ៊ីមែលនេះមានគណនីរួចហើយ។ សូមចូលវិញ។", "This email already has an account. Please sign in.") : authErr("");
+  async function googleSignIn() {
+    try {
+      const A = await fbAuthLib(), prov = new A.GoogleAuthProvider(); prov.setCustomParameters({ prompt: "select_account" });
+      try { keepGoogleUser((await A.signInWithPopup(fbAuth, prov)).user); }
+      catch (e) { if (e.code === "auth/popup-blocked" || e.code === "auth/operation-not-supported-in-this-environment") return A.signInWithRedirect(fbAuth, prov); if (e.code !== "auth/popup-closed-by-user" && e.code !== "auth/cancelled-popup-request") authPage(googleErr(e.code)); }
+    } catch (e) { authPage(authErr("offline")); }
+  }
+  if (sessionStorage.getItem("fa.gredirect") || /apiKey=|__\/auth/.test(location.href)) fbAuthLib().then((A) => A.getRedirectResult(fbAuth)).then((r) => r && r.user && keepGoogleUser(r.user)).catch(() => {});
   function authPage(msg, ok) {
     document.body.classList.add("gate");
     const up = AUTH_MODE === "up";
-    $app.innerHTML = '<div class="gatebox"><div class="gatehead"><img src="/faith-app/icons/icon-180.png" alt="" onerror="this.remove()"><p class="t-title2 b">' + (up ? T("បង្កើតគណនី", "Create your account") : T("ចូលគណនី", "Sign in")) + '</p><p class="t-sub" style="opacity:.85">' + T("ចូលដោយអ៊ីមែល ដើម្បីប្រើ Faith App។", "Sign in with your email to use the Faith App.") + "</p></div>" +
+    $app.innerHTML = '<div class="gatebox"><div class="gatehead"><img src="/faith-app/icons/icon-180.png" alt="" onerror="this.remove()"><p class="t-title2 b">' + (up ? T("បង្កើតគណនី", "Create your account") : T("ចូលគណនី", "Sign in")) + '</p><p class="t-sub" style="opacity:.85">' + T("ចូលដោយ Gmail ឬអ៊ីមែល ដើម្បីរក្សាគណនីរបស់អ្នក។", "Sign in with Gmail or email to keep your account.") + "</p></div>" +
+      '<button type="button" class="gbtn press" data-auth="google"><b>G</b>' + T("បន្តជាមួយ Google", "Continue with Google") + '</button><div class="ordiv"><i></i><span class="t-cap1 sec">' + T("ឬ", "or") + "</span><i></i></div>" +
       '<form class="card shcard" id="authform" novalidate><label class="shf"><span class="t-cap1 sb sec">' + T("អ៊ីមែល", "Email") + '</span><input type="email" name="email" autocomplete="email" required></label>' +
       '<label class="shf"><span class="t-cap1 sb sec">' + T("ពាក្យសម្ងាត់", "Password") + '</span><span class="pwrow"><input type="password" name="password" autocomplete="' + (up ? "new-password" : "current-password") + '" required><button type="button" class="life" data-auth="show" aria-label="' + T("បង្ហាញពាក្យសម្ងាត់", "Show password") + '">' + icon("lock") + "</button></span></label>" +
       (up ? '<p class="t-cap1 sec">' + T("យ៉ាងតិច ៨ តួ។ ប្រើអក្សរ លេខ និងសញ្ញា ដើម្បីឲ្យរឹងមាំ។", "At least 8 characters. Mix letters, numbers and symbols to make it strong.") + "</p>" : "") +
@@ -2288,11 +2311,12 @@
   document.addEventListener("click", async (e) => {
     const sg = e.target.closest('[data-seg="authlang"]'); if (sg) { e.stopPropagation(); S.lang = sg.dataset.val; store.set("lang", S.lang); document.documentElement.lang = S.lang; authPage(); return; }
     const b = e.target.closest("[data-auth]"); if (!b) return;
+    if (b.dataset.auth === "google") { sessionStorage.setItem("fa.gredirect", "1"); googleSignIn(); }
     if (b.dataset.auth === "mode") { AUTH_MODE = AUTH_MODE === "up" ? "in" : "up"; authPage(); }
     if (b.dataset.auth === "show") { const i = b.parentNode.querySelector("input"); i.type = i.type === "password" ? "text" : "password"; }
     if (b.dataset.auth === "forgot") { const em = document.querySelector("#authform [name=email]").value.trim(); if (!em) return authPage(T("សូមបញ្ចូលអ៊ីមែលរបស់អ្នកជាមុនសិន។", "Please type your email first."));
       try { await fbCall("accounts:sendOobCode", { requestType: "PASSWORD_RESET", email: em }); authPage(T("បានផ្ញើតំណប្ដូរពាក្យសម្ងាត់ទៅអ៊ីមែលរបស់អ្នក។", "We sent a link to reset your password to your email."), true); } catch (err) { authPage(authErr(err.message)); } }
-    if (b.dataset.auth === "signout" && confirm(T("ចាកចេញពីគណនី?", "Sign out?"))) { store.set("auth", null); AUTH_MODE = "in"; location.hash = "#/home"; authPage(); }
+    if (b.dataset.auth === "signout" && confirm(T("ចាកចេញពីគណនី?", "Sign out?"))) { store.set("auth", null); if (fbAuth) fbAuth.signOut().catch(() => {}); AUTH_MODE = "in"; location.hash = "#/home"; authPage(); }
   });
 
   // ---------- Me ----------
