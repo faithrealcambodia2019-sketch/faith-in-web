@@ -3036,6 +3036,24 @@
     b.disabled = false;
   });
 
+  // ---------- Save / restore web data (this device only; photos and audio files stay out) ----------
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest('[data-data="save"]')) return;
+    const out = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith("fa.") && k !== "fa.auth") out[k] = localStorage.getItem(k); }
+    const url = URL.createObjectURL(new Blob([JSON.stringify({ app: "Faith App web", saved: new Date().toISOString(), data: out })], { type: "application/json" })), a = document.createElement("a");
+    a.href = url; a.download = "faith-app-" + new Date().toISOString().slice(0, 10) + ".json"; a.click(); setTimeout(() => URL.revokeObjectURL(url), 2000);
+  });
+  document.addEventListener("change", async (e) => {
+    if (!e.target.matches("[data-data-load]") || !e.target.files[0]) return;
+    try { const j = JSON.parse(await e.target.files[0].text()); if (!j || j.app !== "Faith App web" || typeof j.data !== "object") throw new Error("bad");
+      if (!confirm(T("ទិន្នន័យនៅលើឧបករណ៍នេះនឹងត្រូវជំនួស។ បន្ត?", "The data on this device will be replaced. Continue?"))) return;
+      Object.keys(localStorage).filter((k) => k.startsWith("fa.") && k !== "fa.auth").forEach((k) => localStorage.removeItem(k));
+      Object.entries(j.data).forEach(([k, v]) => { if (k.startsWith("fa.") && k !== "fa.auth" && typeof v === "string") localStorage.setItem(k, v); });
+      alert(T("បានស្ដារ។", "Restored.")); location.reload();
+    } catch (err) { alert(T("ឯកសារនេះមិនមែនជាការរក្សាទុករបស់ Faith App ទេ។", "This file is not a Faith App save.")); }
+    e.target.value = "";
+  });
+
   // ---------- Me ----------
   function me() {
     const answered = stats.answered, acc = answered ? Math.round(stats.correct / answered * 100) : 0;
@@ -3052,7 +3070,9 @@
         entryRow("#/fin", "pie", "var(--brand-solid)", T("ហិរញ្ញវត្ថុគ្រួសារ", "Family finance"), T("គណនី ថវិកា និងគោលដៅ", "Accounts, budgets and goals")) +
         entryRow("#/person/me", "person", "var(--navy)", T("ប្រវត្តិរូបសហគមន៍", "Community profile"), T("ឈ្មោះ ព្រះវិហារ និងខគម្ពីរ ដែលអ្នកដទៃឃើញ", "Name, church and verse others see")) +
         '<button class="entry press" data-auth="signout">' + tileHTML("person", "#8E8E93", 44) + '<span class="grow" style="text-align:left"><span class="tt" style="display:block">' + T("ចាកចេញ", "Sign out") + '</span><span class="ss" style="display:block">' + esc((AUTH() || {}).email || "") + "</span></span></button>" +
-        entryRow("#/notepad", "note", "var(--navy)", T("សៀវភៅកត់ត្រា", "Notepad"), T("គំនិត សេចក្ដីអធិស្ឋាន បញ្ជី និងគំរូ", "Thoughts, prayers, lists and templates")) + "</div></div></div>" +
+        entryRow("#/notepad", "note", "var(--navy)", T("សៀវភៅកត់ត្រា", "Notepad"), T("គំនិត សេចក្ដីអធិស្ឋាន បញ្ជី និងគំរូ", "Thoughts, prayers, lists and templates")) +
+        '<button class="entry press" data-data="save">' + tileHTML("bookmark", "#218C4D", 44) + '<span class="grow" style="text-align:left"><span class="tt" style="display:block">' + T("រក្សាទុកទិន្នន័យជាឯកសារ", "Save my data to a file") + '</span><span class="ss" style="display:block">' + T("ពិន្ទុ កំណត់ចំណាំ ផែនការ និងការកំណត់នៅលើវេបសាយនេះ", "Scores, notes, plans and settings on this website") + "</span></span></button>" +
+        '<label class="entry press" style="cursor:pointer">' + tileHTML("ccw", "#4073D9", 44) + '<span class="grow" style="text-align:left"><span class="tt" style="display:block">' + T("ស្ដារពីឯកសារ", "Restore from a file") + '</span><span class="ss" style="display:block">' + T("ជំនួសទិន្នន័យនៅលើឧបករណ៍នេះ", "Replaces the data on this device") + '</span></span><input type="file" accept="application/json,.json" data-data-load hidden></label>' + "</div></div></div>" +
       '<div class="stack12">' + sectionTitle(T("សកម្មភាពរបស់ខ្ញុំ", "My activity")) + '<div class="card"><div class="statgrid">' +
         cell("qCircle", khCount(answered), T("សំណួរបានឆ្លើយ", "Answered")) + cell("target", kh(acc) + "%", T("ភាពត្រឹមត្រូវ", "Accuracy")) + cell("flame", kh(stats.bestStreak), T("ថ្ងៃជាប់គ្នាល្អបំផុត", "Best streak")) +
         '</div><div class="statgrid" style="border-top:1px solid var(--separator)">' + cell("seal", khCount(stats.mastered.length), T("សំណួរដែលចេះ", "Questions known")) + cell("stack", khCount(stats.quizzes), T("ការប្រកួតបានលេង", "Quizzes played")) +
