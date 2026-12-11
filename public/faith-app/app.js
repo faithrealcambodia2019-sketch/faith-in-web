@@ -1559,7 +1559,7 @@
   function churchGroup() {
     return '<div class="stack12">' + sectionTitle(T("សម្រាប់ក្រុមជំនុំ", "For the church")) + '<div class="group" style="--div:72px">' +
       entryRow("#/sermons", "bookClosed", "var(--brand-color)", T("ជំនួយការអធិប្បាយ", "Sermon Helper"), T("សេចក្ដីអធិប្បាយ " + kh(SERMONS().length) + NB + "· ខចងចាំ " + kh(MEM().length), SERMONS().length + " sermons" + NB + "· " + MEM().length + " memory verses")) +
-      entryRow("#/iphone/pdfs", "note", "var(--navy)", T("អាន PDF និងកត់ចំណាំ", "Sermon PDFs and notes"), T("អាន គូសពណ៌ និងកត់ចំណាំ", "Read, highlight and take notes")) +
+      entryRow("#/pdfs", "note", "var(--navy)", T("អាន PDF និងកត់ចំណាំ", "Sermon PDFs and notes"), T("អាន គូសពណ៌ និងកត់ចំណាំ", "Read, highlight and take notes")) +
       entryRow("#/audio", "speaker", "var(--teal)", T("សេចក្ដីអធិប្បាយជាសំឡេង", "Audio sermons"), T("ស្ដាប់បន្តពីកន្លែងដែលឈប់", "Listen and pick up where you stopped")) +
       entryRow("#/iphone/churchhistory", "stack", "var(--navy)", T("ប្រវត្តិក្រុមជំនុំ", "Church history"), T("១២" + NB + "សម័យ ពីដំណឹងល្អ រហូតដល់សព្វថ្ងៃ", "12" + NB + "eras, from the Gospel to today")) +
       entryRow("#/history", "globe", "var(--teal)", T("ប្រវត្តិសាស្ត្រពិភពលោក", "World history"), T("១២" + NB + "សម័យ មេរៀន ៣៦ និងសំណួរខ្លីៗ", "12" + NB + "eras, 36" + NB + "lessons and short quizzes")) + "</div></div>";
@@ -2392,6 +2392,63 @@
     if (a === "del" && confirm(T("លុបសេចក្ដីអធិប្បាយនេះ?", "Delete this sermon?") + "\n" + T("ឯកសារសំឡេងនឹងត្រូវលុបចេញពីកម្មវិធីនេះ។", "The audio file will be removed from this app."))) { const id = b.dataset.id; store.set("audioSermons", store.get("audioSermons", []).filter((x) => x.id !== id)); audDel(id); if (AS_NOW === id) AS_NOW = null; audioPage(); }
   });
 
+  // ---------- Sermon PDFs and notes (SermonPDFs.swift; files and notes kept on this device) ----------
+  const NKIND = () => [["note", T("កំណត់ចំណាំ", "Note"), "#667385", "note", T("សរសេរកំណត់ចំណាំ…", "Write a note…")], ["point", T("ចំណុចសំខាន់", "Main point"), "#2957BD", "star", T("ចំណុចសំខាន់របស់សេចក្ដីអធិប្បាយ…", "A main point of the sermon…")],
+    ["verse", T("ខគម្ពីរ", "Scripture"), "#8C5933", "bookClosed", T("ខគម្ពីរ ឧ. អេភេសូរ" + NB + "២:៨…", "A verse, e.g. Ephesians" + NB + "2:8…")], ["question", T("សំណួរ", "Question"), "#6B409E", "qCircle", T("សំណួរដែលអ្នកមាន…", "A question you have…")],
+    ["apply", T("អនុវត្ត", "Apply"), "#218C66", "walk", T("តើខ្ញុំនឹងអនុវត្តយ៉ាងដូចម្ដេច…", "How I will live this out…")], ["prayer", T("អធិស្ឋាន", "Prayer"), "#B34D40", "heart", T("សេចក្ដីអធិស្ឋាន…", "A prayer…")]];
+  const nkind = (k) => NKIND().find((x) => x[0] === k) || NKIND()[0];
+  const PDFS = () => store.get("sermonPdfs", []);
+  let PDF_URL = null, PDF_KIND = "note";
+  function pdfsPage(q) {
+    const list = PDFS(), qq = (q || "").trim().toLowerCase();
+    const shown = list.filter((s) => !qq || [s.title, s.preacher, ...(s.notes || []).map((n) => n.text)].join(" ").toLowerCase().includes(qq)).sort((a, z) => (z.opened || z.added) - (a.opened || a.added));
+    page('<div class="stack12">' + finBack("#/learn/3", T("សេចក្ដីអធិប្បាយ PDF", "Sermon PDFs")) +
+      '<label class="btn secondary press" style="cursor:pointer">' + icon("plus") + T("បន្ថែមពី Files", "Add from Files") + '<input type="file" accept="application/pdf,.pdf" multiple data-pdf-add hidden></label><p class="t-cap1 sec" id="pdfmsg"></p>' +
+      (list.length ? '<input class="fadd" data-pdf-q placeholder="' + T("ស្វែងរកចំណងជើង អ្នកអធិប្បាយ ឬកំណត់ចំណាំ", "Search title, preacher or notes") + '" value="' + esc(q || "") + '">' +
+        '<div class="group" style="--div:72px">' + shown.map((s) => '<a class="entry press" href="#/pdf/' + s.id + '">' + tileHTML("note", "var(--navy, #173066)", 44) + '<span class="grow" style="min-width:0"><span class="tt" style="display:block">' + esc(s.title) + '</span><span class="ss">' + esc([s.preacher, (s.notes || []).length ? T("កំណត់ចំណាំ " + kh(s.notes.length), "Notes " + s.notes.length) : ""].filter(Boolean).join(" · ")) + '</span></span><span class="chev">' + icon("chev") + "</span></a>").join("") + "</div>"
+        : '<div class="card soon">' + tileHTML("note", "#173066", 52) + '<p class="t-headline">' + T("មិនទាន់មាន PDF នៅឡើយទេ", "No sermon PDFs yet") + '</p><p class="t-sub sec">' + T("អាន PDF ហើយកត់ចំណាំ", "Read your PDFs and take notes") + "</p></div>") +
+      '<p class="t-cap1 sec center">' + T("ឯកសារ PDF និងកំណត់ចំណាំនៅលើឧបករណ៍នេះប៉ុណ្ណោះ។", "PDFs and notes stay on this device only.") + "</p></div>", null);
+  }
+  async function pdfReader(id, pg) {
+    const list = PDFS(), s = list.find((x) => x.id === id); if (!s) { location.hash = "#/pdfs"; return; }
+    s.opened = Date.now(); store.set("sermonPdfs", list);
+    const notes = (s.notes || []).slice().sort((a, z) => a.page - z.page || a.date - z.date), p = Number(pg) || 1;
+    page('<div class="stack12">' + finBack("#/pdfs", esc(s.title), '<button class="hbtn press" data-pdf="edit" aria-label="' + T("កែចំណងជើង", "Edit title") + '">' + icon("pencil") + "</button>") +
+      '<div class="pdfwrap"><div class="pdfview"><iframe id="pdfframe" title="PDF"></iframe></div><div class="stack12 pdfside">' +
+      '<div class="row" style="gap:8px;flex-wrap:wrap"><a class="pill grey press" style="min-height:36px;font-size:14px" id="pdfopen" target="_blank" rel="noopener">' + icon("bookOpen") + T("បើកពេញអេក្រង់", "Open full screen") + '</a><span class="grow"></span><label class="t-cap1 sec row" style="gap:6px">' + T("ទៅទំព័រ", "Go to page") + '<input class="fbud num" style="width:70px" data-pdf-page inputmode="numeric" value="' + p + '"></label></div>' +
+      '<div class="card shcard"><span class="t-cap1 sb sec">' + T("កត់ចំណាំ", "Take notes") + ' · ' + T("ទំព័រ " + kh(p), "Page " + p) + '</span><div class="nkinds">' + NKIND().map(([k, t, c, ic]) => '<button class="nkind' + (k === PDF_KIND ? " on" : "") + '" style="--c:' + c + '" data-nkind="' + k + '">' + icon(ic) + t + "</button>").join("") + "</div>" +
+      '<textarea class="fadd" rows="3" data-pdf-note placeholder="' + nkind(PDF_KIND)[4] + '"></textarea><button class="btn primary press" data-pdf="save">' + T("រក្សាទុក", "Save note") + "</button></div>" +
+      sectionTitle(T("កំណត់ចំណាំ " + kh(notes.length), "Notes " + notes.length), notes.length ? '<button class="st-link" style="background:none;border:0;cursor:pointer;font:inherit;font-weight:600" data-pdf="share">' + T("ចែករំលែក", "Share") + "</button>" : "") +
+      (notes.length ? notes.map((n) => { const k = nkind(n.kind); return '<div class="card pnote" style="--c:' + k[2] + '"><div class="row" style="gap:8px"><span class="t-cap1 b" style="color:' + k[2] + '">' + icon(k[3]) + " " + k[1] + '</span><button class="t-cap1 sec linkbtn" style="min-height:0" data-pdf="go" data-p="' + n.page + '">' + T("ទំព័រ " + kh(n.page), "Page " + n.page) + '</button><span class="grow"></span><button class="life" style="color:var(--wrong)" data-pdf="del" data-n="' + n.id + '" aria-label="' + T("លុប", "Delete") + '">' + icon("x") + '</button></div><p class="t-sub" style="white-space:pre-wrap;line-height:1.6">' + esc(n.text) + "</p></div>"; }).join("")
+        : '<p class="t-sub sec">' + T("មិនទាន់មានកំណត់ចំណាំនៅឡើយទេ។", "No notes yet.") + "</p>") +
+      '<button class="btn secondary press" style="color:var(--wrong)" data-pdf="delpdf">' + T("លុប PDF នេះ?", "Delete this PDF?").replace("?", "") + "</button></div></div></div>", null, true);
+    $app.dataset.pdf = id; $app.dataset.pdfp = p;
+    const blob = await audGet(id); if (!blob) return;
+    if (PDF_URL) URL.revokeObjectURL(PDF_URL); PDF_URL = URL.createObjectURL(new Blob([blob], { type: "application/pdf" }));
+    const fr = document.getElementById("pdfframe"); if (fr) fr.src = PDF_URL + "#page=" + p; const op = document.getElementById("pdfopen"); if (op) op.href = PDF_URL + "#page=" + p;
+  }
+  document.addEventListener("change", async (e) => {
+    if (e.target.matches("[data-pdf-page]")) { const n = Math.max(1, parseInt(String(e.target.value).replace(/[០-៩]/g, (x) => "០១២៣៤៥៦៧៨៩".indexOf(x))) || 1); location.replace("#/pdf/" + $app.dataset.pdf + "/" + n); return; }
+    if (!e.target.matches("[data-pdf-add]")) return;
+    const files = [...e.target.files], list = PDFS(); let added = 0; const msg = document.getElementById("pdfmsg"); if (msg) msg.textContent = T("កំពុងបន្ថែម…", "Adding…");
+    for (const f of files) { if (f.type !== "application/pdf" && !/\.pdf$/i.test(f.name)) continue; const id = "pdf" + Date.now() + Math.random().toString(36).slice(2, 6);
+      try { await audPut(id, f); list.push({ id, title: f.name.replace(/\.pdf$/i, ""), preacher: "", added: Date.now(), notes: [] }); added++; } catch (err) {} }
+    store.set("sermonPdfs", list); pdfsPage(); const m = document.getElementById("pdfmsg");
+    if (m) m.textContent = added === files.length ? (added === 1 ? T("បានបន្ថែម PDF ១", "Added 1 PDF") : T("បានបន្ថែម PDF " + kh(added), "Added " + added + " PDFs")) : T("បានបន្ថែម " + kh(added) + "។ ឯកសារខ្លះមិនមែនជា PDF ទេ។", "Added " + added + ". Some files aren’t PDFs.");
+  });
+  document.addEventListener("input", (e) => { if (e.target.matches("[data-pdf-q]")) { const v = e.target.value, pos = e.target.selectionStart; pdfsPage(v); const i = document.querySelector("[data-pdf-q]"); i.focus(); i.setSelectionRange(pos, pos); } });
+  document.addEventListener("click", (e) => {
+    const nk = e.target.closest("[data-nkind]"); if (nk) { PDF_KIND = nk.dataset.nkind; document.querySelectorAll("[data-nkind]").forEach((b) => b.classList.toggle("on", b === nk)); const ta = document.querySelector("[data-pdf-note]"); if (ta) ta.placeholder = nkind(PDF_KIND)[4]; return; }
+    const b = e.target.closest("[data-pdf]"); if (!b) return;
+    const a = b.dataset.pdf, id = $app.dataset.pdf, list = PDFS(), s = list.find((x) => x.id === id); if (!s) return;
+    if (a === "save") { const t = document.querySelector("[data-pdf-note]").value.trim(); if (!t) return; s.notes = s.notes || []; s.notes.push({ id: "n" + Date.now(), page: Number($app.dataset.pdfp) || 1, text: t, kind: PDF_KIND, date: Date.now() }); store.set("sermonPdfs", list); pdfReader(id, $app.dataset.pdfp); }
+    if (a === "del" && confirm(T("លុប", "Delete") + "?")) { s.notes = s.notes.filter((n) => n.id !== b.dataset.n); store.set("sermonPdfs", list); pdfReader(id, $app.dataset.pdfp); }
+    if (a === "go") location.replace("#/pdf/" + id + "/" + b.dataset.p);
+    if (a === "edit") { const t = prompt(T("ចំណងជើង", "Title"), s.title); if (t === null) return; const p = prompt(T("អ្នកអធិប្បាយ", "Preacher"), s.preacher || ""); s.title = t.trim() || s.title; if (p !== null) s.preacher = p.trim(); store.set("sermonPdfs", list); pdfReader(id, $app.dataset.pdfp); }
+    if (a === "share") { const txt = s.title + "\n\n" + s.notes.slice().sort((x, z) => x.page - z.page).map((n) => nkind(n.kind)[1] + " · " + T("ទំព័រ " + kh(n.page), "Page " + n.page) + "\n" + n.text).join("\n\n"); if (navigator.share) navigator.share({ title: s.title, text: txt }).catch(() => {}); else navigator.clipboard.writeText(txt).then(() => alert(T("បានចម្លង", "Copied"))); }
+    if (a === "delpdf" && confirm(T("លុប PDF នេះ?", "Delete this PDF?") + "\n" + T("ឯកសារ និងកំណត់ចំណាំរបស់វានឹងត្រូវលុបចេញពីកម្មវិធីនេះ។", "The file and its notes will be removed from this app."))) { store.set("sermonPdfs", list.filter((x) => x.id !== id)); audDel(id); location.hash = "#/pdfs"; }
+  });
+
   // ---------- Me ----------
   function me() {
     const answered = stats.answered, acc = answered ? Math.round(stats.correct / answered * 100) : 0;
@@ -2537,6 +2594,8 @@
         case "fin": return finRoute(p);
         case "family": return familyRoute(p);
         case "audio": return audioPage();
+        case "pdfs": return pdfsPage();
+        case "pdf": return pdfReader(p[1], p[2]);
         case "sermon": return sermonEdit(p[1]);
         case "preach": return preachPage(p[1]);
         default: return home();
