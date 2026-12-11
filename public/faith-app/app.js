@@ -236,7 +236,7 @@
 
   async function home() {
     await loadLengths();
-    const [verses, words, pics, covers, allStories] = await Promise.all([data("verses"), optional("/faith-app/scenes/words.json"), optional("/faith-app/scenes/versepics.json"), optional("/faith-app/scenes/covers.json"), loadStories().catch(() => [])]);
+    const [verses, words, pics, covers, allStories] = await Promise.all([data("verses"), optional("/faith-app/scenes/words.json"), todayPic(), optional("/faith-app/scenes/covers.json"), (STORIES ? Promise.resolve(STORIES) : data("storyindex")).catch(() => [])]);
     const nextStory = allStories.find((s) => !isRead(s.id)) || allStories[0];
     const storyToday = (stats.storyDays || []).includes(today());
     const name = S.name.trim();
@@ -353,9 +353,8 @@
     } catch (e) { /* no verse line */ }
   }
   let PIC = null;
-  function versePicCard(pics) {
-    if (!Array.isArray(pics) || !pics.length) return "";
-    const p = pics[eraDay() % pics.length];
+  async function todayPic() { const m = await optional("/faith-app/scenes/vp/meta.json"); if (!m || !m.len) return null; return optional("/faith-app/scenes/vp/" + (eraDay() % m.len) + ".json"); }
+  function versePicCard(p) {
     if (!p) return "";
     PIC = p;
     return '<a class="card vpic press" href="#/versepic"><div class="pic"><img alt="" src="/faith-app/scenes/' + esc(S.lang === "km" ? p.img : p.imgEn) + '" onerror="this.remove()"></div><div class="in">' +
@@ -364,7 +363,7 @@
       '<div class="meta"><span class="r">' + esc(T(p.refKm, p.refEn)) + '</span><span class="m">' + T("មើលអត្ថន័យ", "See what it means") + icon("chev") + "</span></div></div></a>";
   }
   async function versePicDetail() {
-    if (!PIC) { const pics = await optional("/faith-app/scenes/versepics.json"); if (Array.isArray(pics)) PIC = pics[eraDay() % pics.length]; }
+    if (!PIC) PIC = await todayPic();
     const p = PIC; if (!p) { location.hash = "#/home"; return; }
     page('<div class="stack">' + header(T(p.km, p.en), T("រូបភាពខគម្ពីរថ្ងៃនេះ", "Verse picture of the day"), '<button class="hbtn press" data-act="back" aria-label="' + T("បិទ", "Close") + '">' + icon("x") + "</button>") +
       '<div class="card vpic"><div class="pic"><img alt="" src="/faith-app/scenes/' + esc(S.lang === "km" ? p.img : p.imgEn) + '" onerror="this.remove()"></div><div class="in" style="gap:10px">' +
