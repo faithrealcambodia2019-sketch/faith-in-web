@@ -486,3 +486,27 @@ canvas.scene { display: block; width: 100%; height: 100%; background: rgba(128, 
 @media (min-width: 1024px) { .tabs .brand, .tabs .dk { display: flex; } .sitefoot { display: block; } }
 @media (min-width: 1024px) { .tabs .brand { flex: none; flex-direction: row; justify-content: flex-start; color: var(--label); font-size: 19px; font-weight: 700; } }
 @media (min-width: 1024px) { .tabs { padding: 0 max(32px, calc((100vw - 1180px) / 2 + 32px)); } }
+
+/* Bible games */
+.jcard { display: flex; flex-direction: column; gap: 14px; padding: 20px; border-radius: 20px; background: var(--brand); color: #fff; }
+svg.i.big { width: 32px; height: 32px; }
+svg.i.star32 { width: 32px; height: 32px; }
+.wtrack { display: block; height: 6px; border-radius: 3px; background: rgba(255, 255, 255, 0.25); overflow: hidden; }
+.wtrack i { display: block; height: 100%; background: #fff; border-radius: 3px; }
+.gcols { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 12px; }
+@media (max-width: 420px) { .gcols { grid-template-columns: 1fr; } }
+.jmap { display: flex; flex-direction: column; align-items: center; padding: 20px 0 40px; overflow: hidden; }
+.jsec { display: flex; align-items: center; gap: 12px; width: 100%; max-width: 360px; padding: 20px 24px; color: var(--c); font-size: 17px; font-weight: 600; }
+.jsec i { flex: 1; height: 1px; background: currentColor; opacity: 0.35; }
+.jnode { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 140px; }
+.jc { width: 84px; height: 84px; display: grid; place-items: center; position: relative; }
+.jc b { width: 68px; height: 68px; border-radius: 34px; display: grid; place-items: center; color: #fff; font-size: 20px; font-weight: 700; }
+.jc b svg.i { width: 20px; height: 20px; }
+.jc.cur::before { content: ""; position: absolute; inset: 0; border-radius: 42px; border: 6px solid var(--c); opacity: 0.35; animation: jp 1.1s ease-in-out infinite alternate; }
+@keyframes jp { from { transform: scale(0.95); opacity: 0.9; } to { transform: scale(1.12); opacity: 0.2; } }
+@media (prefers-reduced-motion: reduce) { .jc.cur::before { animation: none; } }
+.jst { display: flex; gap: 2px; }
+.jst svg.i { width: 12px; height: 12px; }
+.jcon { display: block; }
+
+svg.i.big24 { width: 24px; height: 24px; }

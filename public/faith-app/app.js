@@ -90,6 +90,15 @@
     ring: '<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/>',
     play: '<path d="M7 4.2v15.6c0 .8.9 1.3 1.6.8l12-7.8c.6-.4.6-1.3 0-1.7l-12-7.8C7.9 2.9 7 3.4 7 4.2z"/>',
     pause: '<rect x="5.5" y="4" width="4.5" height="16" rx="1.2"/><rect x="14" y="4" width="4.5" height="16" rx="1.2"/>',
+    trophy: '<path d="M6 3h12v2h3v3a4 4 0 0 1-4.1 4 6 6 0 0 1-3.9 3.4V18h3v3H7v-3h3v-2.6A6 6 0 0 1 6.1 12 4 4 0 0 1 2 8V5h4zm-2 4v1a2 2 0 0 0 2 2V7zm16 0h-2v3a2 2 0 0 0 2-2z"/>',
+    flag: '<path d="M5 2.5a1 1 0 0 1 1 1V4h11.6a.8.8 0 0 1 .7 1.2L16.2 9l2.1 3.8a.8.8 0 0 1-.7 1.2H6v6.5a1 1 0 1 1-2 0v-17a1 1 0 0 1 1-1z"/>',
+    flagChecker: '<path d="M4 2.5a1 1 0 0 1 1 1V21a1 1 0 1 1-2 0V3.5a1 1 0 0 1 1-1zm2 1h15v10H6zm0 0v3.3h3.7V3.5zm3.7 3.3v3.4h3.7V6.8zm3.7-3.3v3.3H17V3.5zM17 6.8v3.4h4V6.8zM6 10.2v3.3h3.7v-3.3zm7.4 0v3.3H17v-3.3z" fill-rule="evenodd"/>',
+    lock: '<path d="M12 2a5 5 0 0 1 5 5v3h1a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h1V7a5 5 0 0 1 5-5zm0 2.2A2.8 2.8 0 0 0 9.2 7v3h5.6V7A2.8 2.8 0 0 0 12 4.2z"/>',
+    heart: '<path d="M12 21s-8.5-5.2-8.5-11.4A4.9 4.9 0 0 1 12 6.4a4.9 4.9 0 0 1 8.5 3.2C20.5 15.8 12 21 12 21z"/>',
+    stopwatch: '<path d="M9.5 1.5h5v2h-1.5v1.6A8.5 8.5 0 1 1 6 7.2L4.8 6l1.4-1.4 1.3 1.3A8.4 8.4 0 0 1 11 5.1V3.5H9.5zM12 8a1 1 0 0 0-1 1v4.6a1 1 0 0 0 2 0V9a1 1 0 0 0-1-1z"/>',
+    stairs: '<path d="M21 3v18H3v-4.5h4.5V12H12V7.5h4.5V3z"/>',
+    balloon: '<path d="M12 2a7 7 0 0 1 7 7.2c0 3.7-3.1 7.5-6 8.2l.9 1.6H11l.9-1.6C8.9 16.7 5 12.9 5 9.2A7 7 0 0 1 12 2zM11.4 20h1.3l-.2 2h-.9z"/>',
+    run: '<circle cx="15" cy="3.8" r="2.2"/><path d="M12.4 7c1.6-.7 2.9-.2 3.7 1.2l1.4 2.6 3 .9-.6 2-3.9-1.2-.9-1.6-1.2 3.4 3 3-.5 5.2-2.1-.2.4-4.2-3-2.4-1.8 4.4-4.9.6-.3-2.1 3.7-.5 2.6-7.4-1.8.9-1 2.9-2-.6 1.3-3.9z"/>',
     globe: '<path fill-rule="evenodd" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20zm-1.6 2.2A8 8 0 0 0 4.1 11h3.4c.1-2.6.9-5 2.9-6.8zm3.2 0c2 1.8 2.8 4.2 2.9 6.8h3.4a8 8 0 0 0-6.3-6.8zM9.5 11h5c-.1-2.4-.9-4.5-2.5-6-1.6 1.5-2.4 3.6-2.5 6zm-5.4 2a8 8 0 0 0 6.3 6.8c-2-1.8-2.8-4.2-2.9-6.8zm5.4 0c.1 2.4.9 4.5 2.5 6 1.6-1.5 2.4-3.6 2.5-6zm7 0c-.1 2.6-.9 5-2.9 6.8a8 8 0 0 0 6.3-6.8z"/>',
   };
   const icon = (name, cls) => '<svg class="i' + (cls ? " " + cls : "") + '" viewBox="0 0 24 24" aria-hidden="true">' + (ICONS[name] || "") + "</svg>";
@@ -501,7 +510,7 @@
           testamentTile("ot", "scroll", "var(--teal)", T("គម្ពីរសញ្ញាចាស់", "Old Testament"), ot) + testamentTile("nt", "bookClosed", "var(--brand-color)", T("គម្ពីរសញ្ញាថ្មី", "New Testament"), nt) + "</div></div>" +
         '<div class="stack12">' + sectionTitle(T("រឿង និងហ្គេម", "Stories and games")) + '<div class="group" style="--div:72px">' +
           entryRow("#/stories", "bookPages", "var(--teal)", T("រឿងព្រះគម្ពីរ", "Bible stories"), T(kh(150) + NB + "រឿង មានរូបភាព", "150 picture stories")) +
-          entryRow("#/learn/games", "gamepad", "var(--brand-color)", T("ហ្គេមព្រះគម្ពីរ", "Bible games"), T("ដំណើរព្រះគម្ពីរ ប៉េងប៉ោង រត់ប្រណាំងជំនឿ" + NB + "និងច្រើនទៀត", "Journey, balloons, Faith Run and more")) + "</div></div>";
+          entryRow("#/games", "gamepad", "var(--brand-color)", T("ហ្គេមព្រះគម្ពីរ", "Bible games"), T("ដំណើរព្រះគម្ពីរ ប៉េងប៉ោង រត់ប្រណាំងជំនឿ" + NB + "និងច្រើនទៀត", "Journey, balloons, Faith Run and more")) + "</div></div>";
     } else {
       const what = [null, [T("ពាក្យ និងភាសា", "Words and languages"), "globe", "var(--teal)"], [T("កុមារ", "Children"), "gradcap", "var(--brand-color)"], [T("ក្រុមជំនុំ", "Church"), "people", "var(--navy)"]][g];
       body = soon(what[1], what[2], T("ឆាប់ៗនេះនៅលើវេប", "Coming to the web soon"), T("ផ្នែក «" + what[0] + "» មាននៅក្នុងកម្មវិធី iPhone ហើយនឹងមកលើវេបសាយបន្តិចម្ដងៗ។", "“" + what[0] + "” is in the iPhone app and comes to the website step by step."));
@@ -561,6 +570,7 @@
       title = kind === "missed" ? T("សំណួរដែលធ្លាប់ខុស", "Missed questions") : T("សំណួរដែលបានរក្សាទុក", "Saved questions");
     } else if (kind === "review") { const ids = new Set(arg); list = shuffle(all.filter((q) => ids.has(q.id))).slice(0, 20); limit = null; title = T("សំណួរដែលធ្លាប់ខុស", "Missed questions"); }
     else if (kind === "story") { const st = (await loadStories()).find((x) => x.id === arg); const pool = st ? await storyQuestions(st) : []; list = shuffle(pool).slice(0, Math.min(S.roundLength, pool.length)); title = st ? storyTitle(st) : ""; }
+    else if (kind === "journey") { const b = bookOf(arg); list = shuffle(all.filter((q) => q.book === b.q)).slice(0, 10); title = bookName(b); }
     else if (kind === "book") { const b = bookOf(arg); list = shuffle(all.filter((q) => q.book === b.q)).slice(0, S.roundLength); title = bookName(b); }
     else if (kind === "testament") { const names = new Set((arg === "nt" ? BOOKS.slice(39) : BOOKS.slice(0, 39)).map((b) => b.q)); list = shuffle(all.filter((q) => names.has(q.book))).slice(0, S.roundLength); title = arg === "nt" ? T("គម្ពីរសញ្ញាថ្មី", "New Testament") : T("គម្ពីរសញ្ញាចាស់", "Old Testament"); }
     else { list = shuffle(all).slice(0, S.roundLength); title = T("សំណួររហ័ស", "Quick quiz"); kind = "quick"; }
@@ -665,7 +675,12 @@
   }
   function next() { if (Q.i < Q.items.length - 1) { Q.i++; showQuestion(); } else result(); }
 
-  function result() {
+  function journeyStarsHTML(pct) {
+    const e = starsFor(pct);
+    return '<div class="row" style="gap:10px;justify-content:center">' + [0, 1, 2].map((k) => '<span style="color:' + (k < e ? "var(--gold)" : "rgba(128,128,128,.35)") + '">' + icon(k < e ? "star" : "starLine", "star32") + "</span>").join("") + "</div>" +
+      '<p class="t-sub sb" style="color:' + (e > 0 ? "var(--correct)" : "var(--secondary)") + '">' + (e > 0 ? T("បានបើកកម្រិតបន្ទាប់", "Next level unlocked") : T("ត្រូវការ ៥០% ដើម្បីបើកកម្រិតបន្ទាប់", "Get 50% to unlock the next level")) + "</p>";
+  }
+  async function result() {
     stopTimer();
     const total = Q.items.length, pct = Math.round(Q.score / total * 100);
     stats.quizzes++;
@@ -681,7 +696,13 @@
     const wrongFirst = Q.items.slice().sort((a, z) => (a.picked === qAnswer(a.q)) - (z.picked === qAnswer(z.q)));
     const missedIDs = Q.items.filter((x) => x.picked !== qAnswer(x.q)).map((x) => x.q.id);
     Q.missedIDs = missedIDs; Q.showAll = false; Q.wrongFirst = wrongFirst;
-    const actions = !daily
+    let nextLevel = null;
+    if (Q.kind === "journey") {
+      const b = bookOf(Q.arg), js = stats.journeyStars || (stats.journeyStars = {});
+      js[b.q] = Math.max(js[b.q] || 0, starsFor(pct)); saveStats();
+      if (starsFor(pct) > 0) { const qs = await data("questions"); const has = new Set(qs.map((q) => q.book)); const jb = BOOKS.filter((x) => has.has(x.q)); nextLevel = jb[jb.indexOf(b) + 1] || null; }
+    }
+    const actions = nextLevel ? '<a class="btn primary press" href="#/quiz/journey/' + nextLevel.c + '">' + icon("arrowRight") + T("កម្រិតបន្ទាប់", "Next level") + '</a><div class="hrow"><button class="btn secondary press" data-act="again">' + icon("ccw") + T("លេងម្ដងទៀត", "Play again") + '</button><a class="btn secondary press" href="#/home">' + icon("house") + T("ទំព័រដើម", "Home") + "</a></div>" : !daily
       ? '<button class="btn primary press" data-act="again">' + icon("ccw") + T("លេងម្ដងទៀត", "Play again") + '</button><div class="hrow"><a class="btn secondary press" href="#/home">' + icon("house") + T("ទំព័រដើម", "Home") + '</a><button class="btn secondary press" data-act="share">' + icon("share") + T("ចែករំលែក", "Share") + "</button></div>"
       : '<a class="btn primary press" href="#/home">' + icon("house") + T("ទំព័រដើម", "Home") + '</a><button class="btn secondary press" data-act="share">' + icon("share") + T("ចែករំលែក", "Share") + '</button><p class="t-foot sec center row" style="justify-content:center;gap:6px">' + icon("calendar") + T("សំណួរប្រចាំថ្ងៃថ្មីនឹងមកដល់ថ្ងៃស្អែក", "A new daily challenge comes tomorrow") + "</p>";
     page('<div class="stack" style="padding-top:12px"><div class="card res"><p class="t-sub sb sec one">' + esc(Q.title) + "</p>" +
@@ -689,6 +710,7 @@
         '<div class="n"><b id="pct">' + kh(0) + '%</b><span class="t-sub sec">' + kh(Q.score) + " / " + kh(total) + "</span></div></div>" +
       '<h1 class="t-title1">' + head + '</h1><p class="t-body sec">' + T("អ្នកឆ្លើយត្រូវ " + kh(Q.score) + " ក្នុងចំណោម " + kh(total) + NB + "សំណួរ", "You got " + Q.score + " of " + total + " right") + "</p>" +
       (Q.bestCombo >= 3 ? '<span class="cpill blue">' + icon("bolt") + T("ត្រូវជាប់គ្នា " + kh(Q.bestCombo) + NB + "សំណួរ", Q.bestCombo + " right in a row") + "</span>" : "") +
+      (Q.kind === "journey" ? journeyStarsHTML(pct) : "") +
       (daily ? '<span class="cpill gold">' + icon("flame") + T("ថ្ងៃជាប់គ្នា " + kh(stats.streak) + NB + "ថ្ងៃ", stats.streak === 1 ? "1-day streak" : stats.streak + "-day streak") + "</span>" : "") +
       '</div><div class="stack12">' + actions + '</div><div class="stack10" id="review"></div></div>', null);
     drawReview();
@@ -1076,6 +1098,158 @@
     keepScroll = true; route();
   }, true);
 
+  // ---------- Bible games (GamesView.swift: hub and Bible journey) ----------
+  const journeyBooks = async () => { const qs = await data("questions"); const has = new Set(qs.map((q) => q.book)); return BOOKS.filter((b) => has.has(b.q)); };
+  const jStars = () => stats.journeyStars || {};
+  const starsFor = (p) => (p >= 90 ? 3 : p >= 70 ? 2 : p >= 50 ? 1 : 0);
+  async function gamesHub() {
+    const jb = await journeyBooks(), st = jStars();
+    const done = jb.filter((b) => (st[b.q] || 0) > 0).length, stars = jb.reduce((n, b) => n + (st[b.q] || 0), 0);
+    const best = stats.bestArcade || {};
+    const row = (href, ic, color, title, sub, b) => '<a class="card entry press" href="' + href + '">' + tileHTML(ic, color, 52) + '<span class="grow"><span class="tt" style="display:block">' + esc(title) + '</span><span class="ss" style="display:block">' + esc(sub) + "</span></span>" +
+      (b > 0 ? '<span class="t-sub sb sec row" style="gap:4px"><span style="color:var(--gold)">' + icon("trophy") + "</span>" + kh(b) + "</span>" : "") + icon("chev", "chev") + "</a>";
+    page('<div class="stack12"><div class="row" style="padding-top:8px"><a class="hbtn press" href="#/learn/0" aria-label="' + T("ថយក្រោយ", "Back") + '">' + icon("chevLeft") + "</a></div>" +
+      header(T("ហ្គេមព្រះគម្ពីរ", "Bible games"), T("ដំណើរព្រះគម្ពីរ ប៉េងប៉ោង រត់ប្រណាំងជំនឿ" + NB + "និងច្រើនទៀត", "Journey, balloons, Faith Run and more")) +
+      '<a class="jcard press" href="#/journey"><div class="row" style="align-items:flex-start"><div class="grow"><p class="t-title3 b">' + T("ដំណើរព្រះគម្ពីរ", "Bible journey") + '</p><p class="t-sub" style="opacity:.85;margin-top:4px">' +
+        T("ធ្វើដំណើរពីលោកុប្បត្តិ ដល់វិវរណៈ", "Travel from Genesis to Revelation") + '</p></div><span style="opacity:.9">' + icon("map", "big") + '</span></div><span class="wtrack"><i style="width:' + (done ? Math.max(2, done / jb.length * 100) : 0) + '%"></i></span>' +
+        '<div class="row t-sub sb num"><span class="grow row" style="gap:6px">' + icon("flag") + T(kh(done) + " នៃ " + kh(jb.length) + " កម្រិត", done + " of " + jb.length + NB + "levels") + '</span><span class="row" style="gap:6px">' + icon("star") + T(kh(stars) + " នៃ " + kh(jb.length * 3), stars + " of " + jb.length * 3) + "</span></div></a>" +
+      '<h2 class="st" style="padding-top:10px">' + T("ហ្គេម", "Games") + '</h2><div class="gcols">' +
+        row("#/iphone/games", "balloon", "#E65261", T("ប៉េងប៉ោងព្រះគម្ពីរ", "Bible balloons"), T("ចុចប៉េងប៉ោងចម្លើយត្រូវ មុនវាហោះបាត់", "Pop the right answer before it floats away"), 0) +
+        row("#/iphone/games", "run", "#E86A1A", T("រត់ប្រណាំងជំនឿ", "Faith Run"), T("ហ្គេម 3D" + NB + "· រត់ លោត ឆ្លើយសំណួរ", "3D game" + NB + "· Run, jump, answer"), 0) +
+        row("#/iphone/games", "stack", "#3E8E5E", T("កោះប្លុក", "Block Island"), T("ហ្គេម 3D សម្រាប់គ្រប់វ័យ៖ កម្រិត ១៦ មេដាយ និងស្លាកសញ្ញា", "3D Bible game for all ages: 16" + NB + "levels and medals"), 0) + "</div>" +
+      '<h2 class="st" style="padding-top:10px">' + T("សំណួររហ័ស", "Quick challenges") + '</h2><div class="gcols">' +
+        row("#/arcade/survival", "heart", "#E04D66", T("បីជីវិត", "Three lives"), T("ឆ្លើយខុស បាត់មួយជីវិត", "Lose a life for each wrong answer"), best.survival || 0) +
+        row("#/arcade/speed", "stopwatch", "#F28C1F", T("ល្បឿន ៦០" + NB + "វិនាទី", "60-second speed"), T("ឆ្លើយឲ្យបានច្រើនបំផុត", "Answer as many as you can"), best.speed || 0) +
+        row("#/arcade/ladder", "stairs", "#21949E", T("ឡើងជណ្ដើរ", "Ladder climb"), T("១៥ ជាន់ ពិបាកឡើងៗ", "15 steps, each one harder"), best.ladder || 0) + "</div></div>", null, true);
+  }
+  async function journeyMap() {
+    const jb = await journeyBooks(), st = jStars();
+    const total = jb.length, finished = jb.filter((b) => (st[b.q] || 0) > 0).length, stars = jb.reduce((n, b) => n + (st[b.q] || 0), 0);
+    const cur = Math.max(0, jb.findIndex((b) => !(st[b.q] > 0))) === -1 ? total - 1 : jb.findIndex((b) => !(st[b.q] > 0));
+    const off = (i) => Math.sin(i * Math.PI / 3) * 90;
+    let h = '<div class="snav"><a class="hbtn press" href="#/games" aria-label="' + T("ថយក្រោយ", "Back") + '">' + icon("chevLeft") + '</a><p class="t-headline grow center">' + T("ដំណើរព្រះគម្ពីរ", "Bible journey") + '</p><span style="width:44px"></span></div>' +
+      '<div class="jmap"><div class="card" style="padding:16px;display:flex;flex-direction:column;gap:10px;width:100%;max-width:520px"><div class="row"><span class="t-headline grow">' + T("បានបញ្ចប់ " + kh(finished) + " នៃ " + kh(total) + NB + "គម្ពីរ", finished + " of " + total + NB + "books done") +
+      '</span><span class="t-sub sec">' + T("ផ្កាយ " + kh(stars) + " នៃ " + kh(total * 3), stars + " of " + total * 3 + NB + "stars") + '</span></div><span class="track1"><i style="width:' + finished / total * 100 + '%;background:var(--correct)"></i></span><p class="t-foot sec">' +
+      T("ឆ្លើយត្រូវ ៥០% ដើម្បីបើកគម្ពីរបន្ទាប់។", "Get 50% right to open the next book.") + "</p></div>";
+    jb.forEach((b, i) => {
+      if (i === 0 || i === jb.findIndex((x) => BOOKS.indexOf(x) >= 39)) { const nt = i !== 0; h += '<div class="jsec" style="--c:' + (nt ? "var(--brand-color)" : "var(--teal)") + '"><i></i><span>' + (nt ? T("គម្ពីរសញ្ញាថ្មី", "New Testament") : T("គម្ពីរសញ្ញាចាស់", "Old Testament")) + "</span><i></i></div>"; }
+      const s = st[b.q] || 0, open = i === 0 || (st[jb[i - 1].q] || 0) > 0, color = BOOKS.indexOf(b) < 39 ? "var(--teal)" : "var(--brand-color)";
+      h += '<a class="jnode press" style="transform:translateX(' + off(i) + 'px)" ' + (open ? 'href="#/quiz/journey/' + b.c + '"' : 'href="#/journey" data-locked="1"') + ">" +
+        '<span class="jc' + (i === cur ? " cur" : "") + '" style="--c:' + color + '"><b style="background:' + (open ? color : "rgba(128,128,128,.18)") + '">' + (open ? kh(i + 1) : '<span class="sec">' + icon("lock") + "</span>") + "</b></span>" +
+        '<span class="jst">' + [0, 1, 2].map((k) => '<span style="color:' + (k < s ? "var(--gold)" : "rgba(128,128,128,.35)") + '">' + icon(k < s ? "star" : "starLine") + "</span>").join("") + "</span>" +
+        '<span class="t-cap1 sb one" style="color:' + (open ? "var(--label)" : "var(--secondary)") + '">' + esc(bookName(b)) + "</span></a>";
+      if (i < jb.length - 1) { const a = off(i), z = off(i + 1), dn = s > 0;
+        h += '<svg class="jcon" viewBox="0 0 300 44" width="300" height="44"><path d="M' + (150 + a) + " 10 L" + (150 + z) + ' 36" stroke="' + (dn ? "var(--correct)" : "rgba(128,128,128,.3)") + '" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 9" fill="none"/></svg>'; }
+    });
+    h += '<div class="center" style="padding-top:24px"><span style="color:var(--gold)">' + icon("flagChecker", "big") + '</span><p class="t-sub sb sec">' + T("ចប់ដំណើរ", "Finish") + "</p></div></div>";
+    page(h, null);
+    const node = $app.querySelectorAll(".jnode")[cur];
+    if (cur > 2 && node) node.scrollIntoView({ block: "center" });
+  }
+  document.addEventListener("click", (e) => { const l = e.target.closest("[data-locked]"); if (!l) return; e.preventDefault(); alert(T("កម្រិតនេះនៅចាក់សោ\nឆ្លើយត្រូវយ៉ាងហោចណាស់ ៥០% នៅកម្រិតមុន ដើម្បីបើកកម្រិតនេះ។", "This level is locked\nGet at least 50% right on the previous level to unlock this one.")); }, true);
+
+  // ---------- Quick challenges (ArcadeGame.swift) ----------
+  const ARC = {
+    survival: { km: "បីជីវិត", en: "Three lives", icon: "heart", color: "#E04D66", rules: [["heart", "var(--wrong)", "អ្នកមាន ៣ ជីវិត។ ឆ្លើយខុស ឬអស់ពេល បាត់មួយជីវិត", "You have 3 lives. A wrong answer or running out of time costs one"], ["clockFill", "var(--gold)", "មាន ១៥" + NB + "វិនាទីសម្រាប់សំណួរនីមួយៗ", "15" + NB + "seconds for each question"], ["arrowRight", "var(--correct)", "សំណួរពិបាកឡើងៗ ពេលអ្នកលេងយូរ", "Questions get harder as you go"]] },
+    speed: { km: "ល្បឿន ៦០" + NB + "វិនាទី", en: "60-second speed", icon: "stopwatch", color: "#F28C1F", rules: [["stopwatch", "var(--gold)", "មាន ៦០" + NB + "វិនាទីសម្រាប់ហ្គេមទាំងមូល", "60" + NB + "seconds for the whole game"], ["check", "var(--correct)", "ចុចចម្លើយ ហើយសំណួរបន្ទាប់មកភ្លាម", "Tap an answer and the next question comes at once"], ["flame", "#F28C1F", "ឆ្លើយត្រូវជាប់គ្នា បានពិន្ទុបន្ថែម", "Right answers in a row earn bonus points"]] },
+    ladder: { km: "ឡើងជណ្ដើរ", en: "Ladder climb", icon: "stairs", color: "#21949E", rules: [["stairs", "#21949E", "ឆ្លើយត្រូវ ដើម្បីឡើងមួយជាន់ ដល់ជាន់ទី ១៥", "Answer right to climb one step, up to step 15"], ["xCircle", "var(--wrong)", "ឆ្លើយខុសម្ដង ហ្គេមចប់", "One wrong answer ends the game"], ["half", "var(--brand-color)", "ជំនួយ៖ លុបចម្លើយខុស ២ និងរំលងសំណួរ (ម្ដងៗ)", "Helpers: remove 2 wrong answers and skip a question (once each)"]] },
+  };
+  const LADDER = [10, 20, 30, 50, 75, 100, 150, 200, 300, 400, 500, 650, 800, 900, 1000];
+  const FAMILIAR = new Set(["លោកុប្បត្តិ", "និក្ខមនំ", "យ៉ូស្វេ", "ពួកចៅហ្វាយ", "នាងរស់", "សាំយូអែល ទី១", "សាំយូអែល ទី២", "ដានីយ៉ែល", "យ៉ូណាស", "ទំនុកដំកើង", "ម៉ាថាយ", "ម៉ាកុស", "លូកា", "យ៉ូហាន", "កិច្ចការ"]);
+  const MIDDLE = new Set(["លេវីវិន័យ", "ជនគណនា", "ចោទិយកថា", "ពង្សាវតារក្សត្រ ទី១", "ពង្សាវតារក្សត្រ ទី២", "អេសធើរ", "យ៉ូប", "សុភាសិត", "អេសាយ", "យេរេមា", "រ៉ូម", "កូរិនថូស ទី១", "កាឡាទី", "អេភេសូរ", "ភីលីព", "ហេព្រើរ", "យ៉ាកុប", "ពេត្រុស ទី១", "យ៉ូហាន ទី១", "វិវរណៈ"]);
+  const difficulty = (q) => { let s = FAMILIAR.has(q.book) ? 0 : MIDDLE.has(q.book) ? 2 : 3; if ([...q.answer].length > 30) s++; if ([...q.question].length > 110) s++; return s <= 1 ? 0 : s <= 3 ? 1 : 2; };
+  let A = null, aTick = null;
+  const aStop = () => { if (aTick) { clearInterval(aTick); aTick = null; } };
+  function arcadeIntro(mode) {
+    const m = ARC[mode]; if (!m) { location.hash = "#/games"; return; }
+    const best = (stats.bestArcade || {})[mode] || 0;
+    page('<div class="stack" style="padding-top:8px"><div class="row"><a class="hbtn press" href="#/games" aria-label="' + T("បិទ", "Close") + '">' + icon("x") + "</a></div>" +
+      '<div class="center" style="display:flex;flex-direction:column;align-items:center;gap:12px">' + tileHTML(m.icon, m.color, 84) + '<h1 class="t-title1">' + esc(T(m.km, m.en)) + "</h1>" +
+      (best ? '<span class="cpill gold">' + icon("trophy") + T("ពិន្ទុខ្ពស់បំផុត " + khCount(best), "Best score " + best) + "</span>" : "") + "</div>" +
+      '<div class="card" style="padding:6px 16px">' + m.rules.map((r) => '<div class="row" style="gap:14px;min-height:56px"><span style="color:' + r[1] + '">' + icon(r[0], "big24") + '</span><span class="t-body">' + esc(T(r[2], r[3])) + "</span></div>").join("") + "</div>" +
+      '<button class="btn primary press" data-arc="start" data-mode="' + mode + '">' + icon("play") + T("ចាប់ផ្ដើម", "Start") + "</button></div>", null);
+  }
+  async function arcadeStart(mode) {
+    const all = await data("questions");
+    const pools = [[], [], []]; shuffle(all).forEach((q) => pools[difficulty(q)].push(q));
+    A = { mode, pools, score: 0, correct: 0, answered: 0, lives: 3, combo: 0, bestCombo: 0, step: 0, fifty: false, skip: false, n: 1, hist: [], left: mode === "speed" ? 60 : mode === "ladder" ? 30 : 15, done: false };
+    aNext(true);
+  }
+  function aTarget() { const a = A; return a.mode === "ladder" ? (a.step < 5 ? 0 : a.step < 10 ? 1 : 2) : a.mode === "survival" ? (a.answered < 8 ? 0 : a.answered < 20 ? 1 : 2) : (a.answered < 10 ? 0 : 1); }
+  function aDraw() { let l = aTarget(); for (let k = 0; k < 3; k++) { const q = A.pools[l].pop(); if (q) return q; l = (l + 1) % 3; } return null; }
+  function aNext(first) {
+    if (!first) A.n++;
+    A.q = aDraw(); if (!A.q) { A.done = true; return arcadeEnd(); }
+    A.choices = shuffle([qAnswer(A.q)].concat(qWrong(A.q))); A.sel = undefined; A.removed = [];
+    if (A.mode !== "speed") A.left = A.mode === "ladder" ? 30 : 15;
+    aShow(); aRun();
+  }
+  function aRun() {
+    aStop();
+    aTick = setInterval(() => {
+      A.left = Math.max(0, A.left - 0.1);
+      const el = document.getElementById("atimer"); if (el) { const tot = A.mode === "speed" ? 60 : A.mode === "ladder" ? 30 : 15; el.querySelector("i").style.width = A.left / tot * 100 + "%"; el.querySelector(".sec").textContent = kh(Math.ceil(A.left - 1e-9)); el.classList.toggle("low", A.left / tot <= 0.25); }
+      if (A.left <= 0) { aStop(); if (A.mode === "speed") { A.done = true; arcadeEnd(); } else if (A.sel === undefined) { A.sel = null; A.answered++; A.hist.push({ q: A.q, picked: null }); A.combo = 0; if (A.mode === "survival") A.lives--; aShow(); } }
+    }, 100);
+  }
+  function aShow() {
+    const m = ARC[A.mode], q = A.q, answered = A.sel !== undefined, right = qAnswer(q), letters = S.lang === "km" ? ["ក", "ខ", "គ", "ឃ"] : ["A", "B", "C", "D"];
+    const tot = A.mode === "speed" ? 60 : A.mode === "ladder" ? 30 : 15;
+    let status = "";
+    if (A.mode === "survival") status = '<div class="row" style="gap:4px;color:var(--wrong)">' + [0, 1, 2].map((k) => '<span style="opacity:' + (k < A.lives ? 1 : 0.25) + '">' + icon("heart") + "</span>").join("") + "</div>";
+    if (A.mode === "ladder") status = '<span class="t-sub sb sec">' + T("ជាន់ទី " + kh(A.step + 1) + " / ១៥ · " + khCount(LADDER[Math.min(A.step, 14)]) + " ពិន្ទុ", "Step " + (A.step + 1) + " of 15 · " + LADDER[Math.min(A.step, 14)] + " points") + "</span>";
+    page('<div class="qtop"><div class="bar1"><button class="hbtn press" data-arc="quit" aria-label="' + T("បិទ", "Close") + '">' + icon("x") + '</button><div class="mid"><p class="t-cap1 sec">' + esc(T(m.km, m.en)) + '</p><p class="t-sub sb num">' + T("សំណួរ " + kh(A.n), "Question " + A.n) + '</p></div><span class="score">' + icon("star") + khCount(A.score) + "</span></div>" +
+      '<div class="row" style="justify-content:space-between;min-height:24px">' + status + "</div>" +
+      '<div class="timer' + (A.left / tot <= 0.25 ? " low" : "") + '" id="atimer">' + icon("clock") + '<span class="track"><i style="width:' + A.left / tot * 100 + '%"></i></span><span class="sec">' + kh(Math.ceil(A.left)) + "</span></div></div>" +
+      '<div class="stack10' + (answered && A.mode !== "speed" ? " quiz-pad" : "") + '" style="gap:16px;padding-top:16px"><div class="qcard"><div class="refrow"><span class="refchip">' + icon("bookClosedLine") + esc(qRef(q)) + '</span></div><p class="q">' + esc(qText(q)) + "</p></div>" +
+      (A.mode === "ladder" && !answered ? '<div class="lifes"><button class="life press" data-arc="fifty"' + (A.fifty ? " disabled" : "") + ">" + icon(A.fifty ? "check" : "half") + T("៥០/៥០", "50/50") + '</button><button class="life press" data-arc="skip"' + (A.skip ? " disabled" : "") + ">" + icon(A.skip ? "check" : "arrowRight") + T("រំលង", "Skip") + "</button></div>" : "") +
+      '<div class="opts">' + A.choices.map((ch, k) => { let cls = "opt press", mk = "";
+        if (A.removed.includes(ch) && !answered) cls += " gone"; else if (answered) { if (ch === right) { cls += " right"; mk = icon("checkCircle"); } else if (ch === A.sel) { cls += " bad shake"; mk = icon("xCircle"); } else cls += " dim"; }
+        return '<button class="' + cls + '" data-arcans="' + k + '"' + (answered || A.removed.includes(ch) ? " disabled" : "") + '><span class="k">' + letters[k] + '</span><span class="tx">' + esc(ch) + '</span><span class="mk">' + mk + "</span></button>"; }).join("") + "</div></div>" +
+      (answered && A.mode !== "speed" ? (function () { const ok = A.sel === right, end = (A.mode === "survival" && A.lives <= 0) || (A.mode === "ladder" && (!ok || A.step === 15));
+        return '<div class="fb ' + (ok ? "ok" : "no") + '"><div class="in"><div class="head">' + icon(ok ? "checkCircle" : A.sel === null ? "clockFill" : "xCircle") + '<div class="grow"><p class="h1">' + (ok ? T("ត្រឹមត្រូវ", "Correct") : A.sel === null ? T("អស់ពេលហើយ", "Time’s up") : T("មិនត្រឹមត្រូវ", "Not quite")) + "</p>" +
+          (ok ? "" : '<p class="ans">' + T("ចម្លើយត្រឹមត្រូវ៖ ", "Correct answer: ") + esc(right) + "</p>") + '</div></div><button class="btn solid press" data-arc="next">' + (end ? T("មើលលទ្ធផល", "See results") : T("សំណួរបន្ទាប់", "Next question")) + "</button></div></div>"; })() : ""), null);
+  }
+  function aAnswer(k) {
+    if (A.sel !== undefined || A.done) return;
+    const ch = A.choices[k]; if (A.removed.includes(ch)) return;
+    A.sel = ch; A.answered++; A.hist.push({ q: A.q, picked: ch });
+    const ok = ch === qAnswer(A.q);
+    if (ok) { A.correct++; A.combo++; A.bestCombo = Math.max(A.bestCombo, A.combo); if (A.mode === "survival") A.score++; else if (A.mode === "speed") A.score += 10 + Math.min(A.combo - 1, 5) * 2; else { A.score = LADDER[A.step]; A.step++; } }
+    else { A.combo = 0; if (A.mode === "survival") A.lives--; }
+    if (navigator.vibrate) navigator.vibrate(ok ? 12 : [20, 40, 20]);
+    if (A.mode === "speed") { aShow(); setTimeout(() => { if (A && !A.done) aNext(); }, 450); }
+    else { aStop(); aShow(); }
+  }
+  function aContinue() {
+    const ok = A.sel === qAnswer(A.q);
+    if ((A.mode === "survival" && A.lives <= 0) || (A.mode === "ladder" && (!ok || A.step === 15))) { A.done = true; return arcadeEnd(); }
+    aNext();
+  }
+  function arcadeEnd() {
+    aStop();
+    const m = ARC[A.mode], best = stats.bestArcade || (stats.bestArcade = {}), isBest = A.score > (best[A.mode] || 0);
+    if (isBest) best[A.mode] = A.score;
+    stats.answered += A.answered; stats.correct += A.correct; saveStats();
+    const won = A.mode === "ladder" && A.step === 15;
+    page('<div class="stack" style="padding-top:12px"><div class="card res">' + tileHTML(m.icon, m.color, 64) + '<p class="t-sub sb sec">' + esc(T(m.km, m.en)) + '</p><p style="font-size:48px;font-weight:700" class="num">' + khCount(A.score) + "</p>" +
+      '<h1 class="t-title2">' + (won ? T("អ្នកឡើងដល់កំពូល!", "You reached the top!") : isBest && A.score > 0 ? T("ពិន្ទុខ្ពស់បំផុតថ្មី!", "New best score!") : T("ហ្គេមចប់", "Game over")) + "</h1>" +
+      '<p class="t-body sec">' + T("ឆ្លើយត្រូវ " + kh(A.correct) + " ក្នុងចំណោម " + kh(A.answered) + NB + "សំណួរ", A.correct + " of " + A.answered + " right") + "</p>" +
+      (A.bestCombo >= 3 ? '<span class="cpill blue">' + icon("bolt") + T("ត្រូវជាប់គ្នា " + kh(A.bestCombo) + NB + "សំណួរ", A.bestCombo + " right in a row") + "</span>" : "") +
+      '<span class="cpill gold">' + icon("trophy") + T("ពិន្ទុខ្ពស់បំផុត " + khCount(best[A.mode] || 0), "Best " + (best[A.mode] || 0)) + "</span></div>" +
+      '<div class="stack12"><button class="btn primary press" data-arc="start" data-mode="' + A.mode + '">' + icon("ccw") + T("លេងម្ដងទៀត", "Play again") + '</button><a class="btn secondary press" href="#/games">' + icon("gamepad") + T("ហ្គេមព្រះគម្ពីរ", "Bible games") + "</a></div></div>", null);
+  }
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-arc],[data-arcans]"); if (!b) return;
+    if (b.dataset.arcans != null) { if (!b.disabled) aAnswer(Number(b.dataset.arcans)); return; }
+    const a = b.dataset.arc;
+    if (a === "start") arcadeStart(b.dataset.mode);
+    else if (a === "next") aContinue();
+    else if (a === "quit") { if (confirm(T("ចាកចេញពីហ្គេមនេះ?", "Quit this game?"))) { aStop(); A = null; location.hash = "#/games"; } }
+    else if (a === "fifty" && !A.fifty) { A.fifty = true; A.removed = shuffle(A.choices.filter((c) => c !== qAnswer(A.q))).slice(0, 2); aShow(); }
+    else if (a === "skip" && !A.skip) { A.skip = true; aStop(); const q = aDraw(); if (q) { A.q = q; A.choices = shuffle([qAnswer(q)].concat(qWrong(q))); A.removed = []; A.left = 30; } aShow(); aRun(); }
+  });
+
   // ---------- Me ----------
   function me() {
     const answered = stats.answered, acc = answered ? Math.round(stats.correct / answered * 100) : 0;
@@ -1162,6 +1336,7 @@
   async function route() {
     const p = (location.hash || "#/home").replace(/^#\/?/, "").split("/");
     if (p[0] !== "quiz") stopTimer();
+    aStop();
     stopScenes();
     if (p[0] !== "story") READING = null;
     try {
@@ -1175,11 +1350,15 @@
         case "learn":
           if (p[1] === "books") return quizBooks(p[2]);
           if (p[1] === "stories") return storyLibrary();
-          if (p[1] === "games" || p[1] === "words") return iphoneOnly(p[1]);
+          if (p[1] === "games") return gamesHub();
+          if (p[1] === "words") return iphoneOnly(p[1]);
           return learn(p[1]);
         case "quiz": return startQuiz(p[1] || "quick", p[2]);
         case "stories": return storyLibrary();
         case "plan": return planDetail(p[1]);
+        case "games": return gamesHub();
+        case "journey": return journeyMap();
+        case "arcade": return arcadeIntro(p[1]);
         case "story": return storyReader(p[1], p[2]);
         case "me": return me();
         case "versepic": return versePicDetail();
