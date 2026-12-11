@@ -1125,7 +1125,7 @@
         '<div class="row t-sub sb num"><span class="grow row" style="gap:6px">' + icon("flag") + T(kh(done) + " នៃ " + kh(jb.length) + " កម្រិត", done + " of " + jb.length + NB + "levels") + '</span><span class="row" style="gap:6px">' + icon("star") + T(kh(stars) + " នៃ " + kh(jb.length * 3), stars + " of " + jb.length * 3) + "</span></div></a>" +
       '<h2 class="st" style="padding-top:10px">' + T("ហ្គេម", "Games") + '</h2><div class="gcols">' +
         row("#/balloons", "balloon", "#E65261", T("ប៉េងប៉ោងព្រះគម្ពីរ", "Bible balloons"), T("ចុចប៉េងប៉ោងចម្លើយត្រូវ មុនវាហោះបាត់", "Pop the right answer before it floats away"), 0) +
-        row("#/iphone/games", "run", "#E86A1A", T("រត់ប្រណាំងជំនឿ", "Faith Run"), T("ហ្គេម 3D" + NB + "· រត់ លោត ឆ្លើយសំណួរ", "3D game" + NB + "· Run, jump, answer"), 0) +
+        row("#/runner", "run", "#E86A1A", T("រត់ប្រណាំងជំនឿ", "Faith Run"), T("ហ្គេម 3D" + NB + "· រត់ លោត ឆ្លើយសំណួរ", "3D game" + NB + "· Run, jump, answer"), 0) +
         row("#/iphone/games", "stack", "#3E8E5E", T("កោះប្លុក", "Block Island"), T("ហ្គេម 3D សម្រាប់គ្រប់វ័យ៖ កម្រិត ១៦ មេដាយ និងស្លាកសញ្ញា", "3D Bible game for all ages: 16" + NB + "levels and medals"), 0) + "</div>" +
       '<h2 class="st" style="padding-top:10px">' + T("សំណួររហ័ស", "Quick challenges") + '</h2><div class="gcols">' +
         row("#/arcade/survival", "heart", "#E04D66", T("បីជីវិត", "Three lives"), T("ឆ្លើយខុស បាត់មួយជីវិត", "Lose a life for each wrong answer"), best.survival || 0) +
@@ -2673,6 +2673,114 @@
     }
   });
 
+  // ---------- Faith Run (RunnerGame.swift as a 2D web game: 3 lanes, jump, slide, answer gates) ----------
+  const RZ = () => [[T("វាលរហោស្ថាន", "Wilderness"), "#5FA6EE", "#FADDAA", "#D2A266", "#BBA38A", "#AE957C"], [T("ក្រុងយេរូសាឡិម", "Jerusalem"), "#7DBCF4", "#F4E8D2", "#CDB892", "#CBBBA2", "#BDAA8F"],
+    [T("ភ្នំដើមអូលីវ", "Mount of Olives"), "#E9785A", "#F8CF94", "#7FA65C", "#B49878", "#A78A6A"], [T("យប់ផ្កាយ", "Starry night"), "#081038", "#3A3478", "#34423A", "#6A6478", "#5E586C"]];
+  let RUN = null;
+  async function runnerIntro() {
+    const best = stats.bestRunner || 0, bestM = stats.bestRunnerM || 0;
+    page('<div class="stack12">' + finBack("#/games", T("រត់ប្រណាំងជំនឿ", "Faith Run")) +
+      '<div class="runhero"><p class="t-title2 b">' + T("រត់ប្រណាំងជំនឿ", "Faith Run") + '</p><p class="t-sub" style="opacity:.9">' + T("រត់ លោត ឱនរអិល ហើយរត់ចូលទ្វារចម្លើយត្រូវ", "Run, jump and slide through the right answer gate") + '</p><p class="t-cap1" style="opacity:.8">' + T("ចូរយើងរត់ក្នុងការប្រណាំង ដែលនៅមុខយើង" + NB + "· ហេព្រើរ" + NB + "១២:១", "Let us run the race set before us" + NB + "· Hebrews" + NB + "12:1") + "</p></div>" +
+      '<div class="card stats3" style="color:var(--label)"><div><b>' + icon("trophy") + kh(best) + "</b><span>" + T("ពិន្ទុខ្ពស់បំផុត", "High score") + "</span></div><i></i><div><b>" + icon("run") + kh(bestM) + "</b><span>" + T("ម៉ែត្រឆ្ងាយបំផុត", "Best distance (m)") + "</span></div><i></i><div><b>" + icon("scroll") + kh(stats.runScrolls || 0) + "</b><span>" + T("ក្រាំងដែលបានទទួល", "Scrolls earned") + "</span></div></div>" +
+      '<button class="btn primary press" data-run="start">' + icon("play") + T("ចាប់ផ្ដើមរត់", "Start run") + "</button>" +
+      '<div class="card shcard"><p class="t-headline">' + T("របៀបលេង", "How to play") + "</p>" +
+      [["walk", T("ប្ដូរផ្លូវ ដើម្បីគេចជញ្ជាំង និងរទេះ", "Change lanes to dodge walls and carts"), T("← → ឬអូសឆ្វេង/ស្ដាំ", "← → or swipe left/right")], ["stairs", T("លោតរំលងថ្ម និងក្អម", "Jump over rocks and jars"), T("↑ ឬអូសឡើង", "↑ or swipe up")], ["chevDown", T("ឱនរអិលក្រោមធ្នឹម", "Slide under beams"), T("↓ ឬអូសចុះ", "↓ or swipe down")], ["flagChecker", T("រត់ចូលទ្វារដែលមានចម្លើយត្រឹមត្រូវ ពិន្ទុនឹងគុណឡើង", "Run through the gate with the right answer to raise your multiplier"), ""]]
+        .map(([ic, a, b]) => '<div class="row" style="gap:12px">' + tileHTML(ic, "#E86A1A", 36) + '<span class="grow"><span class="t-sub b" style="display:block">' + a + '</span><span class="t-cap1 sec">' + b + "</span></span></div>").join("") +
+      '<p class="t-cap1 sec">' + T("រត់កាត់វាលរហោស្ថាន ក្រុងយេរូសាឡិម ភ្នំដើមអូលីវ និងយប់ផ្កាយ។", "Run through the wilderness, Jerusalem, the Mount of Olives and the starry night.") + "</p></div></div>", null);
+  }
+  async function runnerStart() {
+    const qs = (await data("questions")).filter((q) => { const a = S.lang === "en" ? q.a_en : q.answer, w = S.lang === "en" ? q.w_en : q.wrong; return a && w && w.length >= 2 && a.length <= 22 && w.every((x) => x.length <= 22); });
+    document.body.classList.add("no-tabs");
+    $app.innerHTML = '<div class="runwrap"><canvas id="runcv"></canvas><div class="runhud"><button class="hbtn" data-run="pause" aria-label="' + T("ផ្អាក", "Pause") + '">' + icon("pause") + '</button><span class="runpill" id="runlives"></span><span class="grow"></span><span class="runpill" id="runmult"></span><span class="runpill" id="runscore"></span></div><div class="runq" id="runq" hidden></div><div class="runover" id="runover" hidden></div></div>';
+    const cv = document.getElementById("runcv"), g = cv.getContext("2d");
+    RUN = { t0: performance.now(), last: performance.now(), dist: 0, speed: 14, lane: 1, laneX: 1, jump: 0, slide: 0, lives: 3, mult: 1, scrolls: 0, score: 0, obs: [], nextObs: 30, nextGate: 120, gate: null, qs, paused: false, over: false, hitFlash: 0, missed: [], rightGates: 0 };
+    const fit = () => { const r = cv.getBoundingClientRect(), d = Math.min(2, window.devicePixelRatio || 1); cv.width = r.width * d; cv.height = r.height * d; g.setTransform(d, 0, 0, d, 0, 0); };
+    fit(); window.addEventListener("resize", fit);
+    const key = (e) => { if (!RUN || RUN.over) return; const k = e.key; if (k === "ArrowLeft") RUN.lane = Math.max(0, RUN.lane - 1); else if (k === "ArrowRight") RUN.lane = Math.min(2, RUN.lane + 1); else if ((k === "ArrowUp" || k === " ") && RUN.jump <= 0 && RUN.slide <= 0) RUN.jump = 0.7; else if (k === "ArrowDown" && RUN.jump <= 0) RUN.slide = 0.7; else if (k === "Escape" || k === "p") RUN.paused = !RUN.paused; else return; e.preventDefault(); };
+    document.addEventListener("keydown", key);
+    let sx = 0, sy = 0; cv.addEventListener("touchstart", (e) => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+    cv.addEventListener("touchend", (e) => { const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return; if (Math.abs(dx) > Math.abs(dy)) key({ key: dx < 0 ? "ArrowLeft" : "ArrowRight", preventDefault() {} }); else key({ key: dy < 0 ? "ArrowUp" : "ArrowDown", preventDefault() {} }); }, { passive: true });
+    const run = RUN;
+    if (location.hostname === "localhost") window.__runTest = (sec) => { for (let i = 0; i < sec * 20; i++) if (!run.over) runStep(run, 0.05); };
+    const loop = (now) => {
+      if (RUN !== run || !document.getElementById("runcv")) { document.removeEventListener("keydown", key); window.removeEventListener("resize", fit); return; }
+      const dt = Math.max(0, Math.min(0.05, (now - run.last) / 1000)); run.last = now;
+      if (!run.paused && !run.over) runStep(run, dt);
+      runDraw(g, cv.clientWidth, cv.clientHeight, run, now);
+      requestAnimationFrame(loop);
+    };
+    requestAnimationFrame(loop);
+  }
+  function runStep(r, dt) {
+    r.speed = Math.min(34, 14 + r.dist / 120); r.dist += r.speed * dt; r.laneX += (r.lane - r.laneX) * Math.min(1, dt * 14);
+    if (r.jump > 0) r.jump -= dt; if (r.slide > 0) r.slide -= dt; if (r.hitFlash > 0) r.hitFlash -= dt;
+    r.score += r.speed * dt * r.mult * 0.5;
+    if (r.dist > r.nextObs && !r.gate) { const kinds = ["wall", "cart", "rock", "jar", "beam", "scroll", "scroll"], k = rpick(kinds), lane = rint(0, 2);
+      if (k === "scroll") for (let i = 0; i < 5; i++) r.obs.push({ k, lane, z: r.dist + 60 + i * 4 }); else { r.obs.push({ k, lane, z: r.dist + 60 }); if (Math.random() < 0.35) r.obs.push({ k: "scroll", lane: (lane + rint(1, 2)) % 3, z: r.dist + 60 }); }
+      r.nextObs = r.dist + Math.max(9, 22 - r.dist / 200) + Math.random() * 10; }
+    if (r.dist > r.nextGate && !r.gate && r.qs.length) { const q = rpick(r.qs), a = S.lang === "en" ? q.a_en : q.answer, w = shuf((S.lang === "en" ? q.w_en : q.wrong).slice()).slice(0, 2), opts = shuf([a].concat(w));
+      r.gate = { z: r.dist + 110, opts, right: opts.indexOf(a), q }; const box = document.getElementById("runq"); box.hidden = false; box.innerHTML = '<span class="t-cap1 b" style="opacity:.8">' + T("ឆ្លើយត្រូវ ដើម្បីបន្តរត់", "Answer correctly to keep running") + '</span><span class="runqt">' + esc(S.lang === "en" && q.q_en ? q.q_en : q.question) + '</span><span class="runopts">' + opts.map((o, i) => '<b style="background:' + ["#2957BD", "#8C5933", "#218C66"][i] + '">' + esc(o) + "</b>").join("") + "</span>"; }
+    for (const o of r.obs) { if (o.done || o.z - r.dist > 1.2 || o.z - r.dist < -1) continue; if (o.lane !== Math.round(r.laneX)) continue; o.done = true;
+      if (o.k === "scroll") { r.scrolls++; r.score += 10 * r.mult; continue; }
+      if ((o.k === "rock" || o.k === "jar") && r.jump > 0.12) continue; if (o.k === "beam" && r.slide > 0.05) continue; runHit(r); }
+    r.obs = r.obs.filter((o) => o.z > r.dist - 5);
+    if (r.gate && r.gate.z - r.dist < 0.5) { const lane = Math.round(r.laneX), ok = lane === r.gate.right; if (ok) { r.mult++; r.rightGates++; r.score += 100 * r.mult; } else { r.missed.push({ q: r.gate.q, a: r.gate.opts[r.gate.right] }); runHit(r); }
+      document.getElementById("runq").hidden = true; r.gate = null; r.nextGate = r.dist + 160; r.nextObs = r.dist + 20; }
+    const L = document.getElementById("runlives"), M = document.getElementById("runmult"), Sc = document.getElementById("runscore");
+    if (L) { L.textContent = "♥".repeat(r.lives) + "♡".repeat(Math.max(0, 3 - r.lives)); M.textContent = "x" + kh(r.mult); Sc.textContent = kh(Math.floor(r.score)) + " · " + T(kh(Math.floor(r.dist)) + " ម", Math.floor(r.dist) + " m"); }
+  }
+  function runHit(r) { r.lives--; r.hitFlash = 0.4; r.mult = Math.max(1, r.mult - 1); if (r.lives <= 0) endRun(r); }
+  function endRun(r) {
+    r.over = true; const sc = Math.floor(r.score), m = Math.floor(r.dist), newBest = sc > (stats.bestRunner || 0);
+    stats.bestRunner = Math.max(stats.bestRunner || 0, sc); stats.bestRunnerM = Math.max(stats.bestRunnerM || 0, m); stats.runScrolls = (stats.runScrolls || 0) + r.scrolls; saveStats();
+    const o = document.getElementById("runover"); o.hidden = false; document.getElementById("runq").hidden = true;
+    o.innerHTML = '<div class="card shcard" style="max-width:420px;width:100%"><p class="t-title2 b center">' + (newBest ? T("ពិន្ទុខ្ពស់ថ្មី", "New high score") : T("ចប់ការរត់", "Run over")) + '</p><div class="stats3" style="color:var(--label)"><div><b>' + kh(sc) + "</b><span>" + T("ពិន្ទុ", "Points") + "</span></div><i></i><div><b>" + kh(m) + "</b><span>" + T("ម៉ែត្រ", "Metres") + "</span></div><i></i><div><b>" + kh(r.scrolls) + "</b><span>" + T("ក្រាំង", "Scrolls") + "</span></div></div>" +
+      (r.missed.length ? '<p class="t-cap1 b sec">' + T("សំណួរដែលខុស", "Questions you missed") + "</p>" + r.missed.slice(-3).map((x) => '<p class="t-cap1">' + esc(S.lang === "en" && x.q.q_en ? x.q.q_en : x.q.question) + '<br><b style="color:var(--correct)">' + T("ចម្លើយ៖ ", "Answer: ") + esc(x.a) + "</b></p>").join("") : "") +
+      '<button class="btn primary press" data-run="start">' + T("លេងម្ដងទៀត", "Play again") + '</button><a class="btn secondary press" href="#/runner">' + T("បិទ", "Close") + "</a></div>";
+  }
+  function runDraw(g, W, H, r, now) {
+    const zi = ((Math.floor(Math.max(0, r.dist) / 600) % 4) + 4) % 4, Z = RZ()[zi], hy = H * 0.38, night = zi === 3;
+    let sk = g.createLinearGradient(0, 0, 0, hy); sk.addColorStop(0, Z[1]); sk.addColorStop(1, Z[2]); g.fillStyle = sk; g.fillRect(0, 0, W, hy);
+    if (night) { g.fillStyle = "#fff"; for (let i = 0; i < 40; i++) { const x = (i * 97.3) % W, y = (i * 53.7) % (hy * 0.9); g.globalAlpha = 0.5 + 0.5 * Math.sin(now / 500 + i); g.fillRect(x, y, 2, 2); } g.globalAlpha = 1; }
+    else { g.fillStyle = "rgba(255,255,255,.85)"; g.beginPath(); g.arc(W * 0.8, hy * 0.35, 26, 0, 7); g.fill(); }
+    g.fillStyle = Z[3]; g.fillRect(0, hy, W, H - hy);
+    const proj = (lane, dz) => { const s = 1 / (1 + dz / 18), cx = W / 2, rw = W * 0.9; return { x: cx + (lane - 1) * (rw / 3) * s, y: hy + (H - hy) * s * 0.95, s }; };
+    const near = proj(1, -2), far = proj(1, 400), roadW = (s) => W * 0.9 * s;
+    g.fillStyle = Z[4]; g.beginPath(); g.moveTo(W / 2 - roadW(near.s) / 2, H); g.lineTo(W / 2 + roadW(near.s) / 2, H); g.lineTo(W / 2 + 2, hy); g.lineTo(W / 2 - 2, hy); g.fill();
+    for (let i = 0; i < 40; i++) { const z0 = Math.floor(r.dist / 6) * 6 + i * 6 - r.dist; if (i % 2) continue; const a = proj(1, z0), b = proj(1, z0 + 6); g.fillStyle = Z[5]; g.beginPath(); g.moveTo(W / 2 - roadW(a.s) / 2, a.y); g.lineTo(W / 2 + roadW(a.s) / 2, a.y); g.lineTo(W / 2 + roadW(b.s) / 2, b.y); g.lineTo(W / 2 - roadW(b.s) / 2, b.y); g.fill(); }
+    g.strokeStyle = "rgba(255,255,255,.35)"; g.lineWidth = 2; [-0.5, 0.5].forEach((o) => { g.beginPath(); g.moveTo(W / 2 + o * roadW(near.s) / 3, H); g.lineTo(W / 2, hy); g.stroke(); });
+    const items = r.obs.filter((o) => !o.done || o.k !== "scroll").map((o) => ({ ...o, dz: o.z - r.dist })).filter((o) => o.dz > -2 && o.dz < 140).sort((a, b) => b.dz - a.dz);
+    const drawGate = () => { if (!r.gate) return; const dz = r.gate.z - r.dist; if (dz > 140) return; r.gate.opts.forEach((t, i) => { const p = proj(i, dz), lw = (W * 0.9 / 3) * p.s, w = lw * 0.94, sh = lw * 0.62, top = p.y - lw * 1.35;
+      g.fillStyle = "rgba(0,0,0,.28)"; g.fillRect(p.x - w / 2 + lw * 0.04, top + sh, lw * 0.05, p.y - top - sh); g.fillRect(p.x + w / 2 - lw * 0.09, top + sh, lw * 0.05, p.y - top - sh);
+      g.fillStyle = ["#2957BD", "#8C5933", "#218C66"][i]; g.beginPath(); g.roundRect ? g.roundRect(p.x - w / 2, top, w, sh, lw * 0.08) : g.rect(p.x - w / 2, top, w, sh); g.fill();
+      const fs = Math.max(8, Math.min(lw * 0.15, 30)); g.fillStyle = "#fff"; g.font = "700 " + fs + "px KohSantepheap, system-ui, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
+      const words = t.length > 11 ? [t.slice(0, Math.ceil(t.length / 2)), t.slice(Math.ceil(t.length / 2))] : [t]; words.forEach((wd, k) => g.fillText(wd, p.x, top + sh / 2 + (k - (words.length - 1) / 2) * fs * 1.25, w * 0.92)); }); };
+    let gateDrawn = false;
+    for (const o of items) { if (r.gate && !gateDrawn && o.dz < r.gate.z - r.dist) { drawGate(); gateDrawn = true; } const p = proj(o.lane, o.dz), u = (W * 0.9 / 3) * p.s * 0.7;
+      if (o.k === "scroll") { g.fillStyle = "#F2D38A"; g.fillRect(p.x - u * 0.25, p.y - u * 0.9, u * 0.5, u * 0.35); g.fillStyle = "#B8862E"; g.fillRect(p.x - u * 0.3, p.y - u * 0.92, u * 0.08, u * 0.4); g.fillRect(p.x + u * 0.22, p.y - u * 0.92, u * 0.08, u * 0.4); }
+      else if (o.k === "wall") { g.fillStyle = "#A68A6A"; g.fillRect(p.x - u / 2, p.y - u * 1.1, u, u * 1.1); g.strokeStyle = "#7E6448"; g.lineWidth = 2 * p.s; for (let j = 1; j < 4; j++) { g.beginPath(); g.moveTo(p.x - u / 2, p.y - u * 0.275 * j); g.lineTo(p.x + u / 2, p.y - u * 0.275 * j); g.stroke(); } }
+      else if (o.k === "cart") { g.fillStyle = "#8C5933"; g.fillRect(p.x - u / 2, p.y - u * 0.8, u, u * 0.5); g.fillStyle = "#3A2A1A"; g.beginPath(); g.arc(p.x - u * 0.28, p.y - u * 0.18, u * 0.16, 0, 7); g.arc(p.x + u * 0.28, p.y - u * 0.18, u * 0.16, 0, 7); g.fill(); }
+      else if (o.k === "rock") { g.fillStyle = "#8A8A8A"; g.beginPath(); g.ellipse(p.x, p.y - u * 0.18, u * 0.4, u * 0.22, 0, 0, 7); g.fill(); }
+      else if (o.k === "jar") { g.fillStyle = "#C0663A"; g.beginPath(); g.ellipse(p.x, p.y - u * 0.25, u * 0.22, u * 0.28, 0, 0, 7); g.fill(); g.fillRect(p.x - u * 0.08, p.y - u * 0.6, u * 0.16, u * 0.14); }
+      else if (o.k === "beam") { g.fillStyle = "#6B4426"; g.fillRect(p.x - u * 0.55, p.y - u * 1.05, u * 1.1, u * 0.2); g.fillRect(p.x - u * 0.55, p.y - u * 1.05, u * 0.1, u * 1.05); g.fillRect(p.x + u * 0.45, p.y - u * 1.05, u * 0.1, u * 1.05); } }
+    if (!gateDrawn) drawGate();
+    const pl = proj(r.laneX, 0), u = (W * 0.9 / 3) * pl.s * 0.55, jy = r.jump > 0 ? Math.sin((1 - r.jump / 0.7) * Math.PI) * u * 1.3 : 0, sl = r.slide > 0, legs = Math.sin(now / 70) * u * 0.18;
+    g.save(); g.translate(pl.x, pl.y - jy); if (r.hitFlash > 0 && Math.floor(now / 60) % 2) g.globalAlpha = 0.4;
+    g.fillStyle = "rgba(0,0,0,.2)"; g.beginPath(); g.ellipse(0, jy, u * 0.4, u * 0.1, 0, 0, 7); g.fill();
+    if (sl) { g.fillStyle = "#2E6CC8"; g.fillRect(-u * 0.5, -u * 0.4, u, u * 0.35); g.fillStyle = "#F1EBDD"; g.beginPath(); g.arc(u * 0.55, -u * 0.3, u * 0.17, 0, 7); g.fill(); }
+    else { g.strokeStyle = "#7A5236"; g.lineWidth = u * 0.12; g.lineCap = "round"; g.beginPath(); g.moveTo(-u * 0.1, -u * 0.35); g.lineTo(-u * 0.1 + legs, 0); g.moveTo(u * 0.1, -u * 0.35); g.lineTo(u * 0.1 - legs, 0); g.stroke();
+      g.fillStyle = "#2E6CC8"; g.beginPath(); g.moveTo(-u * 0.3, -u * 0.3); g.lineTo(u * 0.3, -u * 0.3); g.lineTo(u * 0.22, -u * 1.05); g.lineTo(-u * 0.22, -u * 1.05); g.fill(); g.fillStyle = "#E8B23A"; g.fillRect(-u * 0.26, -u * 0.62, u * 0.52, u * 0.08);
+      g.fillStyle = "#C48A5E"; g.beginPath(); g.arc(0, -u * 1.22, u * 0.19, 0, 7); g.fill(); g.fillStyle = "#F1EBDD"; g.beginPath(); g.arc(0, -u * 1.27, u * 0.2, Math.PI, 0); g.fill(); g.fillRect(-u * 0.2, -u * 1.28, u * 0.08, u * 0.3); }
+    g.restore();
+    g.fillStyle = "rgba(0,0,0,.35)"; g.font = "600 13px KohSantepheap, system-ui, sans-serif"; g.textAlign = "left"; g.fillText(Z[0], 12, H - 14);
+    if (r.paused && !r.over) { g.fillStyle = "rgba(0,0,0,.45)"; g.fillRect(0, 0, W, H); g.fillStyle = "#fff"; g.font = "700 28px KohSantepheap, system-ui, sans-serif"; g.textAlign = "center"; g.fillText(T("ផ្អាក", "Paused"), W / 2, H / 2); }
+  }
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-run]"); if (!b) return;
+    if (b.dataset.run === "start") { if (location.hash !== "#/runner/play") location.hash = "#/runner/play"; else runnerStart(); }
+    if (b.dataset.run === "pause" && RUN) RUN.paused = !RUN.paused;
+  });
+
   // ---------- Me ----------
   function me() {
     const answered = stats.answered, acc = answered ? Math.round(stats.correct / answered * 100) : 0;
@@ -2767,6 +2875,7 @@
     document.body.classList.remove("gate");
     const p = (location.hash || "#/home").replace(/^#\/?/, "").split("/");
     if (p[0] !== "quiz") stopTimer();
+    if (!(p[0] === "runner" && p[1] === "play")) RUN = null;
     aStop();
     stopScenes();
     closeSheet();
@@ -2825,6 +2934,7 @@
         case "family": return familyRoute(p);
         case "audio": return audioPage();
         case "pdfs": return pdfsPage();
+        case "runner": return p[1] === "play" ? runnerStart() : runnerIntro();
         case "maths": return p[1] ? mathPlay(p[1]) : mathMap();
         case "pdf": return pdfReader(p[1], p[2]);
         case "sermon": return sermonEdit(p[1]);

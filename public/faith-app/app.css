@@ -791,3 +791,18 @@ body.gate { padding-top: 0 !important; }
 :focus-visible { outline: 3px solid var(--brand-color); outline-offset: 2px; border-radius: 8px; }
 #app:focus { outline: none; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }
+/* Faith Run */
+.runhero { background: linear-gradient(135deg, #E86A1A, #C0453A); color: #fff; border-radius: 20px; padding: 20px; display: flex; flex-direction: column; gap: 6px; }
+.runwrap { position: fixed; inset: 0; background: #000; z-index: 50; touch-action: none; }
+.runwrap canvas { width: 100%; height: 100%; display: block; }
+.runhud { position: absolute; left: 0; right: 0; top: calc(env(safe-area-inset-top) + 10px); display: flex; gap: 8px; align-items: center; padding: 0 12px; }
+.runpill { background: rgba(0,0,0,.45); color: #fff; border-radius: 999px; padding: 6px 12px; font-weight: 700; font-size: 15px; font-variant-numeric: tabular-nums; }
+.runq { position: absolute; left: 12px; right: 12px; top: calc(env(safe-area-inset-top) + 62px); margin: 0 auto; max-width: 620px; background: rgba(255,255,255,.94); color: #1c1c1e; border-radius: 16px; padding: 10px 14px; display: flex; flex-direction: column; gap: 2px; }
+.runq[hidden], .runover[hidden] { display: none; }
+.runqt { font-size: 16px; font-weight: 600; line-height: 1.5; }
+.runover { position: absolute; inset: 0; background: rgba(0,0,0,.5); display: flex; align-items: center; justify-content: center; padding: 16px; overflow: auto; }
+.runhud { flex-wrap: wrap; }
+.runhud .runpill { font-size: 14px; padding: 5px 10px; }
+@media (max-width: 420px) { .runhud .grow { flex-basis: 100%; height: 0; order: 3; } .runhud #runmult, .runhud #runscore { order: 4; } }
+.runopts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 6px; }
+.runopts b { color: #fff; border-radius: 8px; padding: 6px 4px; font-size: 13px; text-align: center; line-height: 1.35; }
