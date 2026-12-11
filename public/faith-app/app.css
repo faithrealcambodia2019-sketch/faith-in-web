@@ -510,3 +510,9 @@ svg.i.star32 { width: 32px; height: 32px; }
 .jcon { display: block; }
 
 svg.i.big24 { width: 24px; height: 24px; }
+
+/* Words */
+.wrow { min-height: 64px; padding-top: 8px; padding-bottom: 8px; }
+.wthumb { width: 48px; height: 48px; border-radius: 12px; overflow: hidden; flex: none; display: block; }
+.playpill { padding: 0 16px; min-height: 36px; display: inline-flex; align-items: center; border-radius: 18px; background: var(--brand-solid); color: #fff; font-size: 15px; font-weight: 600; }
+.word .pic canvas.scene { background: transparent; }

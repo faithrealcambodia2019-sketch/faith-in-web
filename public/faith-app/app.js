@@ -511,6 +511,8 @@
         '<div class="stack12">' + sectionTitle(T("រឿង និងហ្គេម", "Stories and games")) + '<div class="group" style="--div:72px">' +
           entryRow("#/stories", "bookPages", "var(--teal)", T("រឿងព្រះគម្ពីរ", "Bible stories"), T(kh(150) + NB + "រឿង មានរូបភាព", "150 picture stories")) +
           entryRow("#/games", "gamepad", "var(--brand-color)", T("ហ្គេមព្រះគម្ពីរ", "Bible games"), T("ដំណើរព្រះគម្ពីរ ប៉េងប៉ោង រត់ប្រណាំងជំនឿ" + NB + "និងច្រើនទៀត", "Journey, balloons, Faith Run and more")) + "</div></div>";
+    } else if (g === 1) {
+      body = wordsGroup();
     } else {
       const what = [null, [T("ពាក្យ និងភាសា", "Words and languages"), "globe", "var(--teal)"], [T("កុមារ", "Children"), "gradcap", "var(--brand-color)"], [T("ក្រុមជំនុំ", "Church"), "people", "var(--navy)"]][g];
       body = soon(what[1], what[2], T("ឆាប់ៗនេះនៅលើវេប", "Coming to the web soon"), T("ផ្នែក «" + what[0] + "» មាននៅក្នុងកម្មវិធី iPhone ហើយនឹងមកលើវេបសាយបន្តិចម្ដងៗ។", "“" + what[0] + "” is in the iPhone app and comes to the website step by step."));
@@ -1250,6 +1252,137 @@
     else if (a === "skip" && !A.skip) { A.skip = true; aStop(); const q = aDraw(); if (q) { A.q = q; A.choices = shuffle([qAnswer(q)].concat(qWrong(q))); A.removed = []; A.left = 30; } aShow(); aRun(); }
   });
 
+  // ---------- Words (KhmerBibleWords.swift, KBWordQuiz) ----------
+  let WORDS = null, NAMES = null;
+  const loadWords = async () => { if (!WORDS) { const [w, n] = await Promise.all([data("bible_words"), data("bible_names")]); WORDS = w; NAMES = n; } return WORDS; };
+  const isName = (w) => w.p === "name" || w.p === "place" || w.p === "person";
+  const myWords = () => store.get("words", []);
+  const WUI = { search: "", sort: 0, filter: 0, limit: 120 };
+  const wordKey = (w) => encodeURIComponent(w.en);
+  function wordsGroup() {
+    const n = myWords().length;
+    return '<div class="stack12">' + sectionTitle(T("ពាក្យ និងភាសា", "Words and languages")) + '<div class="group" style="--div:72px">' +
+      entryRow("#/words", "bookClosed", "var(--teal)", T("ពាក្យទាំងអស់ក្នុងព្រះគម្ពីរ", "Every word in the Bible"), T(khCount(5859) + NB + "ពាក្យ" + NB + "· ខ្មែរ" + NB + "· អង់គ្លេស" + NB + "· កូរ៉េ", "5,859" + NB + "words" + NB + "· Khmer" + NB + "· English" + NB + "· Korean")) +
+      entryRow("#/iphone/translate", "globe", "var(--navy)", T("ហាត់ភាសាអង់គ្លេស និងកូរ៉េ", "English and Korean practice"), T("អាន" + NB + "· ស្ដាប់" + NB + "· និយាយ" + NB + "· បកប្រែ", "Read" + NB + "· Listen" + NB + "· Speak" + NB + "· Translate")) +
+      entryRow("#/mywords", "bookmark", "var(--gold)", T("ពាក្យរបស់ខ្ញុំ", "My words"), n ? (n === 1 ? T("ពាក្យដែលបានរក្សាទុក ១", "1 saved word") : T("ពាក្យដែលបានរក្សាទុក " + khCount(n), n + " saved words")) : T("រក្សាទុកពាក្យពេលអានព្រះគម្ពីរ", "Save words as you read the Bible")) + "</div>" +
+      '<a class="card entry press" href="#/wordquiz" style="padding:14px">' + tileHTML("qBubble", "var(--teal)", 44) + '<span class="grow"><span class="tt" style="display:block">' + T("ល្បែងសំណួរពាក្យ", "Word quiz") + '</span><span class="ss" style="display:block">' +
+        T("រូបភាព" + NB + "· ស្ដាប់" + NB + "· ៣" + NB + "ភាសា", "Pictures" + NB + "· Listening" + NB + "· 3" + NB + "languages") + '</span></span><span class="playpill">' + T("លេង", "Play") + "</span></a></div>";
+  }
+  const wordCanvas = (w, cls) => w.sc ? '<canvas class="scene ' + (cls || "") + '" data-word="' + wordKey(w) + '" aria-hidden="true"></canvas>' : "";
+  function paintWords(animate) {
+    const FS = window.FaithScenes; if (!FS) return;
+    const all = (WORDS || []).concat(NAMES || []);
+    const find = (k) => all.find((w) => wordKey(w) === k);
+    const obs = "IntersectionObserver" in window ? new IntersectionObserver((es) => es.forEach((en) => { if (!en.isIntersecting) return; obs.unobserve(en.target); const w = find(en.target.dataset.word); if (w && w.sc) FS.render(en.target, w.sc, { names: false, lang: S.lang }); }), { rootMargin: "300px" }) : null;
+    $app.querySelectorAll("canvas[data-word]").forEach((cv) => { const w = find(cv.dataset.word); if (!w || !w.sc) return; if (animate && cv.classList.contains("big") && FS.attach) sceneStops.push(FS.attach(cv, w.sc, { names: false, lang: S.lang })); else if (obs) obs.observe(cv); else FS.render(cv, w.sc, { names: false, lang: S.lang }); });
+  }
+  async function wordsList() {
+    await loadWords();
+    page('<div class="stack12"><div class="row" style="padding-top:8px"><a class="hbtn press" href="#/learn/1" aria-label="' + T("ថយក្រោយ", "Back") + '">' + icon("chevLeft") + "</a></div>" +
+      header(T("ពាក្យក្នុងព្រះគម្ពីរ", "Bible words"), T("ខ្មែរ" + NB + "· English" + NB + "· 한국어", "Khmer" + NB + "· English" + NB + "· Korean")) +
+      '<p class="t-sub sec" style="line-height:1.55">' + T("ពាក្យ " + khCount(5859) + " ក្នុងព្រះគម្ពីរ ជាភាសាខ្មែរ អង់គ្លេស និងកូរ៉េ។ ចុចលើពាក្យ ដើម្បីស្ដាប់ មើលខគម្ពីរ និងរក្សាទុក។", "5,859" + NB + "words of the Bible in Khmer, English and Korean. Tap a word to hear it, see a verse and save it.") + "</p>" +
+      '<label class="sfield">' + icon("search") + '<input id="wsearch" type="search" placeholder="' + T("ស្វែងរក (ខ្មែរ" + NB + "· English" + NB + "· 한국어)", "Find (ខ្មែរ" + NB + "· English" + NB + "· 한국어)") + '" value="' + esc(WUI.search) + '" autocomplete="off"></label>' +
+      seg("wfilter", WUI.filter, [[0, T("ទាំងអស់", "All")], [1, T("នាម", "Nouns")], [2, T("កិរិយា", "Verbs")], [3, T("គុណនាម", "Describing")], [4, T("ឈ្មោះ", "Names")]]) +
+      seg("wsort", WUI.sort, [[0, T("ប្រើញឹកញាប់", "Most used")], [1, T("A ដល់ Z", "A to Z")]]) +
+      '<a class="btn primary press" href="#/wordquiz">' + icon("qBubble") + T("លេងល្បែងសំណួរពាក្យ", "Play word quiz") + '</a><div id="wlist"></div></div>', null);
+    drawWords();
+    const inp = document.getElementById("wsearch"); let t = null;
+    inp.addEventListener("input", () => { clearTimeout(t); t = setTimeout(() => { WUI.search = inp.value.trim(); WUI.limit = 120; drawWords(); }, 150); });
+  }
+  function drawWords() {
+    const box = document.getElementById("wlist"); if (!box) return;
+    const s = WUI.search.toLowerCase();
+    const sorted = (l) => WUI.sort === 1 ? l.slice().sort((a, z) => a.en.localeCompare(z.en, "en", { sensitivity: "base" })) : l;
+    const kind = (w) => WUI.filter === 1 ? (w.p === "n" || w.p === "name") : WUI.filter === 2 ? w.p === "v" : WUI.filter === 3 ? (w.p === "adj" || w.p === "adv") : WUI.filter === 4 ? true : true;
+    const base = WUI.filter === 4 ? sorted(NAMES) : (s ? sorted(WORDS).concat(sorted(NAMES)) : sorted(WORDS));
+    let list = base.filter((w) => kind(w) && (!s || w.en.toLowerCase().startsWith(s) || w.km.includes(s) || (w.ko || "").includes(s)));
+    if (s) list = list.concat(base.filter((w) => kind(w) && !w.en.toLowerCase().startsWith(s) && w.en.toLowerCase().includes(s)));
+    const shown = list.slice(0, WUI.limit);
+    box.innerHTML = (list.length ? '<p class="t-cap1 sb sec" style="margin:4px 4px 8px">' + (WUI.filter === 4 ? T(khCount(list.length) + " ឈ្មោះ", list.length + " names") : T(khCount(list.length) + NB + "ពាក្យ", list.length + NB + "words")) + "</p>" : "") +
+      (list.length ? '<div class="group" style="--div:76px">' + shown.map((w) => '<a class="entry press wrow" href="#/word/' + wordKey(w) + '">' + (w.sc ? '<span class="wthumb">' + wordCanvas(w) + "</span>" : "") +
+        '<span class="grow"><span class="one" style="display:block"><b style="font-size:18px">' + esc(w.en) + "</b>" + (w.ko ? ' <span class="sec" style="font-size:16px">' + esc(w.ko) + "</span>" : "") + (w.r ? ' <span class="sec t-cap2">' + esc(w.r) + "</span>" : "") + "</span>" +
+        '<span class="t-body sb brandc one" style="display:block">' + esc(w.km) + '</span></span><span class="t-cap2 sec">' + T(khCount(w.n) + NB + "ដង", Number(w.n).toLocaleString("en-US") + "×") + "</span>" + icon("chev", "chev") + "</a>").join("") + "</div>" +
+        (list.length > shown.length ? '<button class="btn secondary press" style="margin-top:12px" data-act="wmore">' + T("បង្ហាញបន្ថែម", "Show more") + " (" + kh(list.length - shown.length) + ")</button>" : "")
+        : '<div class="card soon">' + icon("search", "big24") + '<p class="t-headline">' + T("រកមិនឃើញពាក្យនេះទេ", "No word found") + '</p><p class="t-sub sec">' + T("សាកល្បងសរសេរខុសពីនេះ ឬជ្រើស" + NB + "«ទាំងអស់»។", "Try another spelling, or choose All.") + "</p></div>");
+    paintWords(false);
+  }
+  async function wordDetail(key) {
+    await loadWords();
+    const w = WORDS.concat(NAMES).find((x) => wordKey(x) === key); if (!w) { location.hash = "#/words"; return; }
+    WORD = w;
+    const saved = myWords().includes(w.en);
+    page('<div class="stack" style="gap:16px"><div class="row" style="padding-top:8px"><button class="hbtn press" data-act="back" aria-label="' + T("ថយក្រោយ", "Back") + '">' + icon("chevLeft") + '</button><p class="t-headline grow center">' + esc(w.en) + '</p><span style="width:44px"></span></div>' +
+      '<div class="word">' + (w.sc ? '<div class="pic">' + wordCanvas(w, "big") + "</div>" : "") + '<div class="in"><div class="row"><span class="t-sub sb grow" style="opacity:.85">' + (isName(w) ? T("ឈ្មោះក្នុងព្រះគម្ពីរ", "Bible name") : T("ពាក្យក្នុងព្រះគម្ពីរ", "Bible word")) +
+      '</span><span class="chip">' + T("ប្រើ " + khCount(w.n) + NB + "ដង", w.n === 1 ? "Used once" : "Used " + Number(w.n).toLocaleString("en-US") + NB + "times") + '</span></div><p class="km">' + esc(w.km) + "</p>" +
+      '<div class="langs"><button class="lang" data-say="en"><span class="h"><span>English</span>' + icon("speaker") + '</span><span class="w">' + esc(w.en) + '</span><span class="s">' + esc(partName(w.p)) + "</span></button>" +
+      (w.ko ? '<button class="lang" data-say="ko"><span class="h"><span>한국어</span>' + icon("speaker") + '</span><span class="w">' + esc(w.ko) + '</span><span class="s">' + esc(w.r || "") + "</span></button>" : "") + "</div>" +
+      '<div class="quote" id="wordverse" style="display:none"><span class="bar"></span><div><p class="v"></p><p class="r"></p></div></div>' +
+      '<div class="acts"><a class="a1 press" href="#/bible/read/' + w.b + "/" + w.c + '">' + icon("bookLine") + T("អានខគម្ពីរ", "Read verse") + '</a><button class="a2 press' + (saved ? " saved" : "") + '" data-act="saveword">' + (saved ? icon("check") + T("បានរក្សាទុក", "Saved") : icon("plus") + T("រក្សាទុកពាក្យ", "Save word")) + "</button></div></div></div>" +
+      '<div class="card" style="padding:16px;display:flex;flex-direction:column;gap:6px" id="enverse" hidden><p class="t-sub sb sec">' + T("ជាភាសាអង់គ្លេស", "In English") + '</p><p class="t-body" style="line-height:1.6"></p><p class="t-cap1 sb brandc"></p></div></div>', null);
+    paintWords(true); fillWordVerse();
+    try { const book = await data("bsb/bsb_" + w.b); const out = {}; let last = null; (book[w.c - 1] || []).forEach((p) => (p.v || []).forEach((v) => { if (v.n > 0) last = v.n; if (last) out[last] = (out[last] ? out[last] + " " : "") + v.t; }));
+      const box = document.getElementById("enverse"); if (box && out[w.v]) { box.querySelector(".t-body").textContent = out[w.v]; box.querySelector(".t-cap1").textContent = bookOf(w.b).en + " " + w.c + ":" + w.v + " · BSB"; box.hidden = false; } } catch (e) { /* none */ }
+  }
+  async function myWordsPage() {
+    await loadWords();
+    const saved = myWords(), all = WORDS.concat(NAMES), list = saved.map((en) => all.find((w) => w.en === en)).filter(Boolean);
+    page('<div class="stack12"><div class="row" style="padding-top:8px"><a class="hbtn press" href="#/learn/1" aria-label="' + T("ថយក្រោយ", "Back") + '">' + icon("chevLeft") + "</a></div>" +
+      header(T("ពាក្យរបស់ខ្ញុំ", "My words"), list.length ? T("ពាក្យដែលបានរក្សាទុក " + khCount(list.length), list.length + " saved words") : null) +
+      (list.length ? '<div class="group" style="--div:76px">' + list.map((w) => '<div class="entry wrow">' + (w.sc ? '<span class="wthumb">' + wordCanvas(w) + "</span>" : "") + '<a class="grow" href="#/word/' + wordKey(w) + '"><b style="font-size:18px">' + esc(w.en) + '</b> <span class="sec">' + esc(w.ko || "") + '</span><span class="t-body sb brandc" style="display:block">' + esc(w.km) + "</span></a>" +
+        '<button class="hbtn" style="background:none;color:var(--wrong)" data-act="unsave" data-en="' + esc(w.en) + '" aria-label="' + T("លុប", "Remove") + '">' + icon("x") + "</button></div>").join("") + "</div>"
+        : soon("bookmark", "var(--gold)", T("មិនទាន់មានពាក្យ", "No words yet"), T("ចុច «រក្សាទុកពាក្យ» លើពាក្យប្រចាំថ្ងៃ ឬពាក្យណាមួយក្នុងបញ្ជី។", "Tap “Save word” on the word of the day or any word in the list."))) + "</div>", null);
+    paintWords(false);
+  }
+  // Word quiz: pictures, Khmer to English, English to Khmer (KBWordQuiz, simple version)
+  let WQ = null;
+  async function wordQuiz(level) {
+    await loadWords();
+    if (!level) {
+      const lv = [["easy", T("ងាយ", "Easy"), T("ពាក្យ ៣០០ ដែលប្រើញឹកញាប់បំផុត", "The 300 most used words")], ["medium", T("មធ្យម", "Medium"), T("ពាក្យ ១,៥០០ ដែលប្រើញឹកញាប់", "The 1,500 most used words")],
+        ["hard", T("ពិបាក", "Hard"), T("ពាក្យទាំងអស់ " + khCount(WORDS.length + NAMES.length) + " រួមទាំងឈ្មោះ", "All " + (WORDS.length + NAMES.length).toLocaleString("en-US") + NB + "words, names too")], ["names", T("មនុស្ស និងទីកន្លែង", "People & places"), T("ម៉ូសេ ដាវីឌ យេរូសាឡិម… ឈ្មោះ " + kh(NAMES.length), "Moses, David, Jerusalem… " + NAMES.length + " names")]];
+      page('<div class="stack12"><div class="row" style="padding-top:8px"><button class="hbtn press" data-act="back" aria-label="' + T("បិទ", "Close") + '">' + icon("x") + "</button></div>" + header(T("ល្បែងសំណួរពាក្យ", "Word quiz"), T("រូបភាព" + NB + "· ស្ដាប់" + NB + "· ៣" + NB + "ភាសា", "Pictures" + NB + "· Listening" + NB + "· 3" + NB + "languages")) +
+        '<div class="group" style="--div:72px">' + lv.map((l, i) => entryRow("#/wordquiz/" + l[0], ["bolt", "bookOpen", "stairs", "people"][i], ["var(--brand-color)", "var(--teal)", "var(--navy)", "var(--gold)"][i], l[1], l[2])).join("") + "</div></div>", null);
+      return;
+    }
+    const pool = level === "easy" ? WORDS.slice(0, 300) : level === "medium" ? WORDS.slice(0, 1500) : level === "names" ? NAMES : WORDS.concat(NAMES);
+    const items = shuffle(pool).slice(0, 10).map((w, i) => {
+      const kind = w.sc && i % 3 === 0 ? "picture" : i % 2 ? "toKhmer" : "fromKhmer";
+      const others = shuffle(pool.filter((x) => x.en !== w.en)).slice(0, 3);
+      const opt = (x) => (kind === "fromKhmer" ? x.en : x.km);
+      return { w, kind, choices: shuffle([opt(w)].concat(others.map(opt))), right: opt(w), picked: undefined };
+    });
+    WQ = { level, items, i: 0, score: 0 };
+    wqShow();
+  }
+  function wqShow() {
+    const it = WQ.items[WQ.i], w = it.w, answered = it.picked !== undefined, letters = S.lang === "km" ? ["ក", "ខ", "គ", "ឃ"] : ["A", "B", "C", "D"];
+    const prompt = it.kind === "picture" ? T("តើរូបនេះជាពាក្យអ្វី?", "Which word is this picture?") : it.kind === "toKhmer" ? T("តើ «" + w.en + "» ជាភាសាខ្មែរថាអ្វី?", "What is “" + w.en + "” in Khmer?") : T("តើ «" + w.km + "» ជាភាសាអង់គ្លេសថាអ្វី?", "What is “" + w.km + "” in English?");
+    page('<div class="qtop"><div class="bar1"><a class="hbtn press" href="#/wordquiz" aria-label="' + T("បិទ", "Close") + '">' + icon("x") + '</a><div class="mid"><p class="t-cap1 sec">' + T("ល្បែងសំណួរពាក្យ", "Word quiz") + '</p><p class="t-sub sb num">' + T("សំណួរ " + kh(WQ.i + 1) + " / " + kh(WQ.items.length), "Question " + (WQ.i + 1) + " of " + WQ.items.length) + '</p></div><span class="score">' + icon("star") + kh(WQ.score) + "</span></div>" +
+      '<div class="prog">' + WQ.items.map((x, k) => '<i class="' + (x.picked !== undefined ? (x.picked === x.right ? "ok" : "no") : k === WQ.i ? "now" : "") + '"></i>').join("") + "</div></div>" +
+      '<div class="stack10' + (answered ? " quiz-pad" : "") + '" style="gap:16px;padding-top:16px"><div class="qcard">' + (it.kind === "picture" ? '<div class="sframe" style="border-radius:12px">' + wordCanvas(w, "big") + "</div>" : "") +
+      '<p class="q">' + esc(prompt) + "</p>" + (it.kind !== "picture" ? '<button class="life" data-say="' + (it.kind === "toKhmer" ? "en" : "km") + '" style="align-self:flex-start">' + icon("speaker") + T("ស្ដាប់", "Listen") + "</button>" : "") + "</div>" +
+      '<div class="opts">' + it.choices.map((c, k) => { let cls = "opt press", mk = ""; if (answered) { if (c === it.right) { cls += " right"; mk = icon("checkCircle"); } else if (c === it.picked) { cls += " bad shake"; mk = icon("xCircle"); } else cls += " dim"; }
+        return '<button class="' + cls + '" data-wq="' + k + '"' + (answered ? " disabled" : "") + '><span class="k">' + letters[k] + '</span><span class="tx">' + esc(c) + '</span><span class="mk">' + mk + "</span></button>"; }).join("") + "</div></div>" +
+      (answered ? '<div class="fb ' + (it.picked === it.right ? "ok" : "no") + '"><div class="in"><div class="head">' + icon(it.picked === it.right ? "checkCircle" : "xCircle") + '<div class="grow"><p class="h1">' + (it.picked === it.right ? T("ត្រឹមត្រូវ", "Correct") : T("មិនត្រឹមត្រូវ", "Not quite")) +
+        '</p><p class="ans">' + esc(w.km + " · " + w.en + (w.ko ? " · " + w.ko : "")) + '</p></div></div><button class="btn solid press" data-wq="next">' + (WQ.i === WQ.items.length - 1 ? T("មើលលទ្ធផល", "See results") : T("សំណួរបន្ទាប់", "Next question")) + "</button></div></div>" : ""), null);
+    WORD = w; paintWords(true);
+  }
+  function wqEnd() {
+    const pct = Math.round(WQ.score / WQ.items.length * 100);
+    page('<div class="stack" style="padding-top:12px"><div class="card res"><p class="t-sub sb sec">' + T("ល្បែងសំណួរពាក្យ", "Word quiz") + '</p><p style="font-size:48px;font-weight:700">' + kh(pct) + '%</p><h1 class="t-title1">' + (pct >= 90 ? T("ល្អប្រសើរណាស់", "Excellent") : pct >= 70 ? T("ល្អណាស់", "Great job") : pct >= 50 ? T("ល្អ", "Good") : T("បន្តព្យាយាម", "Keep trying")) +
+      '</h1><p class="t-body sec">' + T("អ្នកឆ្លើយត្រូវ " + kh(WQ.score) + " ក្នុងចំណោម " + kh(WQ.items.length), "You got " + WQ.score + " of " + WQ.items.length + " right") + '</p></div><div class="stack12"><a class="btn primary press" href="#/wordquiz/' + WQ.level + '">' + icon("ccw") + T("លេងម្ដងទៀត", "Play again") +
+      '</a><a class="btn secondary press" href="#/learn/1">' + icon("house") + T("សិក្សា", "Learn") + "</a></div></div>", null);
+  }
+  document.addEventListener("click", (e) => {
+    const sg = e.target.closest('[data-seg="wfilter"],[data-seg="wsort"]');
+    if (sg) { e.stopPropagation(); if (sg.dataset.seg === "wfilter") WUI.filter = Number(sg.dataset.val); else WUI.sort = Number(sg.dataset.val); WUI.limit = 120; sg.parentNode.querySelectorAll("button").forEach((b) => b.classList.toggle("on", b === sg)); drawWords(); return; }
+    const q = e.target.closest("[data-wq]");
+    if (q && WQ) { e.stopPropagation(); if (q.dataset.wq === "next") { if (WQ.i < WQ.items.length - 1) { WQ.i++; wqShow(); } else wqEnd(); return; } const it = WQ.items[WQ.i]; if (it.picked !== undefined) return; it.picked = it.choices[Number(q.dataset.wq)]; if (it.picked === it.right) WQ.score++; wqShow(); return; }
+    const a = e.target.closest("[data-act]"); if (!a) return;
+    if (a.dataset.act === "wmore") { e.stopPropagation(); WUI.limit += 200; drawWords(); }
+    if (a.dataset.act === "unsave") { e.stopPropagation(); store.set("words", myWords().filter((x) => x !== a.dataset.en)); keepScroll = true; route(); }
+  }, true);
+
   // ---------- Me ----------
   function me() {
     const answered = stats.answered, acc = answered ? Math.round(stats.correct / answered * 100) : 0;
@@ -1306,7 +1439,7 @@
     const mk = e.target.closest("[data-mark]");
     if (mk) { toggleSaved(Number(mk.dataset.mark)); drawReview(); return; }
     const say = e.target.closest("[data-say]");
-    if (say && WORD && "speechSynthesis" in window) { const u = new SpeechSynthesisUtterance(say.dataset.say === "ko" ? WORD.ko : WORD.en); u.lang = say.dataset.say === "ko" ? "ko-KR" : "en-US"; speechSynthesis.cancel(); speechSynthesis.speak(u); return; }
+    if (say && WORD && "speechSynthesis" in window) { const kind = say.dataset.say, u = new SpeechSynthesisUtterance(kind === "ko" ? WORD.ko : kind === "km" ? WORD.km : WORD.en); u.lang = kind === "ko" ? "ko-KR" : kind === "km" ? "km-KH" : "en-US"; speechSynthesis.cancel(); speechSynthesis.speak(u); return; }
     const act = e.target.closest("[data-act]");
     if (!act) return;
     const a = act.dataset.act;
@@ -1351,7 +1484,7 @@
           if (p[1] === "books") return quizBooks(p[2]);
           if (p[1] === "stories") return storyLibrary();
           if (p[1] === "games") return gamesHub();
-          if (p[1] === "words") return iphoneOnly(p[1]);
+          if (p[1] === "words") return wordsList();
           return learn(p[1]);
         case "quiz": return startQuiz(p[1] || "quick", p[2]);
         case "stories": return storyLibrary();
@@ -1359,6 +1492,10 @@
         case "games": return gamesHub();
         case "journey": return journeyMap();
         case "arcade": return arcadeIntro(p[1]);
+        case "words": return wordsList();
+        case "word": return wordDetail(p[1]);
+        case "mywords": return myWordsPage();
+        case "wordquiz": return wordQuiz(p[1]);
         case "story": return storyReader(p[1], p[2]);
         case "me": return me();
         case "versepic": return versePicDetail();
