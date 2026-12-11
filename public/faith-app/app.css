@@ -659,3 +659,13 @@ svg.i.big24 { width: 24px; height: 24px; }
 .fam-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px 4px 4px; border-radius: 999px; border: 2px solid transparent; background: var(--bg); font: inherit; font-size: 15px; color: var(--label); cursor: pointer; }
 .fam-chip.on { border-color: var(--brand-color); color: var(--brand-color); font-weight: 600; }
 .fam-step { max-width: 640px; width: 100%; margin: 0 auto; } .fam-body > .t-title2 { max-width: 640px; width: 100%; margin-left: auto; margin-right: auto; }
+/* Sign-in gate */
+body.gate .tabs, body.gate .sitefoot { display: none !important; }
+body.gate { padding-top: 0 !important; }
+.gatebox { max-width: 440px; margin: 0 auto; padding: 24px 0 40px; display: flex; flex-direction: column; gap: 14px; }
+.gatehead { background: var(--brand); color: #fff; border-radius: 20px; padding: 22px 20px; display: flex; flex-direction: column; gap: 6px; }
+.gatehead img { width: 56px; height: 56px; border-radius: 13px; margin-bottom: 6px; }
+.pwrow { display: flex; gap: 6px; align-items: center; }
+.pwrow input { flex: 1; }
+.linkbtn { background: none; border: 0; color: var(--brand-color); font: inherit; font-size: 15px; min-height: 44px; cursor: pointer; }
+.gatebox > .linkbtn { align-self: center; } .gatebox .linkbtn + .row .seg, .gatebox .row .seg { width: 220px; } #authform .linkbtn { align-self: center; }

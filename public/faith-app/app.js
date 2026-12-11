@@ -2240,6 +2240,61 @@
     if (a === "delmoment" && confirm(T("លុបអនុស្សាវរីយ៍នេះ?", "Delete this moment?"))) { f.moments = f.moments.filter((x) => x.id !== e.id); e.photos.forEach(photoDel); famSave(f); FAM_SEC = 1; location.hash = "#/family"; }
   });
 
+  // ---------- Account (same Firebase sign-in as the iPhone app, Account.swift) ----------
+  const FB_KEY = "AIzaSyCasbzsYK3atH78IoeXjXKOlqqHkASqI-Y";
+  const AUTH = () => store.get("auth", null);
+  const signedIn = () => { const a = AUTH(); return !!(a && a.uid && a.refreshToken); };
+  const authErr = (code) => { const c = String(code || "");
+    if (c.startsWith("EMAIL_EXISTS")) return T("អ៊ីមែលនេះមានគណនីរួចហើយ។ សូមចូលវិញ។", "This email already has an account. Please sign in.");
+    if (c.startsWith("INVALID_LOGIN_CREDENTIALS") || c.startsWith("INVALID_PASSWORD") || c.startsWith("EMAIL_NOT_FOUND")) return T("អ៊ីមែល ឬពាក្យសម្ងាត់មិនត្រឹមត្រូវ។", "Wrong email or password.");
+    if (c.startsWith("WEAK_PASSWORD")) return T("ពាក្យសម្ងាត់ខ្សោយពេក។ ប្រើយ៉ាងតិច ៨ តួ។", "Password is too weak. Use at least 8 characters.");
+    if (c.startsWith("INVALID_EMAIL")) return T("អ៊ីមែលមិនត្រឹមត្រូវ។", "That email doesn’t look right.");
+    if (c.startsWith("TOO_MANY_ATTEMPTS")) return T("ព្យាយាមច្រើនដងពេក។ សូមរង់ចាំបន្តិច។", "Too many tries. Please wait a little.");
+    if (c.startsWith("USER_DISABLED")) return T("គណនីនេះត្រូវបានបិទ។", "This account has been turned off.");
+    if (c === "offline") return T("គ្មានអ៊ីនធឺណិត។ សូមពិនិត្យការតភ្ជាប់។", "No internet. Please check your connection.");
+    return T("មានបញ្ហា។ សូមព្យាយាមម្ដងទៀត។", "Something went wrong. Please try again."); };
+  async function fbCall(method, body) {
+    let r; try { r = await fetch("https://identitytoolkit.googleapis.com/v1/" + method + "?key=" + FB_KEY, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }); } catch (e) { throw new Error("offline"); }
+    const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error?.message || "error"); return j;
+  }
+  let AUTH_MODE = "in";
+  function authPage(msg, ok) {
+    document.body.classList.add("gate");
+    const up = AUTH_MODE === "up";
+    $app.innerHTML = '<div class="gatebox"><div class="gatehead"><img src="/faith-app/icons/icon-180.png" alt="" onerror="this.remove()"><p class="t-title2 b">' + (up ? T("បង្កើតគណនី", "Create your account") : T("ចូលគណនី", "Sign in")) + '</p><p class="t-sub" style="opacity:.85">' + T("ចូលដោយអ៊ីមែល ដើម្បីប្រើ Faith App។", "Sign in with your email to use the Faith App.") + "</p></div>" +
+      '<form class="card shcard" id="authform" novalidate><label class="shf"><span class="t-cap1 sb sec">' + T("អ៊ីមែល", "Email") + '</span><input type="email" name="email" autocomplete="email" required></label>' +
+      '<label class="shf"><span class="t-cap1 sb sec">' + T("ពាក្យសម្ងាត់", "Password") + '</span><span class="pwrow"><input type="password" name="password" autocomplete="' + (up ? "new-password" : "current-password") + '" required><button type="button" class="life" data-auth="show" aria-label="' + T("បង្ហាញពាក្យសម្ងាត់", "Show password") + '">' + icon("lock") + "</button></span></label>" +
+      (up ? '<p class="t-cap1 sec">' + T("យ៉ាងតិច ៨ តួ។ ប្រើអក្សរ លេខ និងសញ្ញា ដើម្បីឲ្យរឹងមាំ។", "At least 8 characters. Mix letters, numbers and symbols to make it strong.") + "</p>" : "") +
+      (msg ? '<p class="t-sub b" style="color:' + (ok ? "var(--correct)" : "var(--wrong)") + '">' + esc(msg) + "</p>" : "") +
+      '<button class="btn primary press" type="submit">' + (up ? T("បង្កើតគណនី", "Create account") : T("ចូលគណនី", "Sign in")) + "</button>" +
+      (up ? "" : '<button type="button" class="linkbtn" data-auth="forgot">' + T("ភ្លេចពាក្យសម្ងាត់?", "Forgot password?") + "</button>") + "</form>" +
+      '<button type="button" class="linkbtn b" data-auth="mode">' + (up ? T("មានគណនីហើយ? ចូល", "Have an account? Sign in") : T("បង្កើតគណនីថ្មី", "Create an account")) + "</button>" +
+      '<div class="row" style="justify-content:center;gap:8px">' + seg("authlang", S.lang, [["km", "ខ្មែរ"], ["en", "English"]]) + "</div>" +
+      '<p class="t-cap1 sec center">' + T("គណនីដូចគ្នានឹងកម្មវិធី Faith App លើ iPhone។", "The same account as the Faith App on iPhone.") + "</p></div>";
+  }
+  document.addEventListener("submit", async (e) => {
+    if (e.target.id !== "authform") return; e.preventDefault();
+    const fm = e.target, email = fm.email.value.trim(), pw = fm.password.value, btn = fm.querySelector('[type="submit"]');
+    if (AUTH_MODE === "up" && pw.length < 8) return authPage(T("ពាក្យសម្ងាត់ត្រូវមានយ៉ាងតិច ៨ តួ។", "The password needs at least 8 characters."));
+    btn.disabled = true; btn.style.opacity = ".6";
+    try {
+      const r = await fbCall(AUTH_MODE === "up" ? "accounts:signUp" : "accounts:signInWithPassword", { email, password: pw, returnSecureToken: true });
+      store.set("auth", { uid: r.localId, email: r.email, refreshToken: r.refreshToken, name: r.displayName || "" });
+      if (AUTH_MODE === "up") { fbCall("accounts:sendOobCode", { requestType: "VERIFY_EMAIL", idToken: r.idToken }).catch(() => {}); if (S.name) fbCall("accounts:update", { idToken: r.idToken, displayName: S.name, returnSecureToken: false }).catch(() => {}); }
+      else if (r.displayName && !S.name) { S.name = r.displayName; store.set("name", S.name); }
+      document.body.classList.remove("gate"); route();
+    } catch (err) { const em = email; authPage(authErr(err.message)); const f2 = document.getElementById("authform"); if (f2) f2.email.value = em; }
+  });
+  document.addEventListener("click", async (e) => {
+    const sg = e.target.closest('[data-seg="authlang"]'); if (sg) { e.stopPropagation(); S.lang = sg.dataset.val; store.set("lang", S.lang); document.documentElement.lang = S.lang; authPage(); return; }
+    const b = e.target.closest("[data-auth]"); if (!b) return;
+    if (b.dataset.auth === "mode") { AUTH_MODE = AUTH_MODE === "up" ? "in" : "up"; authPage(); }
+    if (b.dataset.auth === "show") { const i = b.parentNode.querySelector("input"); i.type = i.type === "password" ? "text" : "password"; }
+    if (b.dataset.auth === "forgot") { const em = document.querySelector("#authform [name=email]").value.trim(); if (!em) return authPage(T("សូមបញ្ចូលអ៊ីមែលរបស់អ្នកជាមុនសិន។", "Please type your email first."));
+      try { await fbCall("accounts:sendOobCode", { requestType: "PASSWORD_RESET", email: em }); authPage(T("បានផ្ញើតំណប្ដូរពាក្យសម្ងាត់ទៅអ៊ីមែលរបស់អ្នក។", "We sent a link to reset your password to your email."), true); } catch (err) { authPage(authErr(err.message)); } }
+    if (b.dataset.auth === "signout" && confirm(T("ចាកចេញពីគណនី?", "Sign out?"))) { store.set("auth", null); AUTH_MODE = "in"; location.hash = "#/home"; authPage(); }
+  });
+
   // ---------- Me ----------
   function me() {
     const answered = stats.answered, acc = answered ? Math.round(stats.correct / answered * 100) : 0;
@@ -2254,6 +2309,7 @@
         "</span></div><i></i><div><b>" + icon("bookOpen") + kh((stats.readStories || []).length) + "</b><span>" + T("រឿងបានអាន", "Stories") + "</span></div></div></div>" +
       '</div><div><div class="group" style="--div:72px">' + entryRow("#/family", "house", "var(--brand-color)", T("គ្រួសារយើង", "Our family"), T("មែកធាងគ្រួសារ និងដំណើរជីវិតយើង", "Family tree and our life journey")) +
         entryRow("#/fin", "pie", "var(--brand-solid)", T("ហិរញ្ញវត្ថុគ្រួសារ", "Family finance"), T("គណនី ថវិកា និងគោលដៅ", "Accounts, budgets and goals")) +
+        '<button class="entry press" data-auth="signout">' + tileHTML("person", "#8E8E93", 44) + '<span class="grow" style="text-align:left"><span class="tt">' + T("ចាកចេញ", "Sign out") + '</span><span class="ss">' + esc((AUTH() || {}).email || "") + "</span></span></button>" +
         entryRow("#/notepad", "note", "var(--navy)", T("សៀវភៅកត់ត្រា", "Notepad"), T("គំនិត សេចក្ដីអធិស្ឋាន បញ្ជី និងគំរូ", "Thoughts, prayers, lists and templates")) + "</div></div></div>" +
       '<div class="stack12">' + sectionTitle(T("សកម្មភាពរបស់ខ្ញុំ", "My activity")) + '<div class="card"><div class="statgrid">' +
         cell("qCircle", khCount(answered), T("សំណួរបានឆ្លើយ", "Answered")) + cell("target", kh(acc) + "%", T("ភាពត្រឹមត្រូវ", "Accuracy")) + cell("flame", kh(stats.bestStreak), T("ថ្ងៃជាប់គ្នាល្អបំផុត", "Best streak")) +
@@ -2324,6 +2380,8 @@
 
   // ---------- Pages by address ----------
   async function route() {
+    if (!signedIn()) return authPage();
+    document.body.classList.remove("gate");
     const p = (location.hash || "#/home").replace(/^#\/?/, "").split("/");
     if (p[0] !== "quiz") stopTimer();
     aStop();
