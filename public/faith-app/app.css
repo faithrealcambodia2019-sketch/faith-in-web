@@ -532,3 +532,8 @@ svg.i.big24 { width: 24px; height: 24px; }
 .vsheet textarea, .nbody, .ntitle { width: 100%; border: 0; outline: 0; font: inherit; color: var(--label); background: var(--bg); border-radius: 12px; padding: 12px; font-size: 17px; resize: vertical; }
 .ntitle { font-size: 24px; font-weight: 700; background: transparent; padding: 4px 0; }
 .nbody { min-height: 60vh; background: var(--card); line-height: 1.7; }
+
+.lgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 10px; }
+.lt { min-height: 64px; border-radius: 16px; background: var(--card); font-size: 30px; font-weight: 600; color: var(--brand-color); }
+.lt .sec { opacity: 0.35; }
+.bigletter { position: fixed; inset: 0; z-index: 70; background: color-mix(in srgb, var(--bg) 94%, transparent); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; font-size: 180px; font-weight: 700; color: var(--brand-color); line-height: 1.4; }

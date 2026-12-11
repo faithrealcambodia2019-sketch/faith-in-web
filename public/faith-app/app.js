@@ -516,6 +516,10 @@
           entryRow("#/games", "gamepad", "var(--brand-color)", T("ហ្គេមព្រះគម្ពីរ", "Bible games"), T("ដំណើរព្រះគម្ពីរ ប៉េងប៉ោង រត់ប្រណាំងជំនឿ" + NB + "និងច្រើនទៀត", "Journey, balloons, Faith Run and more")) + "</div></div>";
     } else if (g === 1) {
       body = wordsGroup();
+    } else if (g === 2) {
+      body = childrenGroup();
+    } else if (g === 3) {
+      body = churchGroup();
     } else {
       const what = [null, [T("ពាក្យ និងភាសា", "Words and languages"), "globe", "var(--teal)"], [T("កុមារ", "Children"), "gradcap", "var(--brand-color)"], [T("ក្រុមជំនុំ", "Church"), "people", "var(--navy)"]][g];
       body = soon(what[1], what[2], T("ឆាប់ៗនេះនៅលើវេប", "Coming to the web soon"), T("ផ្នែក «" + what[0] + "» មាននៅក្នុងកម្មវិធី iPhone ហើយនឹងមកលើវេបសាយបន្តិចម្ដងៗ។", "“" + what[0] + "” is in the iPhone app and comes to the website step by step."));
@@ -1451,7 +1455,7 @@
       '<div class="cols"><div>' +
       '<a class="cont press" href="#/iphone/studybible"><span class="thumb" style="width:52px;height:52px">' + icon("bookPages") + '</span><span class="grow"><span class="t-headline" style="display:block">' + T("ព្រះគម្ពីរសិក្សា", "Study Bible") + '</span><span class="t-cap1" style="display:block;opacity:.85">' +
         T("សេចក្ដីផ្ដើម និងកំណត់ចំណាំសិក្សា គម្ពីរទាំង ៦៦", "Introductions and study notes for all 66" + NB + "books") + "</span></span>" + icon("chev") + "</a>" +
-      '<div class="stack12">' + sectionTitle(T("ឧបករណ៍សិក្សា", "Study tools")) + '<div class="group" style="--div:70px">' + row("#/iphone/lessons", "gradcap", "var(--brand-solid)", T("មេរៀនព្រះគម្ពីរ", "Bible lessons"), T("មេរៀនខ្លីៗ សម្រាប់គម្ពីរនីមួយៗ", "Short lessons for each book")) +
+      '<div class="stack12">' + sectionTitle(T("ឧបករណ៍សិក្សា", "Study tools")) + '<div class="group" style="--div:70px">' + row("#/lessons", "gradcap", "var(--brand-solid)", T("មេរៀនព្រះគម្ពីរ", "Bible lessons"), T("មេរៀនខ្លីៗ សម្រាប់គម្ពីរនីមួយៗ", "Short lessons for each book")) +
         row("#/home", "bookPages", "var(--teal)", T("រូបភាពខគម្ពីរ", "Verse pictures"), T("រូបភាពខគម្ពីរថ្ងៃនេះ នៅទំព័រដើម", "Today’s verse picture is on Home")) + "</div></div>" +
       '<div class="stack12">' + sectionTitle(T("ការអានរបស់ខ្ញុំ", "My reading")) + '<div class="card daily"><div class="row" style="gap:12px">' + tileHTML("flame", "var(--gold)", 42) + '<div class="grow"><p class="t-headline">' +
         T(kh(bs) + NB + "ថ្ងៃជាប់គ្នា", bs === 1 ? "1" + NB + "day in a row" : bs + NB + "days in a row") + '</p><p class="t-cap1 sec">' + T("ជំពូកបានអាន " + khCount(stats.readChapters.length), stats.readChapters.length + " chapters read") + '</p></div></div><div class="week">' + week + "</div></div></div>" +
@@ -1535,6 +1539,84 @@
     if (a.dataset.np === "done") { save(); location.hash = "#/notepad"; }
     if (a.dataset.np === "pin") { n.pin = !n.pin; save(); noteEditor(n.id); }
     if (a.dataset.np === "del" && confirm(T("លុបកំណត់ត្រានេះ?", "Delete this note?"))) { store.set("notepad", NOTEPAD().filter((x) => x.id !== n.id)); location.hash = "#/notepad"; }
+  });
+
+  // ---------- Learn > Children, Church; Bible lessons; World history ----------
+  function childrenGroup() {
+    const card = (href, ic, color, title, sub) => '<a class="card entry press" href="' + href + '">' + tileHTML(ic, color, 44) + '<span class="grow"><span class="tt" style="display:block">' + esc(title) + '</span><span class="ss" style="display:block">' + esc(sub) + "</span></span>" + icon("chev", "chev") + "</a>";
+    return '<div class="stack"><div class="stack12"><div class="jcard" style="gap:6px"><p class="t-sub" style="opacity:.85">' + T("សួស្ដី", "Hello") + '</p><p class="t-title2">' + T("កូនៗ", "Children") + '</p><p class="t-sub" style="opacity:.85">' + T("ថ្ងៃនេះរៀនអ្វី?", "What shall we learn today?") + "</p></div></div>" +
+      '<div class="stack12">' + sectionTitle(T("សៀវភៅ និងហ្គេមសម្រាប់កូនៗ", "Books and games for children")) + '<div class="gcols">' +
+      card("#/letters", "bookClosed", "#D9792E", T("អក្សរខ្មែរ", "Khmer letters"), T("ព្យញ្ជនៈ ៣៣ និងស្រៈ", "33 consonants and the vowels")) +
+      card("#/iphone/grade1", "bookPages", "var(--teal)", T("ភាសាខ្មែរ ថ្នាក់ទី ១", "Grade 1 Khmer"), T("មេរៀន ១១២ មានសំឡេង និងហ្គេម", "112 lessons with sound and games")) +
+      card("#/iphone/maths", "stack", "var(--brand-color)", T("គណិតវិទ្យា ថ្នាក់ទី ១", "Grade 1 maths"), T("រាប់ បូក ដក និងរូបរាង", "Counting, adding, taking away and shapes")) +
+      card("#/stories", "bookOpen", "var(--navy)", T("រឿងព្រះគម្ពីរ", "Bible stories"), T(kh(150) + NB + "រឿង មានរូបភាព", "150 picture stories")) + "</div></div></div>";
+  }
+  function churchGroup() {
+    return '<div class="stack12">' + sectionTitle(T("សម្រាប់ក្រុមជំនុំ", "For the church")) + '<div class="group" style="--div:72px">' +
+      entryRow("#/iphone/sermons", "bookClosed", "var(--brand-color)", T("ជំនួយការអធិប្បាយ", "Sermon Helper"), T("សរសេរសេចក្ដីអធិប្បាយ និងខចងចាំ", "Write sermons and memory verses")) +
+      entryRow("#/iphone/pdfs", "note", "var(--navy)", T("អាន PDF និងកត់ចំណាំ", "Sermon PDFs and notes"), T("អាន គូសពណ៌ និងកត់ចំណាំ", "Read, highlight and take notes")) +
+      entryRow("#/iphone/audio", "speaker", "var(--teal)", T("សេចក្ដីអធិប្បាយជាសំឡេង", "Audio sermons"), T("ស្ដាប់បន្តពីកន្លែងដែលឈប់", "Listen and pick up where you stopped")) +
+      entryRow("#/iphone/churchhistory", "stack", "var(--navy)", T("ប្រវត្តិក្រុមជំនុំ", "Church history"), T("១២" + NB + "សម័យ ពីដំណឹងល្អ រហូតដល់សព្វថ្ងៃ", "12" + NB + "eras, from the Gospel to today")) +
+      entryRow("#/history", "globe", "var(--teal)", T("ប្រវត្តិសាស្ត្រពិភពលោក", "World history"), T("១២" + NB + "សម័យ មេរៀន ៣៦ និងសំណួរខ្លីៗ", "12" + NB + "eras, 36" + NB + "lessons and short quizzes")) + "</div></div>";
+  }
+  const KM_CONS = "កខគឃងចឆជឈញដឋឌឍណតថទធនបផពភមយរលវសហឡអ".split("");
+  const KM_VOW = ["ា", "ិ", "ី", "ឹ", "ឺ", "ុ", "ូ", "ួ", "ើ", "ឿ", "ៀ", "េ", "ែ", "ៃ", "ោ", "ៅ", "ុំ", "ំ", "ាំ", "ះ", "ុះ", "េះ", "ោះ"];
+  function lettersPage() {
+    page('<div class="stack12"><div class="row" style="padding-top:8px"><a class="hbtn press" href="#/learn/2" aria-label="' + T("ថយក្រោយ", "Back") + '">' + icon("chevLeft") + "</a></div>" + header(T("អក្សរខ្មែរ", "Khmer letters"), T("ចុចលើអក្សរ ដើម្បីមើលធំ", "Tap a letter to see it big")) +
+      sectionTitle(T("ព្យញ្ជនៈ", "Consonants")) + '<div class="lgrid">' + KM_CONS.map((c) => '<button class="lt press" data-letter="' + c + '">' + c + "</button>").join("") + "</div>" +
+      sectionTitle(T("ស្រៈ", "Vowels")) + '<div class="lgrid">' + KM_VOW.map((v) => '<button class="lt press" data-letter="ក' + v + '"><span class="sec">ក</span>' + v.replace(/^/, "") + "</button>").join("") + '</div><div id="bigl"></div></div>', null);
+  }
+  async function lessonsPage() {
+    const ls = await data("bible_lessons");
+    page('<div class="stack12"><div class="row" style="padding-top:8px"><a class="hbtn press" href="#/bible/4" aria-label="' + T("ថយក្រោយ", "Back") + '">' + icon("chevLeft") + "</a></div>" + header(T("មេរៀនព្រះគម្ពីរ", "Bible lessons"), T("មេរៀនខ្លីៗ សម្រាប់គម្ពីរនីមួយៗ", "Short lessons for each book")) +
+      '<div class="group" style="--div:16px">' + ls.map((l) => '<a class="entry press" href="#/lesson/' + l.book + '" style="flex-direction:column;align-items:flex-start;gap:3px"><span class="tt">' + esc(bookName(bookOf(l.book))) + '</span><span class="ss" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">' + esc(T(l.theme_km, l.theme_en)) + "</span></a>").join("") + "</div></div>", null);
+  }
+  async function lessonPage(code) {
+    const l = (await data("bible_lessons")).find((x) => x.book === code); if (!l) { location.hash = "#/lessons"; return; }
+    const b = bookOf(code);
+    page('<div class="stack12"><div class="row" style="padding-top:8px"><a class="hbtn press" href="#/lessons" aria-label="' + T("ថយក្រោយ", "Back") + '">' + icon("chevLeft") + "</a></div>" + header(bookName(b), T("មេរៀនព្រះគម្ពីរ", "Bible lesson")) +
+      '<div class="jcard"><p class="t-sub" style="opacity:.85">' + T("ប្រធានបទ", "Theme") + '</p><p class="t-title3" style="line-height:1.6">' + esc(T(l.theme_km, l.theme_en)) + "</p></div>" +
+      sectionTitle(T("អាន", "Read")) + '<div class="group" style="--div:16px">' + l.read.map((c) => '<a class="entry press" href="#/bible/read/' + code + "/" + c + '" style="min-height:52px"><span class="tt grow">' + esc(bookName(b) + " " + kh(c)) + '</span><span class="t-sub sb brandc">' + T("អាន", "Read") + "</span>" + icon("chev", "chev") + "</a>").join("") + "</div>" +
+      sectionTitle(T("សំណួរសម្រាប់ពិភាក្សា", "Questions to talk about")) + '<div class="group" style="--div:16px">' + l.questions.map((q, i) => '<div class="entry" style="align-items:flex-start"><b class="brandc">' + kh(i + 1) + '.</b><span class="t-body" style="line-height:1.6">' + esc(T(q.km, q.en)) + "</span></div>").join("") + "</div>" +
+      (l.prayer_km ? sectionTitle(T("សេចក្ដីអធិស្ឋាន", "Prayer")) + '<div class="card note" style="color:var(--label)">' + esc(T(l.prayer_km, l.prayer_en)) + "</div>" : "") + "</div>", null);
+  }
+  async function historyPage() {
+    const h = await data("worldhistory");
+    page('<div class="stack12"><div class="row" style="padding-top:8px"><a class="hbtn press" href="#/learn/3" aria-label="' + T("ថយក្រោយ", "Back") + '">' + icon("chevLeft") + "</a></div>" + header(T("ប្រវត្តិសាស្ត្រពិភពលោក", "World history"), T("១២" + NB + "សម័យ មេរៀន ៣៦ និងសំណួរខ្លីៗ", "12" + NB + "eras, 36" + NB + "lessons and short quizzes")) +
+      '<div class="group" style="--div:72px">' + h.map((e) => '<a class="entry press" href="#/era/' + e.id + '"><span class="tile" style="width:44px;height:44px;border-radius:11px;background:var(--teal);font-weight:700;font-size:17px">' + kh(e.id) + '</span><span class="grow"><span class="tt" style="display:block;white-space:normal">' + esc(T(e.title, e.en)) + '</span><span class="ss" style="display:block">' + esc(T(e.years, e.yearsEn)) + "</span></span>" + icon("chev", "chev") + "</a>").join("") + "</div></div>", null);
+  }
+  async function eraPage(id) {
+    const e = (await data("worldhistory")).find((x) => String(x.id) === String(id)); if (!e) { location.hash = "#/history"; return; }
+    page('<div class="stack12"><div class="row" style="padding-top:8px"><a class="hbtn press" href="#/history" aria-label="' + T("ថយក្រោយ", "Back") + '">' + icon("chevLeft") + "</a></div>" + header(T(e.title, e.en), T(e.years, e.yearsEn)) +
+      '<div class="card note" style="color:var(--label);line-height:1.7">' + esc(T(e.summary, e.summaryEn)) + "</div>" + sectionTitle(T("មេរៀន", "Lessons")) +
+      '<div class="group" style="--div:72px">' + e.lessons.map((l, i) => entryRow("#/hlesson/" + l.id, "bookPages", "var(--teal)", T(l.title, l.en), T("មេរៀនទី " + kh(i + 1), "Lesson " + (i + 1)))).join("") + "</div></div>", null);
+  }
+  let HQ = null;
+  async function historyLesson(id) {
+    const all = await data("worldhistory"); let era, l;
+    all.forEach((e) => e.lessons.forEach((x) => { if (x.id === id) { era = e; l = x; } }));
+    if (!l) { location.hash = "#/history"; return; }
+    HQ = { l, picks: {} };
+    page('<div class="stack12"><div class="row" style="padding-top:8px"><a class="hbtn press" href="#/era/' + era.id + '" aria-label="' + T("ថយក្រោយ", "Back") + '">' + icon("chevLeft") + "</a></div>" + header(T(l.title, l.en), T(era.title, era.en)) +
+      '<p class="t-body" style="line-height:1.8">' + esc(T(l.intro, l.introEn)) + "</p>" +
+      (l.sections || []).map((s) => '<div class="card" style="padding:16px;display:flex;flex-direction:column;gap:8px"><p class="t-headline">' + esc(T(s.h, s.hEn)) + '</p><p class="t-body" style="line-height:1.8">' + esc(T(s.p, s.pEn || s.p)) + "</p></div>").join("") +
+      ((l.dates || []).length ? sectionTitle(T("កាលបរិច្ឆេទសំខាន់ៗ", "Key dates")) + '<div class="group" style="--div:16px">' + l.dates.map((d) => '<div class="entry" style="flex-direction:column;align-items:flex-start;gap:2px"><span class="t-cap1 b brandc">' + esc(T(d.y, d.yEn)) + '</span><span class="t-sub" style="line-height:1.55">' + esc(T(d.t, d.tEn || d.t)) + "</span></div>").join("") + "</div>" : "") +
+      ((l.people || []).length ? sectionTitle(T("មនុស្សសំខាន់ៗ", "Key people")) + '<div class="group" style="--div:16px">' + l.people.map((p) => '<div class="entry" style="flex-direction:column;align-items:flex-start;gap:2px"><span class="tt">' + esc(T(p.name, p.nameEn)) + '</span><span class="t-sub sec" style="line-height:1.55">' + esc(T(p.role, p.roleEn)) + "</span></div>").join("") + "</div>" : "") +
+      ((l.ideas || []).length ? sectionTitle(T("គំនិតសំខាន់ៗ", "Big ideas")) + '<div class="card" style="padding:14px 16px">' + (S.lang === "km" ? l.ideas : l.ideasEn || l.ideas).map((x) => '<p class="t-body" style="line-height:1.7;margin:4px 0">• ' + esc(x) + "</p>").join("") + "</div>" : "") +
+      ((l.quiz || []).length ? sectionTitle(T("សំណួរខ្លីៗ", "Short quiz")) + '<div id="hquiz" class="stack12"></div>' : "") + "</div>", null);
+    drawHQ();
+  }
+  function drawHQ() {
+    const box = document.getElementById("hquiz"); if (!box || !HQ) return;
+    const letters = S.lang === "km" ? ["ក", "ខ", "គ", "ឃ"] : ["A", "B", "C", "D"];
+    box.innerHTML = HQ.l.quiz.map((q, i) => { const p = HQ.picks[i], ans = S.lang === "km" ? q.a : (q.aEn || q.a);
+      return '<div class="qcard" style="gap:10px"><p class="t-headline" style="line-height:1.6">' + esc(T(q.q, q.qEn)) + '</p><div class="opts">' + ans.map((a, k) => { let cls = "opt press"; if (p != null) cls += k === q.ok ? " right" : k === p ? " bad" : " dim";
+        return '<button class="' + cls + '" data-hq="' + i + ":" + k + '"' + (p != null ? " disabled" : "") + '><span class="k">' + letters[k] + '</span><span class="tx">' + esc(a) + '</span><span class="mk">' + (p != null && k === q.ok ? icon("checkCircle") : p === k ? icon("xCircle") : "") + "</span></button>"; }).join("") + "</div></div>"; }).join("");
+  }
+  document.addEventListener("click", (e) => {
+    const h = e.target.closest("[data-hq]"); if (h && HQ) { const [i, k] = h.dataset.hq.split(":").map(Number); if (HQ.picks[i] == null) { HQ.picks[i] = k; drawHQ(); } return; }
+    const l = e.target.closest("[data-letter]"); if (l) { const b = document.getElementById("bigl"); if (b) { b.innerHTML = '<div class="bigletter" data-close="1">' + esc(l.dataset.letter) + '<span class="t-sub sec">' + T("ចុចដើម្បីបិទ", "Tap to close") + "</span></div>"; } return; }
+    const c = e.target.closest("[data-close]"); if (c) c.remove();
   });
 
   // ---------- Me ----------
@@ -1657,6 +1739,12 @@
         case "iphone": return iphoneOnly(p[1]);
         case "search": return searchPage();
         case "kept": return keptPage("kept");
+        case "letters": return lettersPage();
+        case "lessons": return lessonsPage();
+        case "lesson": return lessonPage(p[1]);
+        case "history": return historyPage();
+        case "era": return eraPage(p[1]);
+        case "hlesson": return historyLesson(p[1]);
         case "notes": return keptPage("notes");
         case "notepad": return notepadList();
         case "note": return noteEditor(p[1]);
