@@ -89,6 +89,8 @@ const nextConfig: NextConfig = {
         { source: "/settings/security", destination: "/faithin-app/settings-security.html" },
         { source: "/studio", destination: "/faithin-app/studio.html" },
         { source: "/dashboard", destination: "/faithin-app/dashboard.html" },
+        // Faith App on the web: one page; the screens change after the "#".
+        { source: "/faith-app", destination: "/faith-app/index.html" },
       ],
       afterFiles: [],
       fallback: [],
@@ -134,6 +136,14 @@ const nextConfig: NextConfig = {
       },
       {
         source: "/faithin-app/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=0, must-revalidate, s-maxage=0" }],
+      },
+      {
+        source: "/faith-app/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=0, must-revalidate, s-maxage=0" }],
+      },
+      {
+        source: "/faith-app",
         headers: [{ key: "Cache-Control", value: "public, max-age=0, must-revalidate, s-maxage=0" }],
       },
       {
