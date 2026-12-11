@@ -519,3 +519,16 @@ svg.i.big24 { width: 24px; height: 24px; }
 
 .goalopt { flex: 1; min-height: 44px; border-radius: 12px; background: var(--card); font-size: 17px; font-weight: 600; }
 .goalopt.on { background: var(--brand-solid); color: #fff; }
+
+/* Verse panel, highlights, notepad */
+.vb[data-v] { cursor: pointer; border-radius: 6px; transition: background 0.2s; }
+.vb.saved::after, .vb.noted::after { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 4px; background: var(--gold); margin-left: 6px; vertical-align: middle; }
+.vb.noted::after { background: var(--brand-color); }
+.vsheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; padding: 16px 20px calc(env(safe-area-inset-bottom) + 16px); background: var(--card); border-top: 0.5px solid var(--separator); border-radius: 20px 20px 0 0; }
+.vsheet .in { max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+.vsheet .hbtn { background: var(--fill); }
+.hlc { width: 36px; height: 36px; border-radius: 18px; border: 2px solid transparent; }
+.hlc.on { border-color: var(--label); }
+.vsheet textarea, .nbody, .ntitle { width: 100%; border: 0; outline: 0; font: inherit; color: var(--label); background: var(--bg); border-radius: 12px; padding: 12px; font-size: 17px; resize: vertical; }
+.ntitle { font-size: 24px; font-weight: 700; background: transparent; padding: 4px 0; }
+.nbody { min-height: 60vh; background: var(--card); line-height: 1.7; }

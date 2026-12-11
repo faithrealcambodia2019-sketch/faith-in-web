@@ -388,6 +388,7 @@
     if (sec === 2) body = header(T("នំម៉ាណាប្រចាំថ្ងៃ", "Our Daily Bread"), T("សេចក្ដីសញ្ជឹងគិតរាល់ថ្ងៃ", "A devotion each day")) +
       soon("cup", "var(--gold)", T("មាននៅក្នុងកម្មវិធី iPhone", "In the iPhone app"), T("សេចក្ដីសញ្ជឹងគិត «នំម៉ាណាប្រចាំថ្ងៃ» ជារបស់ Our Daily Bread Ministries ហើយមានតែនៅក្នុងកម្មវិធី iPhone ប៉ុណ្ណោះ។", "Our Daily Bread devotions belong to Our Daily Bread Ministries, so they are only in the iPhone app."));
     if (sec === 3) return plansPage();
+    if (sec === 4) return studyPage();
     if (sec === 3) body = header(T("ផែនការអាន", "Reading plans"), T("អានព្រះគម្ពីររាល់ថ្ងៃ", "Read the Bible every day")) +
       soon("calendar", "var(--brand-color)", T("ឆាប់ៗនេះនៅលើវេប", "Coming to the web soon"), T("ផែនការអាន «ព្រះគម្ពីរក្នុងមួយឆ្នាំ» និងផ្សេងៗទៀត កំពុងរៀបចំសម្រាប់វេបសាយ។", "Bible in a year and the other plans are being added to the website."));
     if (sec === 4) body = header(T("ការសិក្សា", "Study"), T("កំណត់ចំណាំ ការគូសពណ៌ និងការអានរបស់ខ្ញុំ", "My notes, highlights and reading")) +
@@ -448,7 +449,7 @@
         if (!items.length) throw new Error("empty");
         items.forEach((it, i) => {
           const t = esc(String(it.text).replace(/\s*\n\s*/g, " "));
-          html += '<p class="vb">' + (i === 0 ? '<span class="drop">' + kh(c) + "</span>" : '<span class="vn">' + kh(it.v) + "</span>") + t + "</p>";
+          html += '<p class="vb" data-v="' + it.v + '">' + (i === 0 ? '<span class="drop">' + kh(c) + "</span>" : '<span class="vn">' + kh(it.v) + "</span>") + t + "</p>";
           if (wantEn && enVerses[it.v]) html += '<span class="en">' + esc(enVerses[it.v]) + "</span>";
         });
       } else {
@@ -457,7 +458,9 @@
         nums.forEach((n, i) => { html += '<p class="vb" style="font-family:var(--font)">' + (i === 0 ? '<span class="drop">' + c + "</span>" : '<span class="vn">' + n + "</span>") + esc(enVerses[n]) + "</p>"; });
       }
       html += '<p class="t-cap1 sec" style="text-align:center;margin-top:22px;clear:both">' + (wantKm ? "© 1954, 1962 Bible Society in Cambodia" : "") + (wantKm && wantEn ? " · " : "") + (wantEn ? "Berean Standard Bible · Public domain" : "") + "</p>";
+      el.dataset.b = b.c; el.dataset.c = c;
       el.innerHTML = html;
+      applyMarks();
     } catch (e) {
       const el = document.getElementById("reader");
       if (el) el.innerHTML = '<p class="loading">' + T("មិនអាចបើកជំពូកនេះបានទេ។ សូមពិនិត្យអ៊ីនធឺណិត។", "Could not open this chapter. Check the internet.") + '<br><br><button class="btn secondary" style="width:auto;display:inline-flex;padding:10px 18px" data-act="retry">' + T("ព្យាយាមម្ដងទៀត", "Try again") + "</button></p>";
@@ -1434,6 +1437,106 @@
     const a = e.target.closest('[data-act="searchquiz"]'); if (a) { startQuiz("review", SEARCHQ); }
   });
 
+  // ---------- Study (KBStudyHub) with verse highlights, saved verses and notes ----------
+  const MARKS = () => store.get("marks", {}), SAVED = () => store.get("savedVerses", []), NOTES = () => store.get("notes", {});
+  const HL = { yellow: "rgba(245,200,60,.38)", green: "rgba(80,190,120,.30)", blue: "rgba(80,140,240,.28)", pink: "rgba(240,110,150,.28)" };
+  const vKey = (b, c, v) => b + "." + c + "." + v;
+  const vLabel = (k) => { const [b, c, v] = k.split("."); return bookName(bookOf(b)) + " " + kh(c) + ":" + kh(v); };
+  function studyPage() {
+    const marks = Object.keys(MARKS()).length, saved = SAVED().length, notes = Object.keys(NOTES()).length, bs = bibleStreak();
+    const row = (href, ic, color, title, sub) => '<a class="today press" href="' + href + '">' + tileHTML(ic, color, 42) + '<span class="grow"><span class="tt" style="display:block">' + esc(title) + '</span><span class="ss">' + esc(sub) + "</span></span>" + icon("chev", "chev") + "</a>";
+    const t = today(); let week = "";
+    for (let off = 6; off >= 0; off--) { const d = t - off, on = stats.readDays.includes(d), wd = dateOf(d).getDay(); week += '<div><span class="d">' + (S.lang === "km" ? SHORT_KM : SHORT_EN)[wd] + '</span><span class="c' + (on ? " on" : "") + (off === 0 && !on ? " now" : "") + '">' + (on ? icon("check") : "") + "</span></div>"; }
+    page('<div class="stack" style="gap:22px"><div style="padding-top:12px">' + seg("bible", 4, BIBLE_SEG()) + "</div>" + header(T("ការសិក្សា", "Study"), T("ព្រះគម្ពីររបស់ខ្ញុំ", "My Bible")) +
+      '<div class="cols"><div>' +
+      '<a class="cont press" href="#/iphone/studybible"><span class="thumb" style="width:52px;height:52px">' + icon("bookPages") + '</span><span class="grow"><span class="t-headline" style="display:block">' + T("ព្រះគម្ពីរសិក្សា", "Study Bible") + '</span><span class="t-cap1" style="display:block;opacity:.85">' +
+        T("សេចក្ដីផ្ដើម និងកំណត់ចំណាំសិក្សា គម្ពីរទាំង ៦៦", "Introductions and study notes for all 66" + NB + "books") + "</span></span>" + icon("chev") + "</a>" +
+      '<div class="stack12">' + sectionTitle(T("ឧបករណ៍សិក្សា", "Study tools")) + '<div class="group" style="--div:70px">' + row("#/iphone/lessons", "gradcap", "var(--brand-solid)", T("មេរៀនព្រះគម្ពីរ", "Bible lessons"), T("មេរៀនខ្លីៗ សម្រាប់គម្ពីរនីមួយៗ", "Short lessons for each book")) +
+        row("#/home", "bookPages", "var(--teal)", T("រូបភាពខគម្ពីរ", "Verse pictures"), T("រូបភាពខគម្ពីរថ្ងៃនេះ នៅទំព័រដើម", "Today’s verse picture is on Home")) + "</div></div>" +
+      '<div class="stack12">' + sectionTitle(T("ការអានរបស់ខ្ញុំ", "My reading")) + '<div class="card daily"><div class="row" style="gap:12px">' + tileHTML("flame", "var(--gold)", 42) + '<div class="grow"><p class="t-headline">' +
+        T(kh(bs) + NB + "ថ្ងៃជាប់គ្នា", bs === 1 ? "1" + NB + "day in a row" : bs + NB + "days in a row") + '</p><p class="t-cap1 sec">' + T("ជំពូកបានអាន " + khCount(stats.readChapters.length), stats.readChapters.length + " chapters read") + '</p></div></div><div class="week">' + week + "</div></div></div>" +
+      '</div><div><div class="stack12">' + sectionTitle(T("ទុកក្នុងព្រះគម្ពីររបស់ខ្ញុំ", "Kept in my Bible")) + '<div class="group" style="--div:70px">' +
+        row("#/kept", "pencil", "#D99E1A", T("ខដាក់ពណ៌ និងខដែលបានរក្សាទុក", "Highlights and saved verses"), marks + saved === 0 ? T("ចុចលើខណាមួយ ដើម្បីដាក់ពណ៌ ឬរក្សាទុក", "Tap a verse to highlight or save it") : T(kh(marks) + " ដាក់ពណ៌" + NB + "· " + kh(saved) + " រក្សាទុក", marks + " highlighted" + NB + "· " + saved + " saved")) +
+        row("#/notes", "note", "var(--brand-solid)", T("កំណត់ចំណាំ", "Notes"), notes === 0 ? T("ចុចលើខណាមួយ ដើម្បីកត់ចំណាំ", "Tap a verse to write a note") : T(kh(notes) + " កំណត់ចំណាំ", notes + " " + (notes === 1 ? "note" : "notes"))) +
+        row("#/iphone/collections", "stack", "var(--teal)", T("បញ្ជីខគម្ពីរ", "Verse collections"), T("ដាក់ខដែលអ្នកចូលចិត្តជាក្រុម", "Keep favourite verses together")) +
+        row("#/iphone/memory", "heart", "var(--navy)", T("ខគម្ពីរចងចាំ", "Memory verses"), T("រៀនខគម្ពីរឲ្យចាំ ម្ដងមួយខ", "Learn verses by heart, one at a time")) + "</div></div></div></div></div>", "bible", true);
+  }
+  async function keptPage(kind) {
+    const isNotes = kind === "notes", marks = MARKS(), saved = SAVED(), notes = NOTES();
+    const keys = isNotes ? Object.keys(notes) : Array.from(new Set(Object.keys(marks).concat(saved)));
+    keys.sort((a, z) => { const [ab, ac, av] = a.split("."), [zb, zc, zv] = z.split("."); return BOOKS.indexOf(bookOf(ab)) - BOOKS.indexOf(bookOf(zb)) || ac - zc || av - zv; });
+    page('<div class="stack12"><div class="row" style="padding-top:8px"><a class="hbtn press" href="#/bible/4" aria-label="' + T("ថយក្រោយ", "Back") + '">' + icon("chevLeft") + "</a></div>" +
+      header(isNotes ? T("កំណត់ចំណាំ", "Notes") : T("ខដាក់ពណ៌ និងខដែលបានរក្សាទុក", "Highlights and saved verses"), null) +
+      (keys.length ? '<div class="group" style="--div:16px" id="keptlist">' + keys.map((k) => { const [b, c] = k.split(".");
+        return '<a class="entry press" style="flex-direction:column;align-items:flex-start;gap:4px" href="#/bible/read/' + b + "/" + c + '"><span class="row" style="gap:8px;width:100%"><span class="t-cap1 b brandc grow">' + esc(vLabel(k)) + "</span>" +
+          (marks[k] ? '<span style="width:14px;height:14px;border-radius:7px;background:' + HL[marks[k]] + '"></span>' : "") + (saved.includes(k) ? '<span style="color:var(--gold)">' + icon("bookmark") + "</span>" : "") + "</span>" +
+          '<span class="t-sub" data-vtext="' + k + '" style="line-height:1.6">' + (isNotes ? esc(notes[k]) : "…") + "</span></a>"; }).join("") + "</div>"
+        : soon(isNotes ? "note" : "pencil", isNotes ? "var(--brand-solid)" : "#D99E1A", isNotes ? T("មិនទាន់មានកំណត់ចំណាំ", "No notes yet") : T("មិនទាន់មានទេ", "Nothing yet"), isNotes ? T("ចុចលើខណាមួយក្នុងព្រះគម្ពីរ ដើម្បីកត់ចំណាំ", "Tap a verse in the Bible to write a note") : T("ចុចលើខណាមួយក្នុងព្រះគម្ពីរ ដើម្បីដាក់ពណ៌ ឬរក្សាទុក", "Tap a verse in the Bible to highlight or save it"))) + "</div>", null);
+    if (!isNotes) for (const k of keys) { const [b, c, v] = k.split("."); try { const r = await json("/api/bible/chapter?book=" + b + "&chapter=" + c + "&version=KHMER_OLD_1954"); const it = (r.items || []).find((x) => String(x.v) === v); const el = $app.querySelector('[data-vtext="' + k + '"]'); if (el && it) el.textContent = String(it.text).replace(/\s*\n\s*/g, " "); } catch (e) { /* skip */ } }
+  }
+  // Tap a verse in the reader: highlight, save, note, copy (like the app's verse panel).
+  function verseSheet(b, c, v, text) {
+    const k = vKey(b, c, v), mk = MARKS()[k], sv = SAVED().includes(k), nt = NOTES()[k] || "";
+    closeSheet();
+    const d = document.createElement("div"); d.className = "vsheet"; d.id = "vsheet";
+    d.innerHTML = '<div class="in"><div class="row"><span class="t-headline grow">' + esc(vLabel(k)) + '</span><button class="hbtn" data-vs="close" aria-label="' + T("បិទ", "Close") + '">' + icon("x") + "</button></div>" +
+      '<div class="row" style="gap:12px">' + Object.keys(HL).map((h) => '<button class="hlc' + (mk === h ? " on" : "") + '" style="background:' + HL[h] + '" data-vs="hl" data-h="' + h + '" aria-label="' + h + '"></button>').join("") +
+      (mk ? '<button class="t-sub sb sec" data-vs="hl" data-h="">' + T("លុបពណ៌", "Remove colour") + "</button>" : "") + "</div>" +
+      '<div class="hrow"><button class="btn secondary press" data-vs="save">' + icon(sv ? "bookmark" : "bookmarkLine") + (sv ? T("បានរក្សាទុក", "Saved") : T("រក្សាទុក", "Save")) + '</button><button class="btn secondary press" data-vs="copy">' + icon("stack") + T("ចម្លង", "Copy") + "</button></div>" +
+      '<textarea id="vnote" rows="3" placeholder="' + T("កត់ចំណាំ…", "Write a note…") + '">' + esc(nt) + '</textarea><button class="btn solid press" data-vs="note">' + T("រក្សាទុកកំណត់ចំណាំ", "Save note") + "</button></div>";
+    d.dataset.k = k; d.dataset.text = text;
+    document.body.appendChild(d);
+  }
+  function closeSheet() { const o = document.getElementById("vsheet"); if (o) o.remove(); }
+  document.addEventListener("click", (e) => {
+    const vs = e.target.closest(".vb[data-v]");
+    if (vs && !e.target.closest("a,button")) { const r = vs.closest("#reader"); if (r) { verseSheet(r.dataset.b, r.dataset.c, vs.dataset.v, vs.textContent); return; } }
+    const a = e.target.closest("[data-vs]"); if (!a) return;
+    const sh = document.getElementById("vsheet"), k = sh && sh.dataset.k; if (!k) return;
+    const act = a.dataset.vs;
+    if (act === "close") return closeSheet();
+    if (act === "hl") { const m = MARKS(); if (a.dataset.h) m[k] = a.dataset.h; else delete m[k]; store.set("marks", m); }
+    if (act === "save") { const s = SAVED(); store.set("savedVerses", s.includes(k) ? s.filter((x) => x !== k) : s.concat(k)); }
+    if (act === "copy") { const t = sh.dataset.text.replace(/^[០-៩0-9]+/, "").trim() + " — " + vLabel(k); if (navigator.clipboard) navigator.clipboard.writeText(t); }
+    if (act === "note") { const n = NOTES(), t = document.getElementById("vnote").value.trim(); if (t) n[k] = t; else delete n[k]; store.set("notes", n); }
+    closeSheet(); applyMarks();
+  });
+  function applyMarks() {
+    const r = document.getElementById("reader"); if (!r) return;
+    const m = MARKS(), s = SAVED(), n = NOTES();
+    r.querySelectorAll(".vb[data-v]").forEach((el) => { const k = vKey(r.dataset.b, r.dataset.c, el.dataset.v); el.style.background = m[k] ? HL[m[k]] : ""; el.classList.toggle("saved", s.includes(k)); el.classList.toggle("noted", !!n[k]); });
+  }
+
+  // ---------- Notepad (on this device) ----------
+  const NOTEPAD = () => store.get("notepad", []);
+  function notepadList() {
+    const list = NOTEPAD().slice().sort((a, z) => (z.pin ? 1 : 0) - (a.pin ? 1 : 0) || z.t - a.t);
+    page('<div class="stack12"><div class="row" style="padding-top:8px"><a class="hbtn press" href="#/me" aria-label="' + T("ថយក្រោយ", "Back") + '">' + icon("chevLeft") + '</a><span class="grow"></span><a class="hbtn press" href="#/note/new" aria-label="' + T("កំណត់ត្រាថ្មី", "New note") + '">' + icon("plus") + "</a></div>" +
+      header(T("សៀវភៅកត់ត្រា", "Notepad"), list.length ? T(kh(list.length) + NB + "កំណត់ត្រា", list.length === 1 ? "1" + NB + "note" : list.length + NB + "notes") : T("គំនិត សេចក្ដីអធិស្ឋាន បញ្ជី និងគំរូ", "Thoughts, prayers, lists and templates")) +
+      '<p class="t-cap1 sec">' + T("កំណត់ត្រារក្សាទុកនៅលើឧបករណ៍នេះប៉ុណ្ណោះ។", "Notes are kept on this device only.") + "</p>" +
+      (list.length ? '<div class="group" style="--div:16px">' + list.map((n) => '<a class="entry press" style="flex-direction:column;align-items:flex-start;gap:2px" href="#/note/' + n.id + '"><span class="row" style="gap:6px;width:100%"><span class="tt grow">' + esc(n.title || T("គ្មានចំណងជើង", "Untitled")) + "</span>" + (n.pin ? '<span class="brandc">' + icon("bookmark") + "</span>" : "") + '</span><span class="ss" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">' + esc(n.body || "") + '</span><span class="t-cap2 sec">' + new Date(n.t).toLocaleDateString(S.lang === "km" ? "km-KH" : "en-GB") + "</span></a>").join("") + "</div>"
+        : '<a class="card soon press" href="#/note/new">' + tileHTML("note", "var(--navy)", 52) + '<p class="t-headline">' + T("កំណត់ត្រាថ្មី", "New note") + '</p><p class="t-sub sec">' + T("សរសេរគំនិត សេចក្ដីអធិស្ឋាន ឬបញ្ជី", "Write a thought, a prayer or a list") + "</p></a>") + "</div>", null);
+  }
+  function noteEditor(id) {
+    let n = NOTEPAD().find((x) => x.id === id);
+    if (!n) n = { id: "n" + Date.now(), title: "", body: "", pin: false, t: Date.now(), fresh: true };
+    page('<div class="stack12"><div class="row" style="padding-top:8px;gap:8px"><button class="hbtn press" data-np="done" aria-label="' + T("រួចរាល់", "Done") + '">' + icon("chevLeft") + '</button><span class="grow"></span><button class="hbtn press" data-np="pin" aria-label="' + T("ខ្ទាស់", "Pin") + '"><span class="' + (n.pin ? "brandc" : "") + '">' + icon(n.pin ? "bookmark" : "bookmarkLine") + '</span></button>' +
+      (n.fresh ? "" : '<button class="hbtn press" data-np="del" aria-label="' + T("លុប", "Delete") + '" style="color:var(--wrong)">' + icon("x") + "</button>") + "</div>" +
+      '<input id="ntitle" class="ntitle" placeholder="' + T("ចំណងជើង", "Title") + '" value="' + esc(n.title) + '"><textarea id="nbody" class="nbody" placeholder="' + T("សរសេរនៅទីនេះ…", "Write here…") + '">' + esc(n.body) + "</textarea></div>", null);
+    const save = () => { const t = document.getElementById("ntitle"), b = document.getElementById("nbody"); if (!t) return; n.title = t.value; n.body = b.value; n.t = Date.now(); delete n.fresh; const list = NOTEPAD().filter((x) => x.id !== n.id); if (n.title.trim() || n.body.trim()) list.push(n); store.set("notepad", list); };
+    $app.querySelectorAll("#ntitle,#nbody").forEach((el) => el.addEventListener("input", save));
+    NOTE_CUR = { n, save };
+    if (n.fresh) setTimeout(() => { const t = document.getElementById("ntitle"); if (t) t.focus(); }, 50);
+  }
+  let NOTE_CUR = null;
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest("[data-np]"); if (!a || !NOTE_CUR) return;
+    const { n, save } = NOTE_CUR;
+    if (a.dataset.np === "done") { save(); location.hash = "#/notepad"; }
+    if (a.dataset.np === "pin") { n.pin = !n.pin; save(); noteEditor(n.id); }
+    if (a.dataset.np === "del" && confirm(T("លុបកំណត់ត្រានេះ?", "Delete this note?"))) { store.set("notepad", NOTEPAD().filter((x) => x.id !== n.id)); location.hash = "#/notepad"; }
+  });
+
   // ---------- Me ----------
   function me() {
     const answered = stats.answered, acc = answered ? Math.round(stats.correct / answered * 100) : 0;
@@ -1448,7 +1551,7 @@
         "</span></div><i></i><div><b>" + icon("bookOpen") + kh((stats.readStories || []).length) + "</b><span>" + T("រឿងបានអាន", "Stories") + "</span></div></div></div>" +
       '</div><div><div class="group" style="--div:72px">' + entryRow("#/iphone/family", "house", "var(--brand-color)", T("គ្រួសារយើង", "Our family"), T("មែកធាងគ្រួសារ និងដំណើរជីវិតយើង", "Family tree and our life journey")) +
         entryRow("#/iphone/finance", "pie", "var(--brand-solid)", T("ហិរញ្ញវត្ថុគ្រួសារ", "Family finance"), T("គណនី ថវិកា និងគោលដៅ", "Accounts, budgets and goals")) +
-        entryRow("#/iphone/notepad", "note", "var(--navy)", T("សៀវភៅកត់ត្រា", "Notepad"), T("គំនិត សេចក្ដីអធិស្ឋាន បញ្ជី និងគំរូ", "Thoughts, prayers, lists and templates")) + "</div></div></div>" +
+        entryRow("#/notepad", "note", "var(--navy)", T("សៀវភៅកត់ត្រា", "Notepad"), T("គំនិត សេចក្ដីអធិស្ឋាន បញ្ជី និងគំរូ", "Thoughts, prayers, lists and templates")) + "</div></div></div>" +
       '<div class="stack12">' + sectionTitle(T("សកម្មភាពរបស់ខ្ញុំ", "My activity")) + '<div class="card"><div class="statgrid">' +
         cell("qCircle", khCount(answered), T("សំណួរបានឆ្លើយ", "Answered")) + cell("target", kh(acc) + "%", T("ភាពត្រឹមត្រូវ", "Accuracy")) + cell("flame", kh(stats.bestStreak), T("ថ្ងៃជាប់គ្នាល្អបំផុត", "Best streak")) +
         '</div><div class="statgrid" style="border-top:1px solid var(--separator)">' + cell("seal", khCount(stats.mastered.length), T("សំណួរដែលចេះ", "Questions known")) + cell("stack", khCount(stats.quizzes), T("ការប្រកួតបានលេង", "Quizzes played")) +
@@ -1522,6 +1625,7 @@
     if (p[0] !== "quiz") stopTimer();
     aStop();
     stopScenes();
+    closeSheet();
     if (p[0] !== "story") READING = null;
     try {
       if (!BOOKS.length) BOOKS = await data("books");
@@ -1552,6 +1656,10 @@
         case "versepic": return versePicDetail();
         case "iphone": return iphoneOnly(p[1]);
         case "search": return searchPage();
+        case "kept": return keptPage("kept");
+        case "notes": return keptPage("notes");
+        case "notepad": return notepadList();
+        case "note": return noteEditor(p[1]);
         case "goal": return goalPage();
         case "team": return iphoneOnly(p[0]);
         default: return home();
