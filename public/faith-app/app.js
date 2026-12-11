@@ -3097,5 +3097,8 @@
   }
   document.documentElement.lang = S.lang;
   window.addEventListener("hashchange", route);
+  if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("/faith-app-sw.js", { scope: "/" }).catch(() => {}));
+  const netNote = () => { let n = document.getElementById("offline"); if (navigator.onLine) { if (n) n.remove(); return; } if (!n) { n = document.createElement("div"); n.id = "offline"; n.setAttribute("role", "status"); document.body.appendChild(n); } n.textContent = T("គ្មានអ៊ីនធឺណិត។ ផ្នែកខ្លះត្រូវការអ៊ីនធឺណិត។", "You’re offline. Some parts need the internet."); };
+  window.addEventListener("online", netNote); window.addEventListener("offline", netNote); netNote();
   route();
 })();
