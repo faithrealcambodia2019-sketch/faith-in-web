@@ -1383,6 +1383,57 @@
     if (a.dataset.act === "unsave") { e.stopPropagation(); store.set("words", myWords().filter((x) => x !== a.dataset.en)); keepScroll = true; route(); }
   }, true);
 
+  // ---------- Search (SearchTab) and Daily goal (GoalSheet) ----------
+  let SQ = "";
+  async function searchPage() {
+    const sugg = S.lang === "en" ? ["Moses", "David", "Jesus", "Genesis", "Love", "Noah"] : SUGG_KM;
+    page('<div class="stack12"><div class="row" style="padding-top:8px"><button class="hbtn press" data-act="back" aria-label="' + T("បិទ", "Close") + '">' + icon("x") + "</button></div>" + header(T("ស្វែងរក", "Search"), null) +
+      '<label class="sfield">' + icon("search") + '<input id="gsearch" type="search" placeholder="' + T("ព្រះគម្ពីរ កំណត់ចំណាំ រឿង និងច្រើនទៀត", "Bible, notes, stories and more") + '" value="' + esc(SQ) + '" autocomplete="off"></label><div id="sres"></div></div>', null);
+    const inp = document.getElementById("gsearch"); let t = null;
+    inp.addEventListener("input", () => { clearTimeout(t); t = setTimeout(() => { SQ = inp.value.trim(); drawSearch(sugg); }, 250); });
+    if (!SQ) setTimeout(() => inp.focus(), 50);
+    drawSearch(sugg);
+  }
+  const SUGG_KM = ["ម៉ូសេ", "ដាវីឌ", "ព្រះយេស៊ូវ", "លោកុប្បត្តិ", "សេចក្ដីស្រឡាញ់", "ណូអេ"];
+  async function drawSearch(sugg) {
+    const box = document.getElementById("sres"); if (!box) return;
+    const q = SQ, head = (t) => '<p class="t-cap1 sb sec" style="margin:18px 4px 8px">' + esc(t) + "</p>";
+    if (q.length < 2) { box.innerHTML = head(T("សាកស្វែងរក", "Try searching")) + '<div class="group" style="--div:16px">' + sugg.map((s) => '<button class="entry press" style="min-height:48px" data-sugg="' + esc(s) + '"><span class="sec">' + icon("search") + '</span><span class="t-body grow">' + esc(s) + "</span></button>").join("") + "</div>"; return; }
+    box.innerHTML = '<p class="t-sub sec" style="padding:16px 4px">' + T("កំពុងស្វែងរក…", "Searching…") + "</p>";
+    const low = q.toLowerCase();
+    const [stories, qs, verses, words] = await Promise.all([loadStories(), data("questions"), data("verses"), loadWords()]);
+    const st = stories.filter((s) => storyTitle(s).toLowerCase().includes(low) || s.pages.some((p) => pageText(p).toLowerCase().includes(low))).slice(0, 20);
+    const vs = verses.filter((v) => (v.text + " " + (v.text_en || "") + " " + v.book + " " + (v.en || "")).toLowerCase().includes(low)).slice(0, 20);
+    const ws = words.concat(NAMES).filter((w) => w.en.toLowerCase().startsWith(low) || w.km.includes(q) || (w.ko || "").includes(q)).slice(0, 12);
+    const qq = qs.filter((x) => (qText(x) + " " + qAnswer(x)).toLowerCase().includes(low));
+    let bible = [];
+    if (/[ក-៿]/.test(q)) { try { const r = await json("/api/bible/search?q=" + encodeURIComponent(q) + "&limit=30"); bible = (r.data && r.data.items) || []; } catch (e) { /* none */ } }
+    if (SQ !== q) return;
+    let h = "";
+    if (bible.length) h += head(T("ព្រះគម្ពីរ" + NB + "· ១៩៥៤", "Bible" + NB + "· 1954")) + '<div class="group" style="--div:16px">' + bible.map((v) => { const m = String(v.reference).match(/^(.+?)\s+(\d+):(\d+)/), b = m && BOOKS.find((x) => x.km.replace(/​/g, "") === m[1].replace(/​/g, "") || x.q === m[1]);
+      return '<a class="entry press" style="flex-direction:column;align-items:flex-start;gap:4px" href="' + (b ? "#/bible/read/" + b.c + "/" + m[2] : "#/search") + '"><span class="t-cap1 b brandc">' + esc(kh(v.reference)) + '</span><span class="t-sub" style="line-height:1.6">' + esc(v.text) + "</span></a>"; }).join("") + "</div>";
+    if (st.length) h += head(T("រឿង", "Stories")) + '<div class="group" style="--div:92px">' + st.map((s) => '<a class="entry press" href="#/story/' + s.id + '"><span class="cthumb" style="width:64px;height:48px">' + sceneCanvas(s.id, "cover", false, false) + '</span><span class="grow"><span class="tt" style="display:block">' + esc(storyTitle(s)) + '</span><span class="ss" style="display:block">' + esc(pageRef(s.pages[0])) + "</span></span></a>").join("") + "</div>";
+    if (ws.length) h += head(T("ពាក្យ", "Words")) + '<div class="group" style="--div:76px">' + ws.map((w) => '<a class="entry press wrow" href="#/word/' + wordKey(w) + '">' + (w.sc ? '<span class="wthumb">' + wordCanvas(w) + "</span>" : "") + '<span class="grow"><b>' + esc(w.en) + '</b> <span class="sec">' + esc(w.ko || "") + '</span><span class="t-body sb brandc" style="display:block">' + esc(w.km) + "</span></span></a>").join("") + "</div>";
+    if (vs.length) h += head(T("ខគម្ពីរប្រចាំថ្ងៃ", "Verses of the day")) + '<div class="group" style="--div:16px">' + vs.map((v) => '<div class="entry" style="flex-direction:column;align-items:flex-start;gap:4px"><span class="t-cap1 b brandc">' + esc(S.lang === "km" ? v.book + " " + v.ref : v.en) + '</span><span class="t-sub" style="line-height:1.6">' + esc(S.lang === "km" ? v.text : v.text_en) + "</span></div>").join("") + "</div>";
+    if (qq.length) { SEARCHQ = qq.map((x) => x.id); h += head(T("សំណួរ", "Questions")) + '<button class="btn secondary press" data-act="searchquiz" style="margin-bottom:10px">' + icon("play") + T("ហាត់សំណួរទាំងនេះ", "Practise these questions") + "</button>" + '<div class="group" style="--div:16px">' + qq.slice(0, 20).map((x) => '<div class="entry" style="flex-direction:column;align-items:flex-start;gap:4px"><span class="t-sub sb" style="line-height:1.55">' + esc(qText(x)) + '</span><span class="t-foot" style="color:var(--correct)">' + T("ចម្លើយ៖ ", "Answer: ") + esc(qAnswer(x)) + '</span><span class="t-cap1 sec">' + esc(qRef(x)) + "</span></div>").join("") + "</div>"; }
+    box.innerHTML = h || '<div class="card soon">' + icon("search", "big24") + '<p class="t-headline">' + T("រកមិនឃើញ", "No results") + '</p><p class="t-sub sec">' + T("រកមិនឃើញ «" + esc(q) + "» ទេ។ សាកពាក្យផ្សេង ឬពិនិត្យអក្ខរាវិរុទ្ធ។", "Nothing matches “" + esc(q) + "”. Try another word or check the spelling.") + "</p></div>";
+    stopScenes(); paintScenes(); paintWords(false);
+  }
+  let SEARCHQ = [];
+  function goalPage() {
+    const done = answeredToday(), goal = S.dailyGoal, f = goal ? Math.min(1, done / goal) : 0, C = 2 * Math.PI * 34;
+    page('<div class="stack" style="align-items:center;text-align:center;padding-top:30px;gap:18px;max-width:520px;margin:0 auto">' +
+      '<span class="goal" style="width:80px;height:80px;border-radius:40px"><svg viewBox="0 0 80 80" style="inset:8px;width:64px;height:64px"><circle cx="40" cy="40" r="34" fill="none" stroke="rgba(128,128,128,.18)" stroke-width="5"/>' + (f > 0 ? '<circle cx="40" cy="40" r="34" fill="none" stroke="' + (f >= 1 ? "var(--correct)" : "var(--brand-color)") + '" stroke-width="5" stroke-linecap="round" stroke-dasharray="' + C + '" stroke-dashoffset="' + C * (1 - f) + '"/>' : "") +
+      '</svg><b style="font-size:20px" class="' + (done ? "on" : "") + '">' + kh(done) + '</b></span><h1 class="t-title2">' + T("គោលដៅប្រចាំថ្ងៃ", "Daily goal") + '</h1><p class="t-sub sec">' + T("ថ្ងៃនេះ អ្នកបានឆ្លើយ " + kh(done) + " ក្នុងចំណោម " + kh(goal) + NB + "សំណួរ", "You’ve answered " + done + " of " + goal + NB + "questions today") + "</p>" +
+      '<div class="row" style="gap:10px;width:100%">' + [5, 10, 20, 30, 50].map((n) => '<button class="press goalopt' + (n === goal ? " on" : "") + '" data-goal="' + n + '">' + kh(n) + "</button>").join("") + '</div><p class="t-cap1 sec">' + T("សំណួរក្នុងមួយថ្ងៃ", "Questions a day") + "</p>" +
+      '<button class="btn primary press" data-act="back" style="margin-top:12px">' + T("រួចរាល់", "Done") + "</button></div>", null);
+  }
+  document.addEventListener("click", (e) => {
+    const sg = e.target.closest("[data-sugg]"); if (sg) { SQ = sg.dataset.sugg; const i = document.getElementById("gsearch"); if (i) i.value = SQ; drawSearch([]); return; }
+    const g = e.target.closest("[data-goal]"); if (g) { S.dailyGoal = Number(g.dataset.goal); store.set("dailyGoal", S.dailyGoal); goalPage(); return; }
+    const a = e.target.closest('[data-act="searchquiz"]'); if (a) { startQuiz("review", SEARCHQ); }
+  });
+
   // ---------- Me ----------
   function me() {
     const answered = stats.answered, acc = answered ? Math.round(stats.correct / answered * 100) : 0;
@@ -1500,7 +1551,9 @@
         case "me": return me();
         case "versepic": return versePicDetail();
         case "iphone": return iphoneOnly(p[1]);
-        case "team": case "search": case "goal": return iphoneOnly(p[0]);
+        case "search": return searchPage();
+        case "goal": return goalPage();
+        case "team": return iphoneOnly(p[0]);
         default: return home();
       }
     } catch (e) {

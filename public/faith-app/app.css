@@ -516,3 +516,6 @@ svg.i.big24 { width: 24px; height: 24px; }
 .wthumb { width: 48px; height: 48px; border-radius: 12px; overflow: hidden; flex: none; display: block; }
 .playpill { padding: 0 16px; min-height: 36px; display: inline-flex; align-items: center; border-radius: 18px; background: var(--brand-solid); color: #fff; font-size: 15px; font-weight: 600; }
 .word .pic canvas.scene { background: transparent; }
+
+.goalopt { flex: 1; min-height: 44px; border-radius: 12px; background: var(--card); font-size: 17px; font-weight: 600; }
+.goalopt.on { background: var(--brand-solid); color: #fff; }
