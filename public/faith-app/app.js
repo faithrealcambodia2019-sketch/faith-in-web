@@ -179,8 +179,8 @@
     { id: "me", km: "ខ្ញុំ", en: "Me", icon: "person" },
   ];
   function tabs(active) {
-    $tabs.innerHTML = TABS.map((t) => '<a href="#/' + t.id + '" class="' + (t.id === active ? "on" : "") + '"' + (t.id === active ? ' aria-current="page"' : "") + ">" +
-      icon(t.icon) + "<span>" + T(t.km, t.en) + "</span></a>").join("");
+    $tabs.innerHTML = '<a class="brand" href="#/home"><img src="/faith-app/icons/logo.png" alt="">Faith App</a>' + TABS.map((t) => '<a href="#/' + t.id + '" class="' + (t.id === active ? "on" : "") + '"' + (t.id === active ? ' aria-current="page"' : "") + ">" +
+      icon(t.icon) + "<span>" + T(t.km, t.en) + "</span></a>").join("").replace('<a href="#/community"', '<a class="dk' + (active === "stories" ? " on" : "") + '" href="#/stories">' + icon("bookPages") + "<span>" + T("រឿង", "Stories") + '</span></a><a href="#/community"');
   }
   let keepScroll = false;
   const WIDE = new Set(["home", "learn", "me", "community"]);
@@ -188,10 +188,15 @@
     document.body.classList.toggle("no-tabs", !tab);
     $app.classList.toggle("wide", !!wide || (WIDE.has(tab) && !/^#\/(quiz|story)/.test(location.hash)));
     if (tab) tabs(tab);
-    $app.innerHTML = html;
+    $app.innerHTML = html + (tab ? siteFooter() : "");
     if (!keepScroll) window.scrollTo(0, 0);
     keepScroll = false;
   }
+  const siteFooter = () => '<footer class="sitefoot"><div class="in"><div><p class="logo"><img src="/faith-app/icons/logo.png" alt="">Faith App</p><p style="line-height:1.7">' +
+    T("ព្រះគម្ពីរ រឿង សំណួរ និងផែនការអាន ជាភាសាខ្មែរ និងអង់គ្លេស។", "The Bible, stories, quizzes and reading plans in Khmer and English.") + '</p></div><div><h3>' + T("កម្មវិធី", "App") + '</h3><a href="#/home">' + T("ទំព័រដើម", "Home") +
+    '</a><a href="#/bible/1">' + T("ព្រះគម្ពីរ", "Bible") + '</a><a href="#/bible/3">' + T("ផែនការអាន", "Reading plans") + '</a><a href="#/stories">' + T("រឿងព្រះគម្ពីរ", "Bible stories") + '</a><a href="#/learn/0">' + T("សំណួរព្រះគម្ពីរ", "Bible quiz") +
+    '</a></div><div><h3>Faith In</h3><a href="/home">' + T("សហគមន៍ Faith In", "Faith In community") + '</a><a href="/about">' + T("អំពីយើង", "About") + '</a><a href="/contact">' + T("ទំនាក់ទំនង", "Contact") + '</a><a href="/privacy">' + T("ឯកជនភាព", "Privacy") +
+    '</a><a href="/terms">' + T("លក្ខខណ្ឌ", "Terms") + '</a></div></div><p class="copy">© ' + new Date().getFullYear() + " Faith App · faithin.co · " + T("ព្រះគម្ពីរខ្មែរ ១៩៥៤ © 1954, 1962 Bible Society in Cambodia · Berean Standard Bible (សាធារណៈ)", "Khmer Old Version 1954 © 1954, 1962 Bible Society in Cambodia · Berean Standard Bible (public domain)") + "</p></footer>";
   const header = (title, caption, tools) => '<header class="ph"><div class="grow">' + (caption ? '<p class="cap">' + esc(caption) + "</p>" : "") +
     "<h1>" + esc(title) + '</h1></div><div class="tools">' + (tools || "") + "</div></header>";
   const sectionTitle = (t, right) => '<div class="st-row"><h2 class="st">' + esc(t) + "</h2>" + (right || "") + "</div>";
@@ -788,7 +793,7 @@
         '<div class="card" style="padding:12px 16px;display:flex;flex-direction:column;gap:8px"><div class="row"><span class="t-sub sb grow">' + T("បានអាន " + kh(read) + " / " + kh(total) + NB + "រឿង", read + " of " + total + NB + "stories read") +
           '</span><span class="t-sub sb brandc num">' + kh(pct) + '%</span></div><span class="track1"><i style="width:' + pct + '%"></i></span></div>' +
         seg("storyfilter", STORY_UI.filter, [[0, T("ទាំងអស់", "All")], [1, T("មិនទាន់អាន", "Not read yet")], [2, T("បានអាន", "Read")]]) + "</div>" +
-      '<div id="storylist" class="stack"></div></div>', null, true);
+      '<div id="storylist" class="stack"></div></div>', "stories", true);
     drawStoryList();
     const input = document.getElementById("storysearch");
     let timer = null;

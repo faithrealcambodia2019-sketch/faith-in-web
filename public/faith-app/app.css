@@ -436,17 +436,21 @@ canvas.scene { display: block; width: 100%; height: 100%; background: rgba(128, 
   .sgrid { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
 }
 @media (min-width: 1024px) {
-  body { padding-left: 240px; }
-  .tabs { left: 0; top: 0; bottom: 0; transform: none; width: 240px; max-width: none; height: auto; border-radius: 0; flex-direction: column; align-items: stretch; justify-content: flex-start;
-    gap: 4px; padding: 16px 12px; background: var(--card); border: 0; border-right: 0.5px solid var(--separator); -webkit-backdrop-filter: none; backdrop-filter: none; }
-  .tabs a { flex: none; height: auto; min-height: 50px; border-radius: 12px; flex-direction: row; justify-content: flex-start; gap: 12px; padding: 0 12px; font-size: 20px; font-weight: 400; color: var(--label); }
-  .tabs a svg.i { width: 22px; height: 22px; color: var(--secondary); }
-  .tabs a.on { background: color-mix(in srgb, var(--brand-color) 12%, transparent); color: var(--brand-color); font-weight: 600; }
-  .tabs a.on svg.i { color: var(--brand-color); }
-  #app { padding-bottom: 40px; }
-  .no-tabs { padding-left: 0; }
+  /* Computer: a classic website: white top bar with logo and menu, centred page, footer. */
+  body { padding-top: 64px; }
+  .tabs { left: 0; right: 0; top: 0; bottom: auto; transform: none; width: auto; max-width: none; height: 64px; border-radius: 0; padding: 0 max(32px, calc((100vw - 1180px) / 2));
+    justify-content: flex-start; gap: 4px; background: color-mix(in srgb, var(--card) 92%, transparent); border: 0; border-bottom: 0.5px solid var(--separator); }
+  .tabs .brand { display: flex; align-items: center; gap: 10px; margin-right: auto; font-size: 19px; font-weight: 700; color: var(--label); height: 64px; }
+  .tabs .brand img { width: 34px; height: 34px; border-radius: 9px; }
+  .tabs a:not(.brand) { flex: none; height: 40px; border-radius: 20px; flex-direction: row; gap: 8px; padding: 0 16px; font-size: 16px; font-weight: 500; }
+  .tabs a:not(.brand) svg.i { width: 18px; height: 18px; }
+  .tabs a.on { background: color-mix(in srgb, var(--brand-color) 12%, transparent); }
+  .tabs .dk { display: flex; }
+  #app { padding-top: 28px; padding-bottom: 48px; }
+  .no-tabs { padding-top: 0; }
+  .rtools, .snav { top: 64px; }
   .rnav { bottom: 0; }
-  .sctl, .fb { left: 0; }
+  .sitefoot { display: block; }
 }
 
 /* Reading plans */
@@ -468,3 +472,17 @@ canvas.scene { display: block; width: 100%; height: 100%; background: rgba(128, 
 @media (min-width: 700px) { .plangrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; background: none; overflow: visible; }
   .plangrid > * { background: var(--card); border-radius: 20px; } .plangrid > *::before { display: none; } }
 .dayrow:not(:has(.tick)) { padding-left: 16px; }
+
+.tabs .brand, .tabs .dk { display: none; }
+.sitefoot { display: none; border-top: 0.5px solid var(--separator); background: var(--card); color: var(--secondary); font-size: 14px; }
+.sitefoot .in { max-width: 1180px; margin: 0 auto; padding: 32px; display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 32px; }
+.sitefoot h3 { font-size: 15px; font-weight: 700; color: var(--label); margin-bottom: 10px; }
+.sitefoot a { display: block; color: var(--secondary); padding: 3px 0; }
+.sitefoot a:hover { color: var(--brand-color); }
+.sitefoot .logo { display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 700; color: var(--label); margin-bottom: 10px; }
+.sitefoot .logo img { width: 32px; height: 32px; border-radius: 8px; }
+.sitefoot .copy { max-width: 1180px; margin: 0 auto; padding: 14px 32px 24px; border-top: 0.5px solid var(--separator); font-size: 13px; }
+.sitefoot { margin: 48px calc(50% - 50vw) -48px; }
+@media (min-width: 1024px) { .tabs .brand, .tabs .dk { display: flex; } .sitefoot { display: block; } }
+@media (min-width: 1024px) { .tabs .brand { flex: none; flex-direction: row; justify-content: flex-start; color: var(--label); font-size: 19px; font-weight: 700; } }
+@media (min-width: 1024px) { .tabs { padding: 0 max(32px, calc((100vw - 1180px) / 2 + 32px)); } }
