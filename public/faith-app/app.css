@@ -541,3 +541,17 @@ svg.i.big24 { width: 24px; height: 24px; }
 .tname { width: 100%; border: 0; outline: 0; background: transparent; font: inherit; font-size: 17px; color: var(--label); min-height: 32px; }
 .setrow .seg { flex-wrap: nowrap; }
 @media (max-width: 520px) { .setrow { flex-wrap: wrap; } .setrow .seg { width: 100%; } }
+
+/* Bible balloons */
+.bgame { position: fixed; inset: 0; z-index: 40; display: flex; flex-direction: column; background: linear-gradient(#BFE0FA, #EAF5FF 70%, #F7FBFF); padding: calc(env(safe-area-inset-top) + 10px) 16px calc(env(safe-area-inset-bottom) + 10px); }
+@media (prefers-color-scheme: dark) { .bgame { background: linear-gradient(#0E1A33, #172848); } }
+.bhud { display: flex; align-items: center; gap: 10px; max-width: 720px; width: 100%; margin: 0 auto; }
+.bhud svg.i { width: 22px; height: 22px; }
+.bq { max-width: 720px; width: 100%; margin: 10px auto 0; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; }
+.bsky { position: relative; flex: 1; overflow: hidden; max-width: 720px; width: 100%; margin: 0 auto; touch-action: manipulation; }
+.balloon { position: absolute; left: 0; top: 0; width: 140px; height: 150px; display: flex; flex-direction: column; align-items: center; will-change: transform; }
+.balloon .bb { width: 132px; height: 120px; border-radius: 50% 50% 48% 48%; background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--h) 60%, #fff), var(--h)); display: grid; place-items: center; padding: 12px; color: #fff; font-size: 15px; font-weight: 700; text-align: center; line-height: 1.35; text-shadow: 0 1px 1px rgba(0,0,0,.25); }
+.balloon .bb span { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.balloon i { width: 2px; height: 30px; background: rgba(80, 80, 80, 0.45); }
+.balloon.wrong .bb { background: #9A9AA1; }
+.balloon.reveal .bb { box-shadow: 0 0 0 4px var(--correct); }

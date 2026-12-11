@@ -1123,7 +1123,7 @@
         T("ធ្វើដំណើរពីលោកុប្បត្តិ ដល់វិវរណៈ", "Travel from Genesis to Revelation") + '</p></div><span style="opacity:.9">' + icon("map", "big") + '</span></div><span class="wtrack"><i style="width:' + (done ? Math.max(2, done / jb.length * 100) : 0) + '%"></i></span>' +
         '<div class="row t-sub sb num"><span class="grow row" style="gap:6px">' + icon("flag") + T(kh(done) + " នៃ " + kh(jb.length) + " កម្រិត", done + " of " + jb.length + NB + "levels") + '</span><span class="row" style="gap:6px">' + icon("star") + T(kh(stars) + " នៃ " + kh(jb.length * 3), stars + " of " + jb.length * 3) + "</span></div></a>" +
       '<h2 class="st" style="padding-top:10px">' + T("ហ្គេម", "Games") + '</h2><div class="gcols">' +
-        row("#/iphone/games", "balloon", "#E65261", T("ប៉េងប៉ោងព្រះគម្ពីរ", "Bible balloons"), T("ចុចប៉េងប៉ោងចម្លើយត្រូវ មុនវាហោះបាត់", "Pop the right answer before it floats away"), 0) +
+        row("#/balloons", "balloon", "#E65261", T("ប៉េងប៉ោងព្រះគម្ពីរ", "Bible balloons"), T("ចុចប៉េងប៉ោងចម្លើយត្រូវ មុនវាហោះបាត់", "Pop the right answer before it floats away"), 0) +
         row("#/iphone/games", "run", "#E86A1A", T("រត់ប្រណាំងជំនឿ", "Faith Run"), T("ហ្គេម 3D" + NB + "· រត់ លោត ឆ្លើយសំណួរ", "3D game" + NB + "· Run, jump, answer"), 0) +
         row("#/iphone/games", "stack", "#3E8E5E", T("កោះប្លុក", "Block Island"), T("ហ្គេម 3D សម្រាប់គ្រប់វ័យ៖ កម្រិត ១៦ មេដាយ និងស្លាកសញ្ញា", "3D Bible game for all ages: 16" + NB + "levels and medals"), 0) + "</div>" +
       '<h2 class="st" style="padding-top:10px">' + T("សំណួររហ័ស", "Quick challenges") + '</h2><div class="gcols">' +
@@ -1194,7 +1194,7 @@
     aShow(); aRun();
   }
   function aRun() {
-    aStop(); tStop();
+    aStop(); tStop(); if (p[0] !== "balloons") { cancelAnimationFrame(bRaf); BG = null; }
     aTick = setInterval(() => {
       A.left = Math.max(0, A.left - 0.1);
       const el = document.getElementById("atimer"); if (el) { const tot = A.mode === "speed" ? 60 : A.mode === "ladder" ? 30 : 15; el.querySelector("i").style.width = A.left / tot * 100 + "%"; el.querySelector(".sec").textContent = kh(Math.ceil(A.left - 1e-9)); el.classList.toggle("low", A.left / tot <= 0.25); }
@@ -1727,6 +1727,75 @@
     else if (a === "knew" || a === "again") { const m = MEM(); const x = m.find((y) => y.k === MR.list[MR.i]); if (x) x.known = a === "knew" ? true : x.known; store.set("memory", m); if (a === "again") MR.list.push(MR.list[MR.i]); MR.i++; MR.show = false; if (MR.i >= MR.list.length) { MR = null; location.hash = "#/memory"; } else memoryReview(); }
   });
 
+  // ---------- Bible balloons (BalloonGame.swift) ----------
+  let BG = null, bRaf = 0;
+  const HUES = ["#E65261", "#F28C1F", "#F5B333", "#3E9E6A", "#2957BD", "#8A5BD6", "#21949E"];
+  function balloonIntro() {
+    const best = (stats.bestArcade || {}).balloon || 0;
+    page('<div class="stack" style="padding-top:8px"><div class="row"><a class="hbtn press" href="#/games" aria-label="' + T("បិទ", "Close") + '">' + icon("x") + "</a></div>" +
+      '<div class="center" style="display:flex;flex-direction:column;align-items:center;gap:10px">' + tileHTML("balloon", "#E65261", 84) + '<h1 class="t-title1">' + T("ប៉េងប៉ោងព្រះគម្ពីរ", "Bible balloons") + '</h1><p class="t-sub sec">' + T("បំបែកប៉េងប៉ោងដែលមានចម្លើយត្រឹមត្រូវ", "Pop the balloon with the right answer") + "</p></div>" +
+      '<div class="card" style="padding:6px 16px">' + [["qBubble", "var(--brand-color)", "អានសំណួរនៅខាងលើ", "Read the question at the top"], ["check", "var(--correct)", "ចុចចម្លើយត្រឹមត្រូវ មុនវាហោះបាត់", "Tap the right answer before it floats away"], ["heart", "var(--wrong)", "ចុចខុស ឬខកចម្លើយត្រូវ នឹងបាត់មួយជីវិត", "A wrong tap or a missed answer costs a life"], ["arrowRight", "var(--gold)", "រាល់ចម្លើយត្រូវ ៥ ប៉េងប៉ោងនឹងហោះលឿនជាងមុន", "Every 5 right answers, balloons rise faster"]]
+        .map((r) => '<div class="row" style="gap:14px;min-height:52px"><span style="color:' + r[1] + '">' + icon(r[0], "big24") + '</span><span class="t-body">' + T(r[2], r[3]) + "</span></div>").join("") + "</div>" +
+      (best ? '<p class="t-sub sec center">' + T("ពិន្ទុខ្ពស់បំផុត " + khCount(best), "High score " + best) + "</p>" : "") + '<button class="btn primary press" data-bl="start">' + T("ចាប់ផ្ដើម", "Start") + "</button></div>", null);
+  }
+  async function balloonStart() {
+    const all = await data("questions");
+    BG = { pool: shuffle(all), lives: 3, score: 0, correct: 0, answered: 0, combo: 0, bestCombo: 0, mistake: false, t0: performance.now(), clock: 0, result: null, resultAt: 0 };
+    page('<div class="bgame"><div class="bhud"><button class="hbtn" data-bl="quit" aria-label="' + T("បិទ", "Close") + '">' + icon("x") + '</button><span id="blives" class="row" style="gap:3px;color:var(--wrong)"></span><span class="grow"></span><span class="score" id="bscore"></span></div>' +
+      '<div class="bq card" id="bq"></div><div class="bsky" id="bsky"></div></div>', null);
+    bRound(); cancelAnimationFrame(bRaf); bRaf = requestAnimationFrame(bStep);
+  }
+  const bLevel = () => 1 + Math.floor(BG.correct / 5);
+  const bSpeed = () => Math.min(72 + (bLevel() - 1) * 11, 160);
+  function bRound() {
+    BG.q = BG.pool.pop(); if (!BG.q) return bEnd();
+    BG.result = null; BG.mistake = false;
+    const sky = document.getElementById("bsky"), H = sky.clientHeight, vh = 150, gap = vh * 0.62 / bSpeed(), lane0 = Math.random() < 0.5 ? 0 : 1, hues = shuffle(HUES);
+    BG.balloons = shuffle([qAnswer(BG.q)].concat(qWrong(BG.q))).map((text, i) => ({ text, ok: text === qAnswer(BG.q), lane: (lane0 + i) % 2, spawn: BG.clock + 0.6 + i * gap, speed: bSpeed(), hue: hues[i % hues.length], phase: Math.random() * 6.28, popped: false, wrongAt: null, H }));
+    sky.innerHTML = BG.balloons.map((b, i) => '<button class="balloon" data-bb="' + i + '" style="--h:' + b.hue + '"><span class="bb"><span>' + esc(b.text) + '</span></span><i></i></button>').join("");
+    document.getElementById("bq").innerHTML = '<p class="t-cap1 sb sec">' + T("កម្រិត " + kh(bLevel()), "Level " + bLevel()) + " · " + esc(qRef(BG.q)) + '</p><p class="t-headline" style="line-height:1.6">' + esc(qText(BG.q)) + "</p>";
+    bHud();
+  }
+  function bHud() {
+    const l = document.getElementById("blives"); if (l) l.innerHTML = [0, 1, 2].map((k) => '<span style="opacity:' + (k < BG.lives ? 1 : 0.25) + '">' + icon("heart") + "</span>").join("");
+    const s = document.getElementById("bscore"); if (s) s.innerHTML = icon("star") + khCount(BG.score);
+  }
+  function bStep(now) {
+    if (!BG || !document.getElementById("bsky")) return;
+    BG.clock = (performance.now() - BG.t0) / 1000;
+    const sky = document.getElementById("bsky"), W = sky.clientWidth, H = sky.clientHeight;
+    if (BG.result !== null) { if (BG.clock - BG.resultAt > (BG.result ? 0.9 : 2.2)) { if (BG.lives <= 0) return bEnd(); bRound(); } }
+    else { const right = BG.balloons.find((b) => b.ok && !b.popped); if (right && H + 75 - right.speed * (BG.clock - right.spawn) < -150) { BG.lives--; BG.combo = 0; BG.answered++; bSettle(false); } }
+    BG.balloons.forEach((b, i) => {
+      const el = sky.querySelector('[data-bb="' + i + '"]'); if (!el) return;
+      const t = b.wrongAt != null ? b.wrongAt : BG.clock;
+      let x = W * (b.lane === 0 ? 0.28 : 0.72) + Math.sin(t * 1.4 + b.phase) * 16, y = H + 75 - b.speed * (t - b.spawn);
+      if (b.wrongAt != null) { const age = BG.clock - b.wrongAt; x += (b.lane === 0 ? -1 : 1) * age * 55; y += age * 25 + age * age * 170; }
+      const vis = !b.popped && BG.clock >= b.spawn && (b.wrongAt == null || BG.clock - b.wrongAt < 1.3);
+      el.style.display = vis ? "" : "none"; el.style.transform = "translate(" + (x - 70) + "px," + (y - 75) + "px)";
+      el.classList.toggle("wrong", b.wrongAt != null); el.classList.toggle("reveal", BG.result === false && b.ok);
+    });
+    bRaf = requestAnimationFrame(bStep);
+  }
+  function bSettle(good) { BG.result = good; BG.resultAt = BG.clock; bHud(); if (!good) { const r = BG.balloons.find((b) => b.ok); if (r && r.popped === false) r.spawn = Math.min(r.spawn, BG.clock); } }
+  function bPop(i) {
+    const b = BG.balloons[i]; if (!b || BG.result !== null || b.popped || b.wrongAt != null) return;
+    if (b.ok) { b.popped = true; BG.combo++; BG.bestCombo = Math.max(BG.bestCombo, BG.combo); BG.score += 10 * bLevel() + Math.min(BG.combo - 1, 5) * 2; if (!BG.mistake) BG.correct++; BG.answered++; if (navigator.vibrate) navigator.vibrate(12); bSettle(true); }
+    else { b.wrongAt = BG.clock; BG.mistake = true; BG.combo = 0; BG.lives--; if (navigator.vibrate) navigator.vibrate([20, 40, 20]); bHud(); if (BG.lives <= 0) { BG.answered++; bSettle(false); } }
+  }
+  function bEnd() {
+    cancelAnimationFrame(bRaf);
+    const best = stats.bestArcade || (stats.bestArcade = {}), isBest = BG.score > (best.balloon || 0); if (isBest) best.balloon = BG.score; saveStats();
+    const acc = BG.answered ? Math.round(BG.correct / BG.answered * 100) : 0;
+    page('<div class="stack" style="padding-top:12px"><div class="card res">' + tileHTML("balloon", "#E65261", 64) + '<p style="font-size:48px;font-weight:700" class="num">' + khCount(BG.score) + '</p><h1 class="t-title2">' + (isBest && BG.score ? T("ពិន្ទុខ្ពស់បំផុតថ្មី!", "New high score!") : T("ហ្គេមចប់", "Game over")) + "</h1></div>" +
+      '<div class="grid2">' + [["checkCircle", "var(--correct)", kh(BG.correct) + "/" + kh(BG.answered), T("ត្រឹមត្រូវ", "Correct")], ["target", "var(--brand-color)", kh(acc) + "%", T("ភាពត្រឹមត្រូវ", "Accuracy")], ["flag", "#8763D9", kh(bLevel()), T("កម្រិត", "Level")], ["flame", "#F28033", kh(BG.bestCombo), T("ជាប់គ្នាច្រើនបំផុត", "Best streak")]]
+        .map((x) => '<div class="card row" style="gap:12px;padding:14px">' + tileHTML(x[0], x[1], 38) + '<div><p class="t-title3 b num">' + x[2] + '</p><p class="t-cap1 sec">' + x[3] + "</p></div></div>").join("") + "</div>" +
+      '<div class="stack12"><button class="btn primary press" data-bl="start">' + icon("ccw") + T("លេងម្ដងទៀត", "Play again") + '</button><a class="btn secondary press" href="#/games">' + icon("gamepad") + T("ហ្គេមព្រះគម្ពីរ", "Bible games") + "</a></div></div>", null);
+    BG = null;
+  }
+  document.addEventListener("pointerdown", (e) => { const b = e.target.closest("[data-bb]"); if (b && BG) { e.preventDefault(); bPop(Number(b.dataset.bb)); } });
+  document.addEventListener("click", (e) => { const b = e.target.closest("[data-bl]"); if (!b) return; if (b.dataset.bl === "start") balloonStart(); else if (b.dataset.bl === "quit" && confirm(T("បញ្ចប់ហ្គេម?\nពិន្ទុនៃហ្គេមនេះនឹងមិនត្រូវបានរក្សាទុកទេ។", "End the game?\nYour score for this game won’t be saved."))) { cancelAnimationFrame(bRaf); BG = null; location.hash = "#/games"; } });
+
   // ---------- Me ----------
   function me() {
     const answered = stats.answered, acc = answered ? Math.round(stats.correct / answered * 100) : 0;
@@ -1862,6 +1931,7 @@
         case "note": return noteEditor(p[1]);
         case "goal": return goalPage();
         case "team": return teamSetup();
+        case "balloons": return balloonIntro();
         default: return home();
       }
     } catch (e) {
