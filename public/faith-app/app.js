@@ -82,6 +82,14 @@
     seal: '<path fill-rule="evenodd" d="M12 1.5l2.5 1.9 3.1-.2.9 3 2.6 1.7-1 3 1 3-2.6 1.7-.9 3-3.1-.2L12 22.5l-2.5-1.9-3.1.2-.9-3-2.6-1.7 1-3-1-3 2.6-1.7.9-3 3.1.2zm3.8 7.1a.9.9 0 0 0-1.3 0l-3.6 3.8-1.6-1.6a.9.9 0 1 0-1.3 1.3l2.3 2.3c.4.4.9.4 1.3 0l4.2-4.4a.9.9 0 0 0 0-1.4z"/>',
     stack: '<path d="M5 6.5h14a1.5 1.5 0 0 1 1.5 1.5v11a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 19V8A1.5 1.5 0 0 1 5 6.5zM6 3.5h12v1.6H6z"/>',
     info: '<path fill-rule="evenodd" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20zm-1 8v7h2v-7zm1-4a1.3 1.3 0 1 0 0 2.6A1.3 1.3 0 0 0 12 6z"/>',
+    books: '<rect x="3" y="3.5" width="4.6" height="17" rx="1.2"/><rect x="9.2" y="3.5" width="4.6" height="17" rx="1.2"/><path d="m15.6 5.2 4.3-1.1c.6-.1 1.1.2 1.3.8l3 14.2c.1.6-.2 1.1-.8 1.3l-4.3 1.1z" transform="translate(-1.4 0)"/>',
+    cross: '<path d="M10.2 2h3.6v5.4h5.2V11h-5.2v11h-3.6V11H5V7.4h5.2z"/>',
+    walk: '<circle cx="13.5" cy="4" r="2.2"/><path d="M11.2 7.4c1.4-.6 2.6-.2 3.3 1l1.5 2.8 2.6 1.1-.8 1.8-3.2-1.3-.8-1.4-1 3.6 2.7 2.8.8 4.7-2 .3-.7-3.9-2.9-2.6-1.4 3.6-3.4 2.7-1.2-1.6 3-2.4 2.4-6.8-1.5.8-.8 2.7-1.9-.6 1-3.6z"/>',
+    music: '<path d="M18.5 2.5v12.3a3.2 3.2 0 1 1-2-2.9V6.7l-7 1.6v9.4a3.2 3.2 0 1 1-2-2.9V5.1z"/>',
+    envelope: '<path d="M12 2.6 21.5 9v10.4a1.6 1.6 0 0 1-1.6 1.6H4.1a1.6 1.6 0 0 1-1.6-1.6V9zm0 9.9L5 8.9l-.9.6L12 15l7.9-5.5-.9-.6z"/>',
+    ring: '<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/>',
+    play: '<path d="M7 4.2v15.6c0 .8.9 1.3 1.6.8l12-7.8c.6-.4.6-1.3 0-1.7l-12-7.8C7.9 2.9 7 3.4 7 4.2z"/>',
+    pause: '<rect x="5.5" y="4" width="4.5" height="16" rx="1.2"/><rect x="14" y="4" width="4.5" height="16" rx="1.2"/>',
     globe: '<path fill-rule="evenodd" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20zm-1.6 2.2A8 8 0 0 0 4.1 11h3.4c.1-2.6.9-5 2.9-6.8zm3.2 0c2 1.8 2.8 4.2 2.9 6.8h3.4a8 8 0 0 0-6.3-6.8zM9.5 11h5c-.1-2.4-.9-4.5-2.5-6-1.6 1.5-2.4 3.6-2.5 6zm-5.4 2a8 8 0 0 0 6.3 6.8c-2-1.8-2.8-4.2-2.9-6.8zm5.4 0c.1 2.4.9 4.5 2.5 6 1.6-1.5 2.4-3.6 2.5-6zm7 0c-.1 2.6-.9 5-2.9 6.8a8 8 0 0 0 6.3-6.8z"/>',
   };
   const icon = (name, cls) => '<svg class="i' + (cls ? " " + cls : "") + '" viewBox="0 0 24 24" aria-hidden="true">' + (ICONS[name] || "") + "</svg>";
@@ -213,6 +221,7 @@
   };
 
   async function home() {
+    await loadLengths();
     const [verses, words, pics, covers, allStories] = await Promise.all([data("verses"), optional("/faith-app/scenes/words.json"), optional("/faith-app/scenes/versepics.json"), optional("/faith-app/scenes/covers.json"), loadStories().catch(() => [])]);
     const nextStory = allStories.find((s) => !isRead(s.id)) || allStories[0];
     const storyToday = (stats.storyDays || []).includes(today());
@@ -244,7 +253,7 @@
         (bs > 0 ? '<a class="pill ' + (readToday ? "gold" : "grey") + ' press" href="#/bible/4">' + icon("flame") + T(kh(bs) + NB + "ថ្ងៃជាប់គ្នា", bs === 1 ? "1" + NB + "day in a row" : bs + NB + "days in a row") + "</a>" : "") + "</div>" +
         '<p class="t-sub sec" style="margin-top:2px">' + nudge() + "</p></div>" +
         '<div class="group" style="--div:70px">' +
-          todayRow("#/bible/3", "calendar", "var(--brand-color)", T("ផែនការអាន", "Reading plans"), T("ព្រះគម្ពីរក្នុងមួយឆ្នាំ ដំណឹងល្អ និងច្រើនទៀត", "Bible in a year, the Gospels and more"), false) +
+          homePlanRow() +
           todayRow(nextStory ? "#/story/" + nextStory.id : "#/stories", "bookPages", "var(--teal)", T("រឿងព្រះគម្ពីរ", "Bible story"), nextStory ? storyTitle(nextStory) : "", storyToday) +
           todayRow("#/bible/2", "cup", "var(--gold)", T("នំម៉ាណាប្រចាំថ្ងៃ", "Our Daily Bread"), T("សេចក្ដីសញ្ជឹងគិតថ្ងៃនេះ" + NB + "· មានសំឡេង", "Today’s devotion" + NB + "· With audio"), false) +
         "</div></div>" +
@@ -258,6 +267,14 @@
       "</div>";
     page(html, "home");
     if (words) fillWordVerse(words);
+  }
+  function homePlanRow() {
+    if (!BOOKS.length) return "";
+    const run = activePlans().filter((d) => { const s = planState(d.id); return s.pausedAt == null && s.finished == null; }).map((d) => {
+      const cur = currentDay(d.id), nx = nextDay(d.id), day = nx <= cur ? nx : cur; return { d, day, done: planState(d.id).doneDays.includes(day) }; });
+    const p = run.find((x) => !x.done) || run[0];
+    if (!p) return todayRow("#/bible/3", "calendar", "var(--brand-color)", T("ផែនការអាន", "Reading plans"), T("ព្រះគម្ពីរក្នុងមួយឆ្នាំ ដំណឹងល្អ និងច្រើនទៀត", "Bible in a year, the Gospels and more"), false);
+    return todayRow("#/bible/3", p.d.icon, planTone(p.d.id), T("ថ្ងៃទី " + khN(p.day) + NB + "· " + pTitle(p.d), "Day " + p.day + NB + "· " + pTitle(p.d)), planLabel(schedule(p.d.id)[p.day - 1] || []), p.done);
   }
   function todayRow(href, iconName, color, title, detail, done) {
     return '<a class="today press" href="' + href + '">' + tileHTML(iconName, color, 42) + '<span class="grow"><span class="tt" style="display:block">' + esc(title) + '</span><span class="ss">' + esc(detail) + "</span></span>" +
@@ -356,6 +373,7 @@
     let body = "";
     if (sec === 2) body = header(T("នំម៉ាណាប្រចាំថ្ងៃ", "Our Daily Bread"), T("សេចក្ដីសញ្ជឹងគិតរាល់ថ្ងៃ", "A devotion each day")) +
       soon("cup", "var(--gold)", T("មាននៅក្នុងកម្មវិធី iPhone", "In the iPhone app"), T("សេចក្ដីសញ្ជឹងគិត «នំម៉ាណាប្រចាំថ្ងៃ» ជារបស់ Our Daily Bread Ministries ហើយមានតែនៅក្នុងកម្មវិធី iPhone ប៉ុណ្ណោះ។", "Our Daily Bread devotions belong to Our Daily Bread Ministries, so they are only in the iPhone app."));
+    if (sec === 3) return plansPage();
     if (sec === 3) body = header(T("ផែនការអាន", "Reading plans"), T("អានព្រះគម្ពីររាល់ថ្ងៃ", "Read the Bible every day")) +
       soon("calendar", "var(--brand-color)", T("ឆាប់ៗនេះនៅលើវេប", "Coming to the web soon"), T("ផែនការអាន «ព្រះគម្ពីរក្នុងមួយឆ្នាំ» និងផ្សេងៗទៀត កំពុងរៀបចំសម្រាប់វេបសាយ។", "Bible in a year and the other plans are being added to the website."));
     if (sec === 4) body = header(T("ការសិក្សា", "Study"), T("កំណត់ចំណាំ ការគូសពណ៌ និងការអានរបស់ខ្ញុំ", "My notes, highlights and reading")) +
@@ -840,6 +858,219 @@
     else if (dx > 0 && p > 0) location.replace("#/story/" + st.id + "/" + (p - 1));
   }, { passive: true });
 
+  // ---------- Reading plans (KhmerBiblePlans.swift, KBPlans, KBStore plan rules) ----------
+  let LEN = null;
+  const loadLengths = async () => LEN || (LEN = await data("lengths").catch(() => ({})));
+  const chMeta = (b, c) => (LEN && LEN[b] && LEN[b][c - 1]) || null;           // [verses, minutes]
+  const chMinutes = (list) => list.reduce((n, x) => n + ((chMeta(x[0], x[1]) || [0, 3])[1]), 0);
+  const PLAN_DEFS = () => {
+    const base = [
+      { id: "year", km: "ព្រះគម្ពីរក្នុងមួយឆ្នាំ", en: "Bible in a year", kmAbout: "អានព្រះគម្ពីរទាំងមូល ពីលោកុប្បត្តិដល់វិវរណៈ ប្រហែល ៣ ជំពូកក្នុងមួយថ្ងៃ។", enAbout: "Read the whole Bible from Genesis to Revelation, about 3 chapters a day.", icon: "books", days: 365 },
+      { id: "chrono", km: "តាមលំដាប់ព្រឹត្តិការណ៍ក្នុងមួយឆ្នាំ", en: "Chronological year", kmAbout: "អានព្រះគម្ពីរទាំងមូលតាមលំដាប់ដែលរឿងបានកើតឡើង៖ យ៉ូបនៅជាមួយលោកុប្បត្តិ ទំនុកដំកើងនៅសម័យដាវីឌ ហោរានៅក្នុងរឿងរបស់ស្ដេច និងសំបុត្ររបស់ប៉ុលនៅក្នុងកិច្ចការ។", enAbout: "The whole Bible in the order things happened (broadly): Job with Genesis, the Psalms in David’s time, the prophets inside the story of the kings, and Paul’s letters inside Acts.", icon: "ccw", days: 365 },
+      { id: "nt90", km: "សញ្ញាថ្មីក្នុង ៩០ ថ្ងៃ", en: "New Testament in 90 days", kmAbout: "អានសញ្ញាថ្មីទាំងមូល ពីម៉ាថាយដល់វិវរណៈ ប្រហែល ៣ ជំពូកក្នុងមួយថ្ងៃ។", enAbout: "Read the whole New Testament, Matthew to Revelation, about 3 chapters a day.", icon: "cross", days: 90 },
+      { id: "gospels30", km: "ដំណឹងល្អទាំងបួនក្នុង ៣០ ថ្ងៃ", en: "The Gospels in 30 days", kmAbout: "ដើរតាមព្រះយេស៊ូវ តាមរយៈម៉ាថាយ ម៉ាកុស លូកា និងយ៉ូហាន ប្រហែល ៣ ជំពូកក្នុងមួយថ្ងៃ។", enAbout: "Walk with Jesus through Matthew, Mark, Luke and John, about 3 chapters a day.", icon: "walk", days: 30 },
+      { id: "pspr31", km: "ទំនុកដំកើង និងសុភាសិតក្នុង ៣១ ថ្ងៃ", en: "Psalms and Proverbs in 31 days", kmAbout: "រាល់ថ្ងៃ៖ ទំនុកដំកើងប្រហែល ៥ ជំពូក និងសុភាសិត ១ ជំពូក សម្រាប់ការអធិស្ឋាន និងប្រាជ្ញា។", enAbout: "Each day about 5 psalms and one chapter of Proverbs, for prayer and wisdom.", icon: "music", days: 31 },
+      { id: "paul30", km: "សំបុត្ររបស់ប៉ុលក្នុង ៣០ ថ្ងៃ", en: "Paul’s letters in 30 days", kmAbout: "អានសំបុត្រទាំង ១៣ របស់សាវកប៉ុល ពីរ៉ូមដល់ភីលេម៉ូន ប្រហែល ៣ ជំពូកក្នុងមួយថ្ងៃ។", enAbout: "Read Paul’s 13 letters, Romans to Philemon, about 3 chapters a day.", icon: "envelope", days: 30 },
+    ];
+    const total = wholeBible().reduce((n, x) => n + x[2], 0);
+    const byTime = [10, 15, 20, 30, 45, 60, 90, 120].map((m) => {
+      const days = Math.round(total / m), months = Math.round(days / 30.4), weeks = Math.round(days / 7);
+      const spanEn = days >= 60 ? "about " + months + " months" : "about " + weeks + " weeks", spanKm = days >= 60 ? "ប្រហែល " + khN(months) + " ខែ" : "ប្រហែល " + khN(weeks) + " សប្ដាហ៍";
+      return { id: "time" + m, m, km: "ព្រះគម្ពីរទាំងមូល · " + khN(m) + " នាទីក្នុងមួយថ្ងៃ", en: "Whole Bible · " + m + " minutes a day",
+        kmAbout: "អានព្រះគម្ពីរទាំងមូល ពីលោកុប្បត្តិដល់វិវរណៈ ប្រហែល " + khN(m) + " នាទីរាល់ថ្ងៃ។ ចប់ក្នុង " + khN(days) + " ថ្ងៃ (" + spanKm + ")។",
+        enAbout: "Read the whole Bible, Genesis to Revelation, about " + m + " minutes every day. Finish in " + days + " days (" + spanEn + ").", icon: "timer", days };
+    });
+    return base.concat(byTime);
+  };
+  const khN = (n) => String(n).replace(/[0-9]/g, (d) => KD[d]);
+  let WHOLE = null;
+  function wholeBible() { return WHOLE || (WHOLE = BOOKS.flatMap((b) => Array.from({ length: b.ch }, (_, i) => [b.c, i + 1, Math.max(1, ((LEN && LEN[b.c] && LEN[b.c][i]) || [0, 3])[1] || 1)]))); }
+  const bookCh = (c) => { const b = BOOKS.find((x) => x.c === c); return Array.from({ length: b ? b.ch : 1 }, (_, i) => [c, i + 1]); };
+  const rangeCh = (c, a, z) => Array.from({ length: z - a + 1 }, (_, i) => [c, a + i]);
+  const booksCh = (codes) => codes.flatMap(bookCh);
+  const split = (list, days) => Array.from({ length: days }, (_, k) => list.slice(Math.floor(k * list.length / days), Math.floor((k + 1) * list.length / days)));
+  function byMinutes(days) {
+    const list = wholeBible(), n = list.length, total = list.reduce((s, x) => s + x[2], 0), out = [];
+    let i = 0, sum = 0;
+    for (let d = 1; d <= days; d++) {
+      if (d === days) { out.push(list.slice(i).map((x) => [x[0], x[1]])); break; }
+      const goal = total * d / days; let j = i;
+      do { sum += list[j][2]; j++; } while (j < n - (days - d) && sum + list[j][2] / 2 <= goal);
+      out.push(list.slice(i, j).map((x) => [x[0], x[1]])); i = j;
+    }
+    return out;
+  }
+  const SCHED = {};
+  function schedule(id) {
+    if (SCHED[id]) return SCHED[id];
+    const def = PLAN_DEFS().find((d) => d.id === id); let s;
+    if (id.startsWith("time")) s = byMinutes(def.days);
+    else if (id === "chrono") s = split(rangeCh("GEN", 1, 11).concat(bookCh("JOB"), rangeCh("GEN", 12, 50), booksCh(["EXO", "LEV", "NUM", "DEU", "JOS", "JDG", "RUT", "1SA", "2SA", "1CH", "PSA"]),
+      rangeCh("1KI", 1, 11), rangeCh("2CH", 1, 9), booksCh(["PRO", "SNG", "ECC"]), rangeCh("1KI", 12, 22), rangeCh("2KI", 1, 14), booksCh(["JOL", "JON", "AMO", "HOS"]),
+      rangeCh("2KI", 15, 17), booksCh(["ISA", "MIC"]), rangeCh("2KI", 18, 25), rangeCh("2CH", 10, 36), booksCh(["NAM", "ZEP", "HAB", "JER", "LAM", "OBA", "EZK", "DAN"]),
+      rangeCh("EZR", 1, 6), booksCh(["HAG", "ZEC", "EST"]), rangeCh("EZR", 7, 10), booksCh(["NEH", "MAL"]), booksCh(["MAT", "MRK", "LUK", "JHN"]), rangeCh("ACT", 1, 14), booksCh(["GAL", "JAS"]),
+      rangeCh("ACT", 15, 18), booksCh(["1TH", "2TH"]), rangeCh("ACT", 19, 20), booksCh(["1CO", "2CO", "ROM"]), rangeCh("ACT", 21, 28),
+      booksCh(["EPH", "PHP", "COL", "PHM", "1TI", "TIT", "1PE", "HEB", "2TI", "2PE", "JUD", "1JN", "2JN", "3JN", "REV"])), 365);
+    else if (id === "nt90") s = split(BOOKS.slice(39).flatMap((b) => bookCh(b.c)), 90);
+    else if (id === "gospels30") s = split(booksCh(["MAT", "MRK", "LUK", "JHN"]), 30);
+    else if (id === "pspr31") { const ps = split(bookCh("PSA"), 31); s = ps.map((x, k) => x.concat([["PRO", k + 1]])); }
+    else if (id === "paul30") s = split(booksCh(["ROM", "1CO", "2CO", "GAL", "EPH", "PHP", "COL", "1TH", "2TH", "1TI", "2TI", "TIT", "PHM"]), 30);
+    else s = split(BOOKS.flatMap((b) => bookCh(b.c)), 365);
+    return (SCHED[id] = s);
+  }
+  const planTone = (id) => (id === "year" || id === "gospels30" ? "var(--brand-solid)" : id === "chrono" || id === "pspr31" ? "var(--navy)" : "var(--teal)");
+  const planAccent = (id) => (id === "year" || id === "gospels30" ? "var(--brand-color)" : planTone(id));
+  const pTitle = (d) => T(d.km, d.en);
+  const daysText = (d) => T(khN(d.days) + NB + "ថ្ងៃ", d.days + NB + "days");
+  const minutesPerDay = (d) => Math.max(3, Math.round(schedule(d.id).reduce((n, l) => n + chMinutes(l), 0) / Math.max(d.days, 1)));
+  const minutesText = (d) => T("ប្រហែល " + khN(minutesPerDay(d)) + NB + "នាទី ក្នុងមួយថ្ងៃ", "About " + minutesPerDay(d) + NB + "min a day");
+  function lengthText(d) {
+    if (d.days < 60) { const w = Math.round(d.days / 7); return T(khN(d.days) + NB + "ថ្ងៃ" + NB + "· ប្រហែល " + khN(w) + NB + "សប្ដាហ៍", d.days + NB + "days" + NB + "· About " + w + NB + "weeks"); }
+    const m = Math.round(d.days / 30.4); return T(khN(d.days) + NB + "ថ្ងៃ" + NB + "· ប្រហែល " + khN(m) + NB + "ខែ", d.days + NB + "days" + NB + "· About " + m + NB + "months");
+  }
+  function planLabel(list) {   // KBPlan.label: "លោកុប្បត្តិ ១–៣, ..."
+    const parts = []; let i = 0;
+    while (i < list.length) {
+      let j = i; while (j + 1 < list.length && list[j + 1][0] === list[i][0]) j++;
+      const b = bookOf(list[i][0]), name = bookName(b);
+      parts.push(i === j ? name + " " + kh(list[i][1]) : name + " " + kh(list[i][1]) + "–" + kh(list[j][1]));
+      i = j + 1;
+    }
+    return parts.join(", ");
+  }
+  // Progress kept on this phone, like KBStore.plans.
+  const plans = () => store.get("plans", {});
+  const savePlans = (p) => store.set("plans", p);
+  const planState = (id) => { const s = plans()[id]; if (s) { s.doneDays = s.doneDays || []; s.ticks = s.ticks || []; } return s || null; };
+  const setState = (id, s) => { const p = plans(); if (s) p[id] = s; else delete p[id]; savePlans(p); };
+  const defOf = (id) => PLAN_DEFS().find((d) => d.id === id);
+  function currentDay(id) { const s = planState(id), d = defOf(id); if (!s || !d) return 0; const now = s.pausedAt != null ? s.pausedAt : eraDay(); return Math.min(Math.max(now - s.start + 1, 1), d.days); }
+  function nextDay(id) { const s = planState(id), d = defOf(id); if (!s) return 1; for (let k = 1; k <= d.days; k++) if (!s.doneDays.includes(k)) return k; return d.days; }
+  function behind(id) { const s = planState(id); if (!s) return 0; const cur = currentDay(id); let n = 0; for (let k = 1; k < cur; k++) if (!s.doneDays.includes(k)) n++; return n; }
+  const isTicked = (id, day, ch) => { const s = planState(id); return !!s && (s.doneDays.includes(day) || s.ticks.includes(day + ":" + ch[0] + "." + ch[1])); };
+  function completeDay(s, id, day) {
+    if (!s.doneDays.includes(day)) s.doneDays.push(day);
+    const list = schedule(id)[day - 1] || []; s.ticks = s.ticks.filter((t) => !list.some((c) => t === day + ":" + c[0] + "." + c[1]));
+    if (navigator.vibrate) navigator.vibrate(15);
+    const d = defOf(id);
+    if (s.doneDays.length >= d.days && s.finished == null) { s.finished = eraDay(); setTimeout(() => alert(T("អបអរសាទរ!\nអ្នកបានអាន «" + pTitle(d) + "» ចប់ហើយ។ «ព្រះបន្ទូលទ្រង់ជាចង្កៀងដល់ជើងទូលបង្គំ»។", "Congratulations!\nYou finished “" + pTitle(d) + "”. “Your word is a lamp to my feet.”")), 300); }
+  }
+  function logRead(b, c) { if (!stats.readDays.includes(today())) stats.readDays.push(today()); const k = b + "." + c; if (!stats.readChapters.includes(k)) stats.readChapters.push(k); saveStats(); }
+  function toggleTick(id, day, ch) {
+    const s = planState(id); if (!s) return;
+    const key = day + ":" + ch[0] + "." + ch[1], list = schedule(id)[day - 1] || [];
+    if (isTicked(id, day, ch)) {
+      if (s.doneDays.includes(day)) { s.doneDays = s.doneDays.filter((x) => x !== day); list.forEach((c) => { const k = day + ":" + c[0] + "." + c[1]; if (!s.ticks.includes(k)) s.ticks.push(k); }); }
+      s.ticks = s.ticks.filter((t) => t !== key);
+    } else {
+      s.ticks.push(key); logRead(ch[0], ch[1]);
+      if (list.every((c) => s.ticks.includes(day + ":" + c[0] + "." + c[1]))) completeDay(s, id, day);
+    }
+    setState(id, s);
+  }
+  function toggleDay(id, day) {
+    const s = planState(id); if (!s) return;
+    if (s.doneDays.includes(day)) { s.doneDays = s.doneDays.filter((x) => x !== day); s.ticks = s.ticks.filter((t) => !t.startsWith(day + ":")); }
+    else { (schedule(id)[day - 1] || []).forEach((c) => logRead(c[0], c[1])); completeDay(s, id, day); }
+    setState(id, s);
+  }
+  const activePlans = () => PLAN_DEFS().filter((d) => planState(d.id));
+  const ring = (v, size, line, color) => { const r = (size - line) / 2, C = 2 * Math.PI * r, pct = Math.round(v * 100);
+    return '<span class="pring" style="width:' + (size + line) + "px;height:" + (size + line) + 'px"><svg viewBox="0 0 ' + (size + line) + " " + (size + line) + '"><circle cx="' + (size + line) / 2 + '" cy="' + (size + line) / 2 + '" r="' + r + '" fill="none" stroke="' + color + '" stroke-opacity=".15" stroke-width="' + line + '"/><circle cx="' + (size + line) / 2 + '" cy="' + (size + line) / 2 + '" r="' + r + '" fill="none" stroke="' + color + '" stroke-width="' + line + '" stroke-linecap="round" stroke-dasharray="' + C + '" stroke-dashoffset="' + C * (1 - Math.max(0.001, Math.min(v, 1))) + '"/></svg><b style="font-size:' + Math.round(size * 0.24) + 'px">' + kh(pct) + "%</b></span>"; };
+
+  function planTile(d, short) {
+    const s = planState(d.id);
+    const title = short && d.m ? T(khN(d.m) + NB + "នាទី ក្នុងមួយថ្ងៃ", d.m + NB + "minutes a day") : pTitle(d);
+    const sub = d.id.startsWith("time") ? lengthText(d) : (pTitle(d).includes(daysText(d)) ? minutesText(d) : daysText(d) + " · " + minutesText(d));
+    return '<a class="entry press" href="#/plan/' + d.id + '" style="padding:12px 16px">' + tileHTML(d.icon, planTone(d.id), 42) + '<span class="grow"><span class="tt" style="display:block;white-space:normal">' + esc(title) + '</span><span class="ss" style="display:block">' + esc(sub) + "</span>" +
+      (s ? '<span class="t-cap1 b" style="display:block;color:' + (s.finished != null ? "var(--correct)" : "var(--brand-color)") + '">' + (s.finished != null ? T("បានបញ្ចប់", "Finished") : s.pausedAt != null ? T("បានផ្អាក", "Paused") : T("កំពុងអាន" + NB + "· ថ្ងៃទី " + khN(currentDay(d.id)), "Reading" + NB + "· Day " + currentDay(d.id))) + "</span>" : "") + "</span>" +
+      (s ? ring(s.doneDays.length / d.days, 40, 4, planAccent(d.id)) : "") + icon("chev", "chev") + "</a>";
+  }
+  const AHEAD = {};
+  function planReading(d, showTitle, link) {
+    const s = planState(d.id), cur = currentDay(d.id), next = nextDay(d.id);
+    const finished = (s && s.finished != null) || (s && s.doneDays.length >= d.days);
+    const todayDay = next <= cur ? next : cur, todayDone = s && s.doneDays.includes(todayDay);
+    const canAhead = todayDone && next > cur && !(s && s.doneDays.includes(next));
+    const day = AHEAD[d.id] && canAhead ? next : todayDay, list = schedule(d.id)[day - 1] || [], dayDone = s && s.doneDays.includes(day);
+    const bh = behind(d.id), paused = s && s.pausedAt != null;
+    let h = '<div class="card" style="padding:16px;display:flex;flex-direction:column;gap:12px">';
+    if (showTitle) h += "<" + (link ? 'a href="#/plan/' + d.id + '"' : "div") + ' class="row" style="gap:12px">' + tileHTML(d.icon, planTone(d.id), 42) + '<span class="grow"><span class="t-headline one" style="display:block">' + esc(pTitle(d)) + '</span><span class="t-cap1 sb sec num" style="display:block">' +
+      T("ថ្ងៃទី " + khN(day) + " នៃ " + khN(d.days), "Day " + day + " of " + d.days) + (list.length ? T(NB + "· ប្រហែល " + khN(chMinutes(list)) + NB + "នាទី", NB + "· About " + chMinutes(list) + NB + "min") : "") + "</span></span>" +
+      (dayDone && !finished ? '<span class="t-cap1 b" style="color:var(--correct);display:inline-flex;gap:4px;align-items:center">' + icon("checkCircle") + T("រួចរាល់", "Done") + "</span>" : "") + (link ? icon("chev", "chev") : "") + "</" + (link ? "a" : "div") + ">";
+    h += '<span class="track1"><i style="width:' + ((s ? s.doneDays.length : 0) / d.days * 100) + "%;background:" + planAccent(d.id) + '"></i></span>';
+    if (finished) h += '<p class="t-sub sb" style="color:var(--correct)">' + T("អ្នកបានបញ្ចប់ផែនការនេះហើយ។ សរសើរព្រះអម្ចាស់។", "You finished this plan. Praise the Lord.") + "</p>";
+    else if (paused) h += '<p class="t-sub sec">' + T("ផែនការនេះបានផ្អាក។ បើកទំព័រផែនការដើម្បីបន្ត។", "This plan is paused. Open the plan to carry on.") + "</p>";
+    else {
+      if (bh > 0) h += '<div style="padding:12px;border-radius:12px;background:color-mix(in srgb,var(--brand-color) 8%,transparent)"><p class="t-sub sec" style="line-height:1.55">' +
+        T("អ្នកនៅក្រោយ " + khN(bh) + NB + "ថ្ងៃ។ មិនអីទេ សូមបន្តពីកន្លែងដែលអ្នកបានឈប់។", "You’re " + bh + " " + (bh === 1 ? "day" : "days") + " behind. That’s fine, carry on where you stopped.") +
+        '</p><button class="t-sub sb brandc" style="min-height:44px" data-plan="catchup" data-id="' + d.id + '">' + T("ប្ដូរកាលវិភាគឲ្យថ្ងៃនេះជាថ្ងៃទី " + khN(next), "Make today day " + next) + "</button></div>";
+      h += '<div class="chlist">' + list.map((ch) => { const on = isTicked(d.id, day, ch), m = chMeta(ch[0], ch[1]);
+        return '<div class="chrow"><button class="tick' + (on ? " on" : "") + '" data-plan="tick" data-id="' + d.id + '" data-day="' + day + '" data-ch="' + ch[0] + "." + ch[1] + '" aria-label="' + T("បានអាន", "Read") + '">' + icon(on ? "checkCircle" : "ring") + "</button>" +
+          '<a class="grow row" href="#/bible/read/' + ch[0] + "/" + ch[1] + '" style="min-height:44px;padding-right:12px"><span class="grow"><span class="t-body sb" style="display:block;' + (on ? "color:var(--secondary);text-decoration:line-through" : "") + '">' + esc(bookName(bookOf(ch[0])) + " " + kh(ch[1])) + "</span>" +
+          (m ? '<span class="t-cap1 sec">' + T(khN(m[0]) + NB + "ខ" + NB + "· " + khN(m[1]) + NB + "នាទី", m[0] + NB + "verses" + NB + "· " + m[1] + NB + "min") + "</span>" : "") + '</span><span class="t-sub sb brandc">' + T("អាន", "Read") + "</span>" + icon("chev", "chev") + "</a></div>"; }).join("") + "</div>";
+      if (!dayDone) h += '<button class="startbtn press" style="background:var(--brand-solid);font-size:15px;font-weight:700" data-plan="day" data-id="' + d.id + '" data-day="' + day + '">' + icon("check") + T("ខ្ញុំបានអានរួចហើយ", "I’ve read it") + "</button>";
+      else {
+        h += '<p class="t-sub sec">' + T("ល្អណាស់។ ការអានថ្ងៃនេះរួចរាល់។ ជួបគ្នាថ្ងៃស្អែក។", "Well done. Today’s reading is done. See you tomorrow.") + "</p>";
+        if (canAhead && !AHEAD[d.id]) h += '<button class="pill press" style="min-height:44px;padding:0 16px;font-size:15px;color:var(--brand-color);background:color-mix(in srgb,var(--brand-color) 10%,transparent);align-self:flex-start" data-plan="ahead" data-id="' + d.id + '">' + T("អានទុកមុន" + NB + "· ថ្ងៃទី " + khN(next), "Read ahead" + NB + "· Day " + next) + "</button>";
+      }
+      if (AHEAD[d.id] && canAhead && day !== todayDay) h += '<button class="t-sub sb sec" style="min-height:44px;align-self:flex-start" data-plan="back" data-id="' + d.id + '">' + T("ត្រឡប់ទៅថ្ងៃនេះ", "Back to today") + "</button>";
+    }
+    return h + "</div>";
+  }
+  async function plansPage() {
+    await loadLengths();
+    const active = activePlans(), all = PLAN_DEFS();
+    const list = (defs, short) => '<div class="group plangrid" style="--div:72px">' + defs.map((d) => planTile(d, short)).join("") + "</div>";
+    const head = (t, n) => '<div style="display:flex;flex-direction:column;gap:4px">' + sectionTitle(t) + (n ? '<p class="t-sub sec" style="line-height:1.55">' + esc(n) + "</p>" : "") + "</div>";
+    page('<div class="stack" style="gap:22px"><div style="padding-top:12px">' + seg("bible", 3, BIBLE_SEG()) + "</div>" + header(T("ផែនការអាន", "Reading plans"), T("អានព្រះគម្ពីររាល់ថ្ងៃ", "Read the Bible every day")) +
+      (active.length ? '<div class="stack12">' + sectionTitle(T("ការអានថ្ងៃនេះ", "Today’s reading")) + active.map((d) => planReading(d, true, true)).join("") + "</div>" : "") +
+      '<div class="stack12">' + head(active.length ? T("ផែនការទាំងអស់", "All plans") : T("ជ្រើសផែនការមួយ", "Choose a plan"), active.length ? null : T("ផែនការជួយអ្នកឲ្យអានព្រះគម្ពីរបន្តិចៗរាល់ថ្ងៃ។ ចុចលើផែនការមួយដើម្បីមើល ហើយចាប់ផ្ដើម។", "A plan helps you read a little of the Bible every day. Tap a plan to see it, then start.")) + list(all.filter((d) => !d.id.startsWith("time"))) + "</div>" +
+      '<div class="stack12">' + head(T("តាមពេលអានរាល់ថ្ងៃ", "By reading time each day"), T("ព្រះគម្ពីរទាំងមូល ពីលោកុប្បត្តិដល់វិវរណៈ។ ជ្រើសរយៈពេលដែលអ្នកមានរាល់ថ្ងៃ។", "The whole Bible, Genesis to Revelation. Choose the time you have each day.")) + list(all.filter((d) => d.id.startsWith("time")), true) + "</div></div>", "bible", true);
+  }
+  async function planDetail(id) {
+    await loadLengths();
+    const d = defOf(id); if (!d) { location.hash = "#/bible/3"; return; }
+    const s = planState(id), cur = currentDay(id), sched = schedule(id);
+    const chapters = sched.reduce((n, l) => n + l.length, 0);
+    const fact = (ic, t) => '<div class="fact">' + icon(ic) + "<span>" + esc(t) + "</span></div>";
+    let days = "";
+    for (let k = 1; k <= d.days; k++) {
+      const l = sched[k - 1] || [], done = s && s.doneDays.includes(k), first = l.find((c) => !isTicked(id, k, c)) || l[0];
+      days += '<div class="dayrow" id="day' + k + '">' + (s ? '<button class="tick' + (done ? " on" : "") + '" data-plan="day" data-id="' + id + '" data-day="' + k + '" aria-label="' + T("ថ្ងៃទី " + khN(k) + " បានអាន", "Day " + k + " read") + '">' + icon(done ? "checkCircle" : "ring") + "</button>" : "") +
+        '<a class="grow" style="min-height:44px;display:flex;flex-direction:column;justify-content:center;padding:6px 0" href="' + (first ? "#/bible/read/" + first[0] + "/" + first[1] : "#") + '"><span class="t-cap1 b num" style="color:' + (s && k === cur ? "var(--brand-color)" : "var(--secondary)") + '">' + T("ថ្ងៃទី " + khN(k), "Day " + k) + (s && k === cur && !done ? T(NB + "· ថ្ងៃនេះ", NB + "· Today") : "") + "</span>" +
+        '<span class="t-sub" style="' + (done ? "color:var(--secondary)" : "") + '">' + esc(planLabel(l)) + "</span></a></div>";
+    }
+    const actions = !s ? '<button class="btn solid press" data-plan="start" data-id="' + id + '">' + icon("play") + T("ចាប់ផ្ដើម", "Start") + "</button>"
+      : '<div class="hrow">' + (s.finished == null ? (s.pausedAt != null ? '<button class="btn solid press" data-plan="resume" data-id="' + id + '">' + icon("play") + T("បន្ត", "Resume") + "</button>" : '<button class="btn secondary press" data-plan="pause" data-id="' + id + '">' + icon("pause") + T("ផ្អាក", "Pause") + "</button>") : "") +
+        '<button class="btn secondary press" data-plan="restart" data-id="' + id + '">' + icon("ccw") + T("ចាប់ផ្ដើមឡើងវិញ", "Restart") + '</button></div><button class="t-sub sb" style="color:var(--wrong);min-height:44px;width:100%;text-align:center" data-plan="stop" data-id="' + id + '">' + T("ឈប់ផែនការនេះ", "Stop this plan") + "</button>";
+    page('<div class="stack" style="gap:20px"><div class="row" style="padding-top:8px"><a class="hbtn press" href="#/bible/3" aria-label="' + T("ថយក្រោយ", "Back") + '">' + icon("chevLeft") + "</a></div>" +
+      '<div style="display:flex;flex-direction:column;gap:16px"><div class="row" style="gap:16px">' + tileHTML(d.icon, planTone(id), 56) + '<div class="grow"><h1 class="t-title2" style="line-height:1.4">' + esc(pTitle(d)) + '</h1><p class="t-sub sb" style="color:' +
+        (s && s.finished != null ? "var(--correct)" : !s ? "var(--secondary)" : "var(--brand-color)") + '">' + (!s ? T("មិនទាន់ចាប់ផ្ដើម", "Not started") : s.finished != null ? T("បានបញ្ចប់", "Finished") : s.pausedAt != null ? T("បានផ្អាក", "Paused") : T("កំពុងអាន" + NB + "· ថ្ងៃទី " + khN(cur), "Reading" + NB + "· Day " + cur)) + "</p></div>" +
+        (s ? ring(s.doneDays.length / d.days, 64, 7, planAccent(id)) : "") + '</div><p class="t-body" style="line-height:1.6">' + esc(T(d.kmAbout, d.enAbout)) + "</p>" +
+        '<div class="facts">' + fact("calendar", daysText(d)) + fact("bookClosed", T(khCount(chapters) + NB + "ជំពូក", chapters + NB + "chapters")) + fact("clockFill", minutesText(d)) + "</div>" + actions + "</div>" +
+      (s ? '<div class="stack12"><p class="t-sub sb sec">' + T("ការអានថ្ងៃនេះ", "Today’s reading") + "</p>" + planReading(d, false, false) + "</div>" : "") +
+      '<div class="stack12"><p class="t-sub sb sec">' + T("គ្រប់ថ្ងៃ", "All days") + '</p><div class="group" style="--div:16px">' + days + "</div></div></div>", null);
+    if (s && cur > 3) { const el = document.getElementById("day" + cur); if (el) el.scrollIntoView({ block: "center" }); }
+  }
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-plan]"); if (!b) return;
+    e.preventDefault(); e.stopPropagation();
+    const a = b.dataset.plan, id = b.dataset.id, day = Number(b.dataset.day);
+    const s = planState(id);
+    if (a === "tick") { const [c, n] = b.dataset.ch.split("."); toggleTick(id, day, [c, Number(n)]); }
+    else if (a === "day") toggleDay(id, day);
+    else if (a === "catchup" && s) { s.start = eraDay() - nextDay(id) + 1; setState(id, s); }
+    else if (a === "ahead") AHEAD[id] = true;
+    else if (a === "back") AHEAD[id] = false;
+    else if (a === "start") setState(id, { start: eraDay(), doneDays: [], ticks: [] });
+    else if (a === "pause" && s) { s.pausedAt = eraDay(); setState(id, s); }
+    else if (a === "resume" && s && s.pausedAt != null) { s.start += eraDay() - s.pausedAt; delete s.pausedAt; setState(id, s); }
+    else if (a === "restart") { if (!confirm(T("ចាប់ផ្ដើមពីថ្ងៃទី ១ វិញ?\nថ្ងៃដែលបានធីកទាំងអស់នឹងត្រូវលុប។", "Start again from day 1?\nAll ticked days will be cleared."))) return; setState(id, { start: eraDay(), doneDays: [], ticks: [] }); }
+    else if (a === "stop") { if (!confirm(T("ឈប់ផែនការនេះ?\nវានឹងលែងបង្ហាញនៅទំព័រថ្ងៃនេះ ហើយថ្ងៃដែលបានធីកនឹងត្រូវលុប។", "Stop this plan?\nIt leaves the Today page and its ticked days are cleared."))) return; setState(id, null); }
+    keepScroll = true; route();
+  }, true);
+
   // ---------- Me ----------
   function me() {
     const answered = stats.answered, acc = answered ? Math.round(stats.correct / answered * 100) : 0;
@@ -943,6 +1174,7 @@
           return learn(p[1]);
         case "quiz": return startQuiz(p[1] || "quick", p[2]);
         case "stories": return storyLibrary();
+        case "plan": return planDetail(p[1]);
         case "story": return storyReader(p[1], p[2]);
         case "me": return me();
         case "versepic": return versePicDetail();

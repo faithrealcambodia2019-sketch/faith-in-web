@@ -448,3 +448,23 @@ canvas.scene { display: block; width: 100%; height: 100%; background: rgba(128, 
   .rnav { bottom: 0; }
   .sctl, .fb { left: 0; }
 }
+
+/* Reading plans */
+.pring { position: relative; display: grid; place-items: center; flex: none; }
+.pring svg { position: absolute; inset: 0; transform: rotate(-90deg); }
+.pring b { position: relative; font-weight: 700; font-variant-numeric: tabular-nums; }
+.chlist { border-radius: 12px; background: rgba(118, 118, 128, 0.06); }
+.chrow { display: flex; align-items: center; gap: 4px; padding-left: 4px; }
+.chrow + .chrow { border-top: 0.5px solid var(--separator); margin-left: 52px; padding-left: 0; }
+.chrow + .chrow .tick { margin-left: -48px; }
+.tick { width: 44px; height: 44px; display: grid; place-items: center; color: var(--secondary); flex: none; }
+.tick svg.i { width: 22px; height: 22px; }
+.tick.on { color: var(--correct); }
+.facts { display: flex; gap: 10px; }
+.fact { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 6px; border-radius: 12px; background: rgba(118, 118, 128, 0.12); text-align: center; font-size: 12px; font-weight: 600; min-height: 68px; }
+.fact svg.i { width: 18px; height: 18px; color: var(--brand-color); }
+.dayrow { display: flex; align-items: center; gap: 10px; padding: 0 16px 0 6px; }
+.dayrow > a { color: var(--label); }
+@media (min-width: 700px) { .plangrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; background: none; overflow: visible; }
+  .plangrid > * { background: var(--card); border-radius: 20px; } .plangrid > *::before { display: none; } }
+.dayrow:not(:has(.tick)) { padding-left: 16px; }
