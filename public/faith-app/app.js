@@ -175,8 +175,10 @@
       icon(t.icon) + "<span>" + T(t.km, t.en) + "</span></a>").join("");
   }
   let keepScroll = false;
-  function page(html, tab) {
+  const WIDE = new Set(["home", "learn", "me", "community"]);
+  function page(html, tab, wide) {
     document.body.classList.toggle("no-tabs", !tab);
+    $app.classList.toggle("wide", !!wide || (WIDE.has(tab) && !/^#\/(quiz|story)/.test(location.hash)));
     if (tab) tabs(tab);
     $app.innerHTML = html;
     if (!keepScroll) window.scrollTo(0, 0);
@@ -233,6 +235,7 @@
         '<span class="grow"><span class="lbl" style="display:block">' + T("អានព្រះគម្ពីរបន្ត", "Continue reading") + '</span><span class="ttl" style="display:block">' + esc(bookName(b)) + " " + kh(pos.c) + "</span>" +
         '<span class="sub" style="display:block">' + T("ជំពូក " + kh(pos.c) + " នៃ " + kh(b.ch) + NB + "· " + kh(1954), "Chapter " + pos.c + " of " + b.ch) + '</span><span class="prog"><i style="width:' + Math.round(pos.c / b.ch * 100) + '%"></i></span></span>' +
         '<span class="go">' + icon("bookOpen") + "</span></a>" +
+      '<div class="cols"><div>' +
       // Verse of the day
       '<div class="votd" data-act="votd"><div class="top"><span class="lbl">' + T("ខគម្ពីរប្រចាំថ្ងៃ", "Verse of the day") + '</span><button class="circ" data-act="sharev" aria-label="' + T("ចែករំលែក", "Share") + '"><span>' + icon("share") + "</span></button></div>" +
         '<p class="txt">' + esc(vText) + '</p><div class="foot"><span class="dash"></span><span class="ref">' + esc(vRef) + '</span><span class="more">' + T("អានបន្ត", "Read more") + "</span></div></div>" +
@@ -245,11 +248,11 @@
           todayRow(nextStory ? "#/story/" + nextStory.id : "#/stories", "bookPages", "var(--teal)", T("រឿងព្រះគម្ពីរ", "Bible story"), nextStory ? storyTitle(nextStory) : "", storyToday) +
           todayRow("#/bible/2", "cup", "var(--gold)", T("នំម៉ាណាប្រចាំថ្ងៃ", "Our Daily Bread"), T("សេចក្ដីសញ្ជឹងគិតថ្ងៃនេះ" + NB + "· មានសំឡេង", "Today’s devotion" + NB + "· With audio"), false) +
         "</div></div>" +
-      dailyCard(qs) +
+      "</div><div>" + dailyCard(qs) +
       wordCard(words) +
       versePicCard(pics) +
       '<a class="card entry press" href="#/community" style="min-height:68px;padding-top:0;padding-bottom:0">' + tileHTML("map", "var(--brand-solid)", 42) +
-        '<span class="grow"><span class="tt" style="display:block">' + T("រកព្រះវិហារ", "Find a church") + '</span><span class="ss" style="display:block;margin-top:2px">' + T("ព្រះវិហារនៅទូទាំងកម្ពុជា នៅលើផែនទី", "Churches across Cambodia on a map") + "</span></span>" + icon("chev", "chev") + "</a>" +
+        '<span class="grow"><span class="tt" style="display:block">' + T("រកព្រះវិហារ", "Find a church") + '</span><span class="ss" style="display:block;margin-top:2px">' + T("ព្រះវិហារនៅទូទាំងកម្ពុជា នៅលើផែនទី", "Churches across Cambodia on a map") + "</span></span>" + icon("chev", "chev") + "</a></div></div>" +
       '<footer class="footer"><img src="/faith-app/icons/logo.png" alt=""><span class="t-foot sb">Faith App</span><span class="t-cap1">' +
         T("ព្រះបន្ទូលទ្រង់ជាចង្កៀងដល់ជើងទូលបង្គំ" + NB + "· ទំនុកដំកើង" + NB + "១១៩:១០៥", "Your word is a lamp to my feet" + NB + "· Psalm" + NB + "119:105") + "</span></footer>" +
       "</div>";
@@ -767,7 +770,7 @@
         '<div class="card" style="padding:12px 16px;display:flex;flex-direction:column;gap:8px"><div class="row"><span class="t-sub sb grow">' + T("បានអាន " + kh(read) + " / " + kh(total) + NB + "រឿង", read + " of " + total + NB + "stories read") +
           '</span><span class="t-sub sb brandc num">' + kh(pct) + '%</span></div><span class="track1"><i style="width:' + pct + '%"></i></span></div>' +
         seg("storyfilter", STORY_UI.filter, [[0, T("ទាំងអស់", "All")], [1, T("មិនទាន់អាន", "Not read yet")], [2, T("បានអាន", "Read")]]) + "</div>" +
-      '<div id="storylist" class="stack"></div></div>', null);
+      '<div id="storylist" class="stack"></div></div>', null, true);
     drawStoryList();
     const input = document.getElementById("storysearch");
     let timer = null;
@@ -843,15 +846,15 @@
     const segRow = (label, key, options) => '<div class="setrow"><span class="grow t-body">' + esc(label) + "</span>" + seg("set-" + key, S[key], options) + "</div>";
     const cell = (iconName, value, label) => "<div>" + icon(iconName) + "<b>" + value + '</b><span class="t-cap2 sec">' + esc(label) + "</span></div>";
     page('<div class="stack">' + header(T("ខ្ញុំ", "Me"), T("ប្រវត្តិរូប គ្រួសារ និងការកំណត់", "Profile, family and settings")) +
-      '<div class="acct"><div class="row" style="gap:14px;align-items:center"><button class="ava press" data-act="name" aria-label="' + T("ប្ដូររូបប្រវត្តិរូប", "Change profile picture") + '"><span class="ph2">' + avatarImg(80) + '</span><span class="cam">' + icon("camera") + "</span></button>" +
+        '<div class="cols"><div>' + '<div class="acct"><div class="row" style="gap:14px;align-items:center"><button class="ava press" data-act="name" aria-label="' + T("ប្ដូររូបប្រវត្តិរូប", "Change profile picture") + '"><span class="ph2">' + avatarImg(80) + '</span><span class="cam">' + icon("camera") + "</span></button>" +
         '<div class="grow" style="display:flex;flex-direction:column;gap:4px"><span class="t-cap1 sb" style="opacity:.75">' + greeting() + '</span><span class="t-title3 b one">' + esc(S.name.trim() || T("បញ្ចូលឈ្មោះរបស់អ្នក", "Add your name")) + "</span>" +
         '<span class="row" style="gap:6px;flex-wrap:wrap"><span class="lvl">' + icon("star") + T("កម្រិត " + kh(1), "Level 1") + '</span><span class="t-cap1 sb" style="opacity:.85">' + T("សមិទ្ធផល " + kh(0) + " នៃ " + kh(26), "0 of 26" + NB + "badges") + "</span></span>" +
         '<span class="wbar"><i style="width:' + Math.min(100, stats.answered) + '%"></i></span><span><button class="editp press" data-act="name">' + icon("pencil") + T("កែប្រវត្តិរូប", "Edit profile") + "</button></span></div></div>" +
         '<div class="stats3"><div><b>' + icon("flame") + kh(quizStreak()) + "</b><span>" + T("ថ្ងៃលេងជាប់គ្នា", "Quiz streak") + "</span></div><i></i><div><b>" + icon("checkCircle") + khCount(stats.correct) + "</b><span>" + T("ចម្លើយត្រូវ", "Correct") +
         "</span></div><i></i><div><b>" + icon("bookOpen") + kh((stats.readStories || []).length) + "</b><span>" + T("រឿងបានអាន", "Stories") + "</span></div></div></div>" +
-      '<div class="group" style="--div:72px">' + entryRow("#/iphone/family", "house", "var(--brand-color)", T("គ្រួសារយើង", "Our family"), T("មែកធាងគ្រួសារ និងដំណើរជីវិតយើង", "Family tree and our life journey")) +
+      '</div><div><div class="group" style="--div:72px">' + entryRow("#/iphone/family", "house", "var(--brand-color)", T("គ្រួសារយើង", "Our family"), T("មែកធាងគ្រួសារ និងដំណើរជីវិតយើង", "Family tree and our life journey")) +
         entryRow("#/iphone/finance", "pie", "var(--brand-solid)", T("ហិរញ្ញវត្ថុគ្រួសារ", "Family finance"), T("គណនី ថវិកា និងគោលដៅ", "Accounts, budgets and goals")) +
-        entryRow("#/iphone/notepad", "note", "var(--navy)", T("សៀវភៅកត់ត្រា", "Notepad"), T("គំនិត សេចក្ដីអធិស្ឋាន បញ្ជី និងគំរូ", "Thoughts, prayers, lists and templates")) + "</div>" +
+        entryRow("#/iphone/notepad", "note", "var(--navy)", T("សៀវភៅកត់ត្រា", "Notepad"), T("គំនិត សេចក្ដីអធិស្ឋាន បញ្ជី និងគំរូ", "Thoughts, prayers, lists and templates")) + "</div></div></div>" +
       '<div class="stack12">' + sectionTitle(T("សកម្មភាពរបស់ខ្ញុំ", "My activity")) + '<div class="card"><div class="statgrid">' +
         cell("qCircle", khCount(answered), T("សំណួរបានឆ្លើយ", "Answered")) + cell("target", kh(acc) + "%", T("ភាពត្រឹមត្រូវ", "Accuracy")) + cell("flame", kh(stats.bestStreak), T("ថ្ងៃជាប់គ្នាល្អបំផុត", "Best streak")) +
         '</div><div class="statgrid" style="border-top:1px solid var(--separator)">' + cell("seal", khCount(stats.mastered.length), T("សំណួរដែលចេះ", "Questions known")) + cell("stack", khCount(stats.quizzes), T("ការប្រកួតបានលេង", "Quizzes played")) +

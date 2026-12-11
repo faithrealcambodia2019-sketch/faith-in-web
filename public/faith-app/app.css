@@ -425,3 +425,26 @@ canvas.scene { display: block; width: 100%; height: 100%; background: rgba(128, 
 .dots i { width: 7px; height: 7px; border-radius: 4px; background: rgba(128, 128, 128, 0.25); transition: width 0.3s; }
 .dots i.on { width: 18px; background: var(--brand-color); }
 .center { text-align: center; }
+
+/* Bigger screens: the app's iPad and Mac layout (AdaptiveColumns, wideWidth 1180, MacShell sidebar 240) */
+.cols { display: flex; flex-direction: column; gap: 24px; }
+.cols > div { display: flex; flex-direction: column; gap: 24px; min-width: 0; }
+@media (min-width: 700px) {
+  #app.wide { max-width: 1180px; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; align-items: start; }
+  .cols > div { gap: 22px; }
+  .sgrid { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
+}
+@media (min-width: 1024px) {
+  body { padding-left: 240px; }
+  .tabs { left: 0; top: 0; bottom: 0; transform: none; width: 240px; max-width: none; height: auto; border-radius: 0; flex-direction: column; align-items: stretch; justify-content: flex-start;
+    gap: 4px; padding: 16px 12px; background: var(--card); border: 0; border-right: 0.5px solid var(--separator); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .tabs a { flex: none; height: auto; min-height: 50px; border-radius: 12px; flex-direction: row; justify-content: flex-start; gap: 12px; padding: 0 12px; font-size: 20px; font-weight: 400; color: var(--label); }
+  .tabs a svg.i { width: 22px; height: 22px; color: var(--secondary); }
+  .tabs a.on { background: color-mix(in srgb, var(--brand-color) 12%, transparent); color: var(--brand-color); font-weight: 600; }
+  .tabs a.on svg.i { color: var(--brand-color); }
+  #app { padding-bottom: 40px; }
+  .no-tabs { padding-left: 0; }
+  .rnav { bottom: 0; }
+  .sctl, .fb { left: 0; }
+}
