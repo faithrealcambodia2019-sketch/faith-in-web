@@ -1553,7 +1553,7 @@
       '<div class="stack12">' + sectionTitle(T("សៀវភៅ និងហ្គេមសម្រាប់កូនៗ", "Books and games for children")) + '<div class="gcols">' +
       card("#/letters", "bookClosed", "#D9792E", T("អក្សរខ្មែរ", "Khmer letters"), T("ព្យញ្ជនៈ ៣៣ និងស្រៈ", "33 consonants and the vowels")) +
       card("#/iphone/grade1", "bookPages", "var(--teal)", T("ភាសាខ្មែរ ថ្នាក់ទី ១", "Grade 1 Khmer"), T("មេរៀន ១១២ មានសំឡេង និងហ្គេម", "112 lessons with sound and games")) +
-      card("#/iphone/maths", "stack", "var(--brand-color)", T("គណិតវិទ្យា ថ្នាក់ទី ១", "Grade 1 maths"), T("រាប់ បូក ដក និងរូបរាង", "Counting, adding, taking away and shapes")) +
+      card("#/maths", "stack", "var(--brand-color)", T("គណិតវិទ្យា ថ្នាក់ទី ១", "Grade 1 maths"), T("រាប់ បូក ដក និងរូបរាង", "Counting, adding, taking away and shapes")) +
       card("#/stories", "bookOpen", "var(--navy)", T("រឿងព្រះគម្ពីរ", "Bible stories"), T(kh(150) + NB + "រឿង មានរូបភាព", "150 picture stories")) + "</div></div></div>";
   }
   function churchGroup() {
@@ -2449,6 +2449,93 @@
     if (a === "delpdf" && confirm(T("លុប PDF នេះ?", "Delete this PDF?") + "\n" + T("ឯកសារ និងកំណត់ចំណាំរបស់វានឹងត្រូវលុបចេញពីកម្មវិធីនេះ។", "The file and its notes will be removed from this app."))) { store.set("sermonPdfs", list.filter((x) => x.id !== id)); audDel(id); location.hash = "#/pdfs"; }
   });
 
+  // ---------- Grade 1 maths (MathOne.swift: 19 chapters, new questions every time) ----------
+  const MCH = [[1,"ទំហំ","Size","⇲","#F2736680"],[2,"ទីតាំង","Position","✥","#F29933"],[3,"ចំនួន ១ ដល់ ៥","Numbers 1 to 5","5","#E6BF26"],[4,"ចំនួន ០ ដល់ ១០","Numbers 0 to 10","10","#80BF40"],[5,"ការប្រៀបធៀបចំនួន","Comparing numbers",">","#33B380"],
+    [6,"វិធីបូក និងវិធីដក","Adding and taking away","±","#26A6BF"],[7,"បូក ដក លេខ ១ខ្ទង់","Add and subtract to 10","+","#3380E6"],[8,"ចំណែក","Halves and quarters","◐","#6666E6"],[9,"ធរណីមាត្រ","Shapes","▲","#9959D9"],[10,"ចំនួន ១០ ដល់ ២០","Numbers 10 to 20","20","#D959B3"],
+    [11,"បូក ដក ដល់ ២០","Add and subtract to 20","±","#F2668C"],[12,"ប្រវែង","Length","📏","#F2804D"],[13,"ទម្ងន់","Weight","⚖","#BF8C4D"],[14,"ចំណុះ","Capacity","💧","#4099F2"],[15,"ពេលវេលា","Time","🕒","#4D73D9"],
+    [16,"ក្រាបរូបភាព","Picture graphs","▥","#40B366"],[17,"ខ្ទង់ដប់ និងខ្ទង់រាយ","Tens and ones","▦","#8C73D9"],[18,"រូបិយវត្ថុ","Money","៛","#33994D"],[19,"លំនាំគំរូ","Patterns","▩","#E67399"]].map(([id, km, en, ic, color]) => ({ id, km, en, ic, color: color.slice(0, 7) }));
+  const THINGS = ["🐟", "🐦", "⭐", "❤️", "🍃", "🥕", "🐞", "🎈", "🚗", "🐢", "🐱", "☀️"], ANIMALS = ["🐇", "🐢", "🐱", "🐶", "🐦", "🐟", "🐞", "🐜"];
+  const PAT = ["#E64040", "#3380E6", "#F2B819", "#33B34D", "#9959D9", "#F28033"], PATS = ["circle", "square", "tri", "circle", "square", "tri"];
+  const rint = (a, b) => a + Math.floor(Math.random() * (b - a + 1)), rpick = (l) => l[Math.floor(Math.random() * l.length)], shuf = (l) => l.map((x) => [Math.random(), x]).sort((a, z) => a[0] - z[0]).map((x) => x[1]);
+  const m1Stars = () => store.get("m1Stars", {});
+  function numChoices(ans, lo, hi) { const set = new Set([ans]); while (set.size < 3) { const d = rint(-3, 3); set.add(ans + d >= lo && ans + d <= hi ? ans + d : rint(lo, hi)); } const l = shuf([...set]); return [l.map((x) => ({ t: kh(x) })), l.indexOf(ans)]; }
+  const vGroup = (s, n) => '<div class="mv-group">' + (n ? Array.from({ length: n }, () => "<span>" + s + "</span>").join("") : '<span class="mv-empty"></span>') + "</div>";
+  const vText = (s) => '<div class="mv-text">' + s + "</div>";
+  const patItem = (k, size) => { const c = PAT[k], s = PATS[k], z = size || 40; return '<svg width="' + z + '" height="' + z + '" viewBox="0 0 40 40">' + (s === "circle" ? '<circle cx="20" cy="20" r="16" fill="' + c + '"/>' : s === "square" ? '<rect x="5" y="5" width="30" height="30" rx="5" fill="' + c + '"/>' : '<path d="M20 4 37 35H3z" fill="' + c + '"/>') + "</svg>"; };
+  function mathMake(ch) {
+    if (ch === 1) { const sym = rpick(ANIMALS), kind = rint(0, 2);
+      if (kind === 0) { const bigFirst = Math.random() < 0.5, askBig = Math.random() < 0.5; return { p: askBig ? T("តើមួយណាធំជាង?", "Which is bigger?") : T("តើមួយណាតូចជាង?", "Which is smaller?"), c: [{ v: '<span class="mv-one" style="font-size:' + (bigFirst ? 96 : 48) + 'px">' + sym + "</span>" }, { v: '<span class="mv-one" style="font-size:' + (bigFirst ? 48 : 96) + 'px">' + sym + "</span>" }], a: askBig === bigFirst ? 0 : 1 }; }
+      if (kind === 1) { const x = rint(1, 8); let y = rint(1, 8); while (x === y) y = rint(1, 8); const more = Math.random() < 0.5; return { p: more ? T("តើក្រុមណាច្រើនជាង?", "Which has more?") : T("តើក្រុមណាតិចជាង?", "Which has fewer?"), c: [{ v: vGroup(sym, x) }, { v: vGroup(sym, y) }], a: more === x > y ? 0 : 1 }; }
+      const n = Math.random() < 0.5 ? 0 : rint(1, 6); return { p: T("ក្នុងប្រអប់ មាន ឬ គ្មាន?", "Is there something in the box?"), v: '<div class="mv-box">' + vGroup(sym, n) + "</div>", c: [{ t: T("មាន", "Yes, some") }, { t: T("គ្មាន", "None") }], a: n > 0 ? 0 : 1 }; }
+    if (ch === 2) { const rel = rint(0, 4), names = [T("លើ", "On top"), T("ក្រោម", "Under"), T("ឆ្វេង", "Left"), T("ស្ដាំ", "Right"), T("ក្នុង", "Inside")], set = new Set([rel]); while (set.size < 3) set.add(rint(0, 4)); const l = shuf([...set]);
+      const pos = [["50%", "4%"], ["50%", "78%"], ["8%", "50%"], ["92%", "50%"], ["50%", "52%"]][rel];
+      return { p: T("តើឆ្មានៅឯណានៃប្រអប់?", "Where is the cat?"), v: '<div class="mv-pos"><span class="mv-crate"></span><span class="mv-cat" style="left:' + pos[0] + ";top:" + pos[1] + '">🐱</span></div>', c: l.map((x) => ({ t: names[x] })), a: l.indexOf(rel) }; }
+    if (ch === 3 || ch === 4) { const sym = rpick(THINGS), lo = ch === 3 ? 1 : 0, hi = ch === 3 ? 5 : 10, n = rint(lo, hi), [c, a] = numChoices(n, lo, hi); return { p: T("រាប់ ហើយជ្រើសលេខ", "Count and choose the number"), v: vGroup(sym, n), c, a }; }
+    if (ch === 5) { const x = rint(0, 10), y = rint(0, 10); return { p: T("ជ្រើសសញ្ញាត្រឹមត្រូវ", "Choose the right sign"), v: vText(kh(x) + "  ?  " + kh(y)), c: [{ t: ">" }, { t: "<" }, { t: "=" }], a: x > y ? 0 : x < y ? 1 : 2 }; }
+    if (ch === 6) { const sym = rpick(THINGS), plus = Math.random() < 0.5, a = rint(1, 6), b = plus ? rint(1, 10 - a) : rint(1, a), [c, i] = numChoices(plus ? a + b : a - b, 0, 10);
+      return { p: plus ? T("បូកបញ្ចូលគ្នា ទាំងអស់ប៉ុន្មាន?", "Put together. How many?") : T("ដកចេញ នៅសល់ប៉ុន្មាន?", "Take away. How many are left?"), v: plus ? '<div class="mv-sum">' + vGroup(sym, a) + '<b>+</b>' + vGroup(sym, b) + "</div>" : '<div class="mv-group">' + Array.from({ length: a }, (_, k) => '<span class="' + (k >= a - b ? "gone" : "") + '">' + sym + "</span>").join("") + "</div>", c, a: i }; }
+    if (ch === 7 || ch === 11) { const mx = ch === 7 ? 10 : 20, plus = Math.random() < 0.5, a = rint(ch === 7 ? 0 : 5, mx - 1), b = plus ? rint(0, mx - a) : rint(0, a), [c, i] = numChoices(plus ? a + b : a - b, 0, mx); return { p: T("គណនា", "Work it out"), v: vText(kh(a) + " " + (plus ? "+" : "−") + " " + kh(b) + " = ?"), c, a: i }; }
+    if (ch === 8) { const parts = Math.random() < 0.5 ? 2 : 4, whole = rint(0, 3) === 0, shaded = whole ? parts : 1, circ = Math.random() < 0.5;
+      let svg = '<svg width="150" height="150" viewBox="0 0 100 100">';
+      if (circ) { for (let k = 0; k < parts; k++) { const a0 = (k / parts) * 2 * Math.PI - Math.PI / 2, a1 = ((k + 1) / parts) * 2 * Math.PI - Math.PI / 2; svg += '<path d="M50 50 L' + (50 + 44 * Math.cos(a0)) + " " + (50 + 44 * Math.sin(a0)) + " A44 44 0 " + (parts === 1 ? 1 : 0) + " 1 " + (50 + 44 * Math.cos(a1)) + " " + (50 + 44 * Math.sin(a1)) + 'Z" fill="' + (k < shaded ? "#F2B819" : "#fff") + '" stroke="#333" stroke-width="2"/>'; } }
+      else { const cells = parts === 2 ? [[6, 6, 44, 88], [50, 6, 44, 88]] : [[6, 6, 44, 44], [50, 6, 44, 44], [6, 50, 44, 44], [50, 50, 44, 44]]; cells.forEach(([x, y, w, h], k) => (svg += '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="' + (k < shaded ? "#F2B819" : "#fff") + '" stroke="#333" stroke-width="2"/>')); }
+      return { p: T("ផ្នែកដែលមានពណ៌ ជាប៉ុន្មាន?", "How much is coloured?"), v: svg + "</svg>", c: [{ t: T("មួយភាគពីរ (១/២)", "One half (1/2)") }, { t: T("មួយភាគបួន (១/៤)", "One quarter (1/4)") }, { t: T("ទាំងមូល", "The whole") }], a: whole ? 2 : parts === 2 ? 0 : 1 }; }
+    if (ch === 9) { const k = rint(0, 3), names = [T("រង្វង់", "Circle"), T("ការ៉េ", "Square"), T("ត្រីកោណ", "Triangle"), T("ចតុកោណកែង", "Rectangle")], set = new Set([k]); while (set.size < 3) set.add(rint(0, 3)); const l = shuf([...set]);
+      const shp = ['<circle cx="60" cy="50" r="40"/>', '<rect x="20" y="10" width="80" height="80"/>', '<path d="M60 8 106 92H14z"/>', '<rect x="6" y="25" width="108" height="50"/>'][k];
+      return { p: T("នេះជារាងអ្វី?", "What shape is this?"), v: '<svg width="160" height="134" viewBox="0 0 120 100"><g fill="' + rpick(PAT) + '">' + shp + "</g></svg>", c: l.map((x) => ({ t: names[x] })), a: l.indexOf(k) }; }
+    const tens = (t, o) => '<div class="mv-tens">' + Array.from({ length: t }, () => '<span class="mv-bundle">' + "<i></i>".repeat(10) + "</span>").join("") + '<span class="mv-ones">' + "<i></i>".repeat(o) + "</span></div>";
+    if (ch === 10) { const n = rint(10, 20), [c, a] = numChoices(n, 10, 20); return { p: T("មួយបាច់មាន ១០។ ទាំងអស់ប៉ុន្មាន?", "A bundle is 10. How many in all?"), v: tens(Math.floor(n / 10), n % 10), c, a }; }
+    if (ch === 12) { const col = rpick(["#E64040", "#F28033", "#3380E6", "#33B34D", "#9959D9"]); const a = 0.3 + Math.random() * 0.7; let b = 0.3 + Math.random() * 0.7; while (Math.abs(a - b) < 0.2) b = 0.3 + Math.random() * 0.7; const long = Math.random() < 0.5;
+      const bar = (x) => '<span class="mv-bar" style="width:' + Math.round(x * 100) + "%;background:" + col + '"></span>'; return { p: long ? T("តើមួយណាវែងជាង?", "Which is longer?") : T("តើមួយណាខ្លីជាង?", "Which is shorter?"), c: [{ v: bar(a), wide: 1 }, { v: bar(b), wide: 1 }], a: long === a > b ? 0 : 1 }; }
+    if (ch === 13) { const pair = shuf(ANIMALS).slice(0, 2), heavy = rint(0, 1);
+      return { p: T("តើមួយណាធ្ងន់ជាង?", "Which is heavier?"), v: '<div class="mv-scale" style="--tilt:' + (heavy === 0 ? -10 : 10) + 'deg"><div class="mv-beam"><span>' + pair[0] + "</span><span>" + pair[1] + '</span></div><i></i></div>', c: [{ v: '<span class="mv-one" style="font-size:56px">' + pair[0] + "</span>" }, { v: '<span class="mv-one" style="font-size:56px">' + pair[1] + "</span>" }], a: heavy }; }
+    if (ch === 14) { const a = 0.2 + Math.random() * 0.75; let b = 0.2 + Math.random() * 0.75; while (Math.abs(a - b) < 0.2) b = 0.2 + Math.random() * 0.75; const more = Math.random() < 0.5;
+      const jar = (x, c) => '<span class="mv-jar"><i style="height:' + Math.round(x * 100) + "%;background:" + c + '"></i></span>'; return { p: more ? T("តើកែវណាមានទឹកច្រើនជាង?", "Which has more water?") : T("តើកែវណាមានទឹកតិចជាង?", "Which has less water?"), c: [{ v: jar(a, "#3380E6") }, { v: jar(b, "#26A6BF") }], a: more === a > b ? 0 : 1 }; }
+    if (ch === 15) { const h = rint(1, 12), half = Math.random() < 0.5, lab = (h, hf) => (hf ? T("ម៉ោង " + kh(h) + " កន្លះ", "Half past " + h) : T("ម៉ោង " + kh(h), h + " o’clock"));
+      const opts = [[h, half]]; while (opts.length < 3) { const o = [rint(1, 12), Math.random() < 0.5]; if (!opts.some((x) => x[0] === o[0] && x[1] === o[1])) opts.push(o); } const l = shuf(opts);
+      const ha = ((h % 12) + (half ? 0.5 : 0)) * 30, ma = half ? 180 : 0;
+      let face = '<svg width="160" height="160" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#fff" stroke="#333" stroke-width="3"/>'; for (let k = 1; k <= 12; k++) { const an = (k * 30 - 90) * Math.PI / 180; face += '<text x="' + (50 + 36 * Math.cos(an)) + '" y="' + (50 + 36 * Math.sin(an) + 4) + '" font-size="10" font-weight="700" text-anchor="middle" fill="#333">' + kh(k) + "</text>"; }
+      face += '<line x1="50" y1="50" x2="' + (50 + 22 * Math.sin(ha * Math.PI / 180)) + '" y2="' + (50 - 22 * Math.cos(ha * Math.PI / 180)) + '" stroke="#E64040" stroke-width="5" stroke-linecap="round"/><line x1="50" y1="50" x2="' + (50 + 33 * Math.sin(ma * Math.PI / 180)) + '" y2="' + (50 - 33 * Math.cos(ma * Math.PI / 180)) + '" stroke="#333" stroke-width="3" stroke-linecap="round"/><circle cx="50" cy="50" r="3"/></svg>';
+      return { p: T("ម៉ោងប៉ុន្មាន?", "What time is it?"), v: face, c: l.map((o) => ({ t: lab(o[0], o[1]) })), a: l.indexOf(opts[0]) }; }
+    if (ch === 16) { const counts = [rint(1, 6), rint(1, 6), rint(1, 6)], k = rint(0, 2), names = [T("ត្រី", "fish"), T("បក្សី", "birds"), T("ឆ្មា", "cats")], [c, a] = numChoices(counts[k], 1, 6);
+      return { p: T("តើមាន" + names[k] + "ប៉ុន្មាន?", "How many " + names[k] + "?"), v: '<div class="mv-graph">' + ["🐟", "🐦", "🐱"].map((s, r) => "<div>" + s.repeat(counts[r]) + "</div>").join("") + "</div>", c, a }; }
+    if (ch === 17) { const n = rint(11, 99), [c, a] = numChoices(n, 10, 99); return { p: T("ដប់ និងរាយ ទាំងអស់ប៉ុន្មាន?", "Tens and ones. What number?"), v: tens(Math.floor(n / 10), n % 10), c, a }; }
+    if (ch === 18) { const notes = Array.from({ length: rint(2, 3) }, () => rpick([100, 200, 500, 1000])), total = notes.reduce((s, x) => s + x, 0), set = new Set([total]); while (set.size < 3) set.add(Math.max(100, total + rpick([-500, -200, -100, 100, 200, 500]))); const l = shuf([...set]);
+      return { p: T("សរុបប៉ុន្មានរៀល?", "How many riel in all?"), v: '<div class="mv-money">' + notes.map((x, i) => '<span class="riel r' + x + '" style="transform:rotate(' + (i * 6 - 6) + 'deg)"><b>' + kh(x) + "</b> " + T("រៀល", "riel") + "</span>").join("") + "</div>", c: l.map((x) => ({ t: T(kh(x) + " រៀល", x + " riel") })), a: l.indexOf(total) }; }
+    const kinds = rpick([[0, 1], [0, 1, 2], [0, 0, 1], [0, 1, 1]]), pal = shuf([0, 1, 2, 3, 4, 5]).slice(0, Math.max(...kinds) + 1), seq = []; for (let k = 0; k < 7; k++) seq.push(pal[kinds[k % kinds.length]]); const ans = seq.pop(), set = new Set([ans]); while (set.size < 3) set.add(rint(0, 5)); const l = shuf([...set]);
+    return { p: T("អ្វីបន្ទាប់?", "What comes next?"), v: '<div class="mv-pattern">' + seq.map((k) => patItem(k)).join("") + '<span class="mv-q">?</span></div>', c: l.map((k) => ({ v: patItem(k, 64) })), a: l.indexOf(ans) };
+  }
+  function mathMap() {
+    const st = m1Stars(), done = MCH.filter((c) => st[c.id] > 0).length, next = MCH.find((c) => !(st[c.id] > 0));
+    page('<div class="kidpage stack12">' + finBack("#/learn/2", "") + '<div class="center"><p class="t-title1" style="font-weight:900">១ ២ ៣ + −</p><p class="t-title2 b">' + T("គណិតវិទ្យា ថ្នាក់ទី ១", "Maths Grade 1") + '</p><span class="t-cap1 sb" style="background:rgba(255,255,255,.7);border-radius:999px;padding:4px 10px">' + T("បានរៀន " + kh(done) + " / " + kh(MCH.length) + NB + "មេរៀន", done + " of " + MCH.length + NB + "lessons done") + "</span></div>" +
+      '<div class="m1grid">' + MCH.map((c) => { const s = st[c.id] || 0, isNext = next && c.id === next.id; return '<a class="m1tile press' + (isNext ? " next" : "") + '" style="--c:' + c.color + (s || isNext ? ";border-color:" + c.color : "") + '" href="#/maths/' + c.id + '">' + (isNext ? '<span class="m1next">' + T("បន្ទាប់", "Next") + "</span>" : "") + '<span class="row"><span class="m1ic">' + c.ic + '</span><span class="grow"></span><b style="color:' + c.color + '">' + kh(c.id) + '</b></span><span class="t-sub b">' + T(c.km, c.en) + '</span><span class="m1stars">' + [0, 1, 2].map((i) => '<i class="' + (i < s ? "on" : "") + '">★</i>').join("") + "</span></a>"; }).join("") + "</div></div>", null);
+  }
+  let MQS = null;
+  function mathPlay(id) {
+    const c = MCH.find((x) => x.id === Number(id)); if (!c) { location.hash = "#/maths"; return; }
+    if (!MQS || MQS.ch !== c.id || MQS.done) MQS = { ch: c.id, i: 0, score: 0, q: mathMake(c.id), wrong: [], solved: false, done: false };
+    drawMath(c);
+  }
+  function drawMath(c) {
+    const s = MQS, total = 10;
+    if (s.done) { const stars = s.score >= 16 ? 3 : s.score >= 10 ? 2 : 1, nx = MCH.find((x) => x.id === c.id + 1);
+      page('<div class="kidpage stack12" style="--kc:' + c.color + '">' + finBack("#/maths", T("ជំពូក " + kh(c.id), "Chapter " + c.id)) + '<div class="card center" style="padding:28px 16px;display:flex;flex-direction:column;gap:12px;align-items:center"><div class="m1big">' + [0, 1, 2].map((i) => '<i class="' + (i < stars ? "on" : "") + '">★</i>').join("") + '</div><p class="t-title1 b">' + T("ពូកែណាស់!", "Great job!") + '</p><p class="t-headline sec">' + T(c.km, c.en) + "</p>" +
+        (nx ? '<a class="btn primary press" href="#/maths/' + nx.id + '">' + T("មេរៀនបន្ទាប់៖ " + nx.km, "Next lesson: " + nx.en) + "</a>" : "") + '<button class="btn secondary press" data-m1="again">' + T("លេងម្ដងទៀត", "Play again") + '</button><a class="btn secondary press" href="#/maths">' + T("មេរៀនទាំងអស់", "All lessons") + "</a></div></div>", null); return; }
+    const q = s.q, isVis = q.c.some((x) => x.v);
+    page('<div class="kidpage stack12" style="--kc:' + c.color + '">' + finBack("#/maths", T("ជំពូក " + kh(c.id), "Chapter " + c.id)) + '<div class="m1card"><div class="row"><span class="t-sub b sec">' + T("សំណួរ " + kh(s.i + 1) + " / " + kh(total), "Question " + (s.i + 1) + " of " + total) + '</span><span class="grow"></span><span class="t-sub b">★ ' + kh(s.score) + '</span></div><p class="t-title2 b center">' + q.p + "</p>" + (q.v ? '<div class="mv">' + q.v + "</div>" : "") +
+      '<div class="m1choices' + (isVis ? " vis" : "") + (q.c.some((x) => x.wide) ? " wide" : "") + '">' + q.c.map((x, i) => '<button class="m1c press' + (s.wrong.includes(i) ? " no" : "") + (s.solved && i === q.a ? " yes" : "") + '" data-m1="pick" data-i="' + i + '">' + (x.v || '<span>' + x.t + "</span>") + "</button>").join("") + "</div></div></div>", null);
+  }
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-m1]"); if (!b || !MQS) return;
+    const c = MCH.find((x) => x.id === MQS.ch);
+    if (b.dataset.m1 === "again") { MQS = null; mathPlay(c.id); return; }
+    if (b.dataset.m1 !== "pick" || MQS.solved) return;
+    const i = Number(b.dataset.i);
+    if (i === MQS.q.a) { MQS.solved = true; MQS.score += MQS.wrong.length ? 1 : 2; drawMath(c);
+      setTimeout(() => { if (!MQS || MQS.ch !== c.id || !location.hash.startsWith("#/maths/")) return; if (MQS.i + 1 >= 10) { MQS.done = true; const st = m1Stars(), stars = MQS.score >= 16 ? 3 : MQS.score >= 10 ? 2 : 1; st[c.id] = Math.max(stars, st[c.id] || 0); store.set("m1Stars", st); } else { MQS.i++; MQS.q = mathMake(c.id); MQS.wrong = []; MQS.solved = false; } drawMath(c); }, 1200);
+    } else if (!MQS.wrong.includes(i)) { MQS.wrong.push(i); drawMath(c); }
+  });
+
   // ---------- Me ----------
   function me() {
     const answered = stats.answered, acc = answered ? Math.round(stats.correct / answered * 100) : 0;
@@ -2595,6 +2682,7 @@
         case "family": return familyRoute(p);
         case "audio": return audioPage();
         case "pdfs": return pdfsPage();
+        case "maths": return p[1] ? mathPlay(p[1]) : mathMap();
         case "pdf": return pdfReader(p[1], p[2]);
         case "sermon": return sermonEdit(p[1]);
         case "preach": return preachPage(p[1]);
