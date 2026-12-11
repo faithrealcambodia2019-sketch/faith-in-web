@@ -1,451 +1,798 @@
-/* Faith App on the web (faithin.co/faith-app). Same content and look as the iPhone app, step by step.
-   Home, Bible (through faithin.co's own Bible service), Learn (Bible quiz) and Me (settings).
-   Every word on screen comes in Khmer and English: T("ខ្មែរ", "English"). */
+/* Faith App on the web (faithin.co/faith-app): the iPhone app's screens rebuilt one by one, same look and words.
+   Home, Bible (Khmer 1954 through faithin.co's Bible service + English BSB), Learn (Bible quiz) and Me.
+   Every word comes in Khmer and English: T("ខ្មែរ", "English"). */
 (function () {
   "use strict";
 
-  // ---------- Settings kept on this phone ----------
+  // ---------- Settings and progress kept on this phone ----------
   const store = {
     get(k, d) { try { const v = localStorage.getItem("fa." + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
     set(k, v) { try { localStorage.setItem("fa." + k, JSON.stringify(v)); } catch (e) { /* private mode */ } },
   };
   const S = {
     lang: store.get("lang", "km"),
-    version: store.get("version", "KHMER_OLD_1954"),
+    version: store.get("version", "khov+bsb"),
     size: store.get("size", 20),
     roundLength: store.get("roundLength", 10),
     timer: store.get("timer", 20),
+    dailyGoal: store.get("dailyGoal", 10),
+    name: store.get("name", ""),
   };
   const T = (km, en) => (S.lang === "km" ? km : en);
   const KD = "០១២៣៤៥៦៧៨៩";
-  const num = (n) => (S.lang === "km" ? String(n).replace(/[0-9]/g, (d) => KD[d]) : String(n));
+  const kh = (n) => (S.lang === "km" ? String(n).replace(/[0-9]/g, (d) => KD[d]) : String(n));
+  const khCount = (n) => kh(Number(n).toLocaleString("en-US"));
+  const toLatin = (s) => String(s).replace(/[០-៩]/g, (c) => KD.indexOf(c));
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const NB = "\u00a0";
   const $app = document.getElementById("app");
   const $tabs = document.getElementById("tabs");
+
+  // ---------- Icons (drawn to look like the app's symbols) ----------
+  const ST = 'fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"';
+  const ICONS = {
+    house: '<path d="M12 2.8a1.3 1.3 0 0 1 .85.32l9 7.6a1 1 0 0 1-1.3 1.53L19.5 11.3V20a1.5 1.5 0 0 1-1.5 1.5h-4v-6h-4v6H6A1.5 1.5 0 0 1 4.5 20v-8.7l-1.05.95a1 1 0 0 1-1.3-1.53l9-7.6A1.3 1.3 0 0 1 12 2.8z"/>',
+    bookClosed: '<path d="M6.6 2.2h11.2a2 2 0 0 1 2 2v13.4a.9.9 0 0 1-.9.9H7a1.4 1.4 0 0 0 0 2.8h12a.85.85 0 0 1 0 1.7H7a3.1 3.1 0 0 1-3.1-3.1V4.9a2.7 2.7 0 0 1 2.7-2.7z"/>',
+    people: '<circle cx="12" cy="7" r="3.3"/><circle cx="4.9" cy="8.6" r="2.5"/><circle cx="19.1" cy="8.6" r="2.5"/><path d="M6.4 19.2c0-3.3 2.5-5.6 5.6-5.6s5.6 2.3 5.6 5.6c0 .5-.4.8-.8.8H7.2a.8.8 0 0 1-.8-.8z"/><path d="M.6 18.4c0-2.6 1.9-4.5 4.3-4.5.9 0 1.7.2 2.4.7a7.6 7.6 0 0 0-1.9 4.9v.2H1.4a.8.8 0 0 1-.8-.8zM23.4 18.4c0-2.6-1.9-4.5-4.3-4.5-.9 0-1.7.2-2.4.7a7.6 7.6 0 0 1 1.9 4.9v.2h4a.8.8 0 0 0 .8-.8z"/>',
+    gradcap: '<path d="M12 3.2 1.2 8.6 12 14l8.6-4.3v5.9a.9.9 0 0 0 1.8 0V8.6z"/><path d="M5.3 12.2v4.1c0 1.7 3 3.5 6.7 3.5s6.7-1.8 6.7-3.5v-4.1L12 15.6z"/>',
+    person: '<path fill-rule="evenodd" d="M12 1.8a10.2 10.2 0 1 1 0 20.4 10.2 10.2 0 0 1 0-20.4zm0 4.4a3.7 3.7 0 1 0 0 7.4 3.7 3.7 0 0 0 0-7.4zm0 9c-2.9 0-5.3 1.3-6.6 3.2A8.4 8.4 0 0 0 12 20.6a8.4 8.4 0 0 0 6.6-2.2c-1.3-1.9-3.7-3.2-6.6-3.2z"/>',
+    search: '<g ' + ST + '><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></g>',
+    bookOpen: '<path d="M1.8 5.4c2.6-1.6 5.7-1.8 9.3-.3v15c-3.4-1.4-6.4-1.3-9.3.1zM22.2 5.4c-2.6-1.6-5.7-1.8-9.3-.3v15c3.4-1.4 6.4-1.3 9.3.1z"/>',
+    bookLine: '<g ' + ST + ' stroke-width="1.9"><path d="M2.5 5.5c2.6-1.5 5.6-1.6 9.5 0v14c-3.9-1.6-6.9-1.5-9.5 0z"/><path d="M21.5 5.5c-2.6-1.5-5.6-1.6-9.5 0v14c3.9-1.6 6.9-1.5 9.5 0z"/></g>',
+    bookClosedLine: '<g ' + ST + ' stroke-width="1.9"><path d="M5 19.5V5a2.2 2.2 0 0 1 2.2-2.2H19v14.2H7.2A2.2 2.2 0 0 0 5 19.2a2.2 2.2 0 0 0 2.2 2.2H19"/></g>',
+    calendar: '<path fill-rule="evenodd" d="M7.2 1.8a1 1 0 0 1 1 1v1h7.6v-1a1 1 0 1 1 2 0v1h.7A2.7 2.7 0 0 1 21.2 6.5v12A2.7 2.7 0 0 1 18.5 21.2h-13A2.7 2.7 0 0 1 2.8 18.5v-12A2.7 2.7 0 0 1 5.5 3.8h.7v-1a1 1 0 0 1 1-1zM4.8 9.4v9.1c0 .4.3.7.7.7h13c.4 0 .7-.3.7-.7V9.4z"/><rect x="6.6" y="11.4" width="2.6" height="2.4" rx=".5"/><rect x="10.7" y="11.4" width="2.6" height="2.4" rx=".5"/><rect x="14.8" y="11.4" width="2.6" height="2.4" rx=".5"/><rect x="6.6" y="15.2" width="2.6" height="2.4" rx=".5"/><rect x="10.7" y="15.2" width="2.6" height="2.4" rx=".5"/>',
+    bookPages: '<path fill-rule="evenodd" d="M6.3 2h8.6l4.8 4.8v13A2.2 2.2 0 0 1 17.5 22h-11.2a2.2 2.2 0 0 1-2.2-2.2V4.2A2.2 2.2 0 0 1 6.3 2zm1.7 9v1.6h8V11zm0 3.4V16h8v-1.6zm0-6.8v1.6h5V7.6z"/>',
+    cup: '<path d="M3.6 5.6h13.6v5.6a5.8 5.8 0 0 1-5.8 5.8H9.4a5.8 5.8 0 0 1-5.8-5.8z"/><path d="M17 7h1.3a3 3 0 0 1 0 6h-1.9l.5-1.8h1.4a1.2 1.2 0 0 0 0-2.4H17z"/><path d="M2.4 18.6h17.2c.3 0 .5.2.4.5A2.4 2.4 0 0 1 17.7 21H4.3A2.4 2.4 0 0 1 2 19.1c-.1-.3.1-.5.4-.5z"/>',
+    flame: '<path d="M12.3 1.8c.5 3.2-1.4 4.9-2.9 6.6C7.9 10.1 6.8 11.7 6.8 14a5.2 5.2 0 0 0 10.4 0c0-2.4-1.2-3.8-2.1-4.9-.2 1.4-.9 2.3-1.9 2.7.4-3.8-.3-7.3-.9-10z"/>',
+    chev: '<path ' + ST + ' stroke-width="2.6" d="m9 5 7 7-7 7"/>',
+    chevLeft: '<path ' + ST + ' stroke-width="2.6" d="m15 5-7 7 7 7"/>',
+    chevDown: '<path ' + ST + ' stroke-width="2.6" d="m5 9 7 7 7-7"/>',
+    checkCircle: '<path fill-rule="evenodd" d="M12 1.8a10.2 10.2 0 1 1 0 20.4 10.2 10.2 0 0 1 0-20.4zm4.6 6.4a1 1 0 0 0-1.4 0l-4.4 4.6-1.9-1.9a1 1 0 0 0-1.4 1.4l2.6 2.6a1 1 0 0 0 1.4 0l5.1-5.3a1 1 0 0 0 0-1.4z"/>',
+    xCircle: '<path fill-rule="evenodd" d="M12 1.8a10.2 10.2 0 1 1 0 20.4 10.2 10.2 0 0 1 0-20.4zM8.9 7.5a1 1 0 0 0-1.4 1.4L10.6 12l-3.1 3.1a1 1 0 1 0 1.4 1.4l3.1-3.1 3.1 3.1a1 1 0 0 0 1.4-1.4L13.4 12l3.1-3.1a1 1 0 0 0-1.4-1.4L12 10.6z"/>',
+    qBubble: '<path fill-rule="evenodd" d="M4.5 2.5h15a2.5 2.5 0 0 1 2.5 2.5v10a2.5 2.5 0 0 1-2.5 2.5h-6.6l-5.3 4a.6.6 0 0 1-1-.5v-3.5H4.5A2.5 2.5 0 0 1 2 15V5a2.5 2.5 0 0 1 2.5-2.5zM12 5.3c-2 0-3.4 1.2-3.5 3h2c.1-.8.6-1.2 1.5-1.2.8 0 1.4.5 1.4 1.2s-.4 1-1.1 1.5c-.9.6-1.3 1.2-1.3 2.3v.5h1.9v-.4c0-.7.3-1 1.1-1.6.9-.6 1.5-1.3 1.5-2.5 0-1.7-1.4-2.8-3.5-2.8zM11 13.4v2h2v-2z"/>',
+    check: '<path ' + ST + ' stroke-width="3" d="m5 12.5 4.5 4.5L19 7.5"/>',
+    arrowRight: '<path ' + ST + ' stroke-width="2.4" d="M4.5 12h14.5M13 6l6 6-6 6"/>',
+    map: '<path d="M2.5 5.8 8.4 3.5v15.2l-5 2a.7.7 0 0 1-.9-.6zM9.9 3.5l4.2 1.8v15.2l-4.2-1.8zM15.6 5.3l5-2a.7.7 0 0 1 .9.6v14.3l-5.9 2.3z"/>',
+    bolt: '<path d="M13.6 1.8 4.4 13.4a.6.6 0 0 0 .5 1h5.8L9.5 22.1a.3.3 0 0 0 .5.2l9.6-11.7a.6.6 0 0 0-.5-1h-5.9l1-7.5a.3.3 0 0 0-.6-.3z"/>',
+    ccw: '<g ' + ST + ' stroke-width="2.4"><path d="M4.6 10.2A7.8 7.8 0 1 1 4.5 14"/><path d="M3.8 4.6v5.6h5.6"/></g>',
+    bookmark: '<path d="M6.8 2.5h10.4A1.3 1.3 0 0 1 18.5 3.8v17.1c0 .5-.6.8-1 .5L12 17.3l-5.5 4.1c-.4.3-1 0-1-.5V3.8a1.3 1.3 0 0 1 1.3-1.3z"/>',
+    bookmarkLine: '<path ' + ST + ' d="M6.8 3h10.4c.4 0 .8.4.8.8v16.6L12 16.2l-6 4.2V3.8c0-.4.4-.8.8-.8z"/>',
+    scroll: '<path d="M7.2 2.6h10.6a2.7 2.7 0 0 1 2.7 2.7v1.6h-3.1v12a2.7 2.7 0 0 1-2.7 2.7H6.1a2.7 2.7 0 0 1-2.6-2.7v-1.7h3V5.3a2.7 2.7 0 0 1 .7-2.7z"/>',
+    gamepad: '<path fill-rule="evenodd" d="M7.3 6.5h9.4a5 5 0 0 1 4.9 4.1l1 5.4a2.6 2.6 0 0 1-4.5 2.2l-2.3-2.5H8.2l-2.3 2.5a2.6 2.6 0 0 1-4.5-2.2l1-5.4a5 5 0 0 1 4.9-4.1zm-.7 3.1v1.6H5v1.6h1.6v1.6h1.6v-1.6h1.6v-1.6H8.2V9.6zm9.6.4a1 1 0 1 0 0 2 1 1 0 0 0 0-2zm-1.9 2.1a1 1 0 1 0 0 2 1 1 0 0 0 0-2z"/>',
+    x: '<path ' + ST + ' stroke-width="2.5" d="M6 6l12 12M18 6 6 18"/>',
+    star: '<path d="M12 2.2l2.9 6 6.6.8-4.9 4.6 1.3 6.5L12 16.9l-5.9 3.2 1.3-6.5L2.5 9l6.6-.8z"/>',
+    starLine: '<path ' + ST + ' stroke-width="1.8" d="M12 2.8l2.7 5.6 6.1.8-4.5 4.2 1.2 6L12 16.5l-5.5 2.9 1.2-6-4.5-4.2 6.1-.8z"/>',
+    clock: '<g ' + ST + '><circle cx="12" cy="12" r="9"/><path d="M12 7v5.2l3.2 2"/></g>',
+    clockFill: '<path fill-rule="evenodd" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20zm0 4a1 1 0 0 0-1 1v5.3c0 .3.2.7.5.8l3.3 2a1 1 0 1 0 1-1.7L13 11.7V7a1 1 0 0 0-1-1z"/>',
+    half: '<circle cx="12" cy="12" r="8.6" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 3.4a8.6 8.6 0 0 0 0 17.2z"/>',
+    timer: '<g ' + ST + '><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5M10 2.5h4M18.5 6.5l1.5-1.5"/></g>',
+    share: '<g ' + ST + '><path d="M12 14V3M8 7l4-4 4 4"/><path d="M8.5 10.5H6.8A1.8 1.8 0 0 0 5 12.3v7A1.8 1.8 0 0 0 6.8 21h10.4a1.8 1.8 0 0 0 1.8-1.7v-7a1.8 1.8 0 0 0-1.8-1.8h-1.7"/></g>',
+    shareCircle: '<path fill-rule="evenodd" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20zm0 3.8-3.4 3.4 1.1 1.1 1.5-1.5v6h1.6v-6l1.5 1.5 1.1-1.1zm-4.3 6.7v4.2c0 .9.7 1.5 1.5 1.5h5.6c.8 0 1.5-.6 1.5-1.5v-4.2h-1.6v4.1H9.3v-4.1z"/>',
+    speaker: '<path d="M3 9h3.6L11.3 5c.5-.4 1.2-.1 1.2.6v12.8c0 .7-.7 1-1.2.6L6.6 15H3a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1z"/><path ' + ST + ' stroke-width="2" d="M15.5 9.2a4 4 0 0 1 0 5.6M18.3 6.6a7.8 7.8 0 0 1 0 10.8"/>',
+    bell: '<g ' + ST + ' stroke-width="2"><path d="M6 16.5V10a6 6 0 1 1 12 0v6.5l1.5 2H4.5z"/><path d="M10 21h4"/></g>',
+    plus: '<path ' + ST + ' stroke-width="2.6" d="M12 4.5v15M4.5 12h15"/>',
+    camera: '<path fill-rule="evenodd" d="M9 3.5h6l1.6 2.3h2.9A2.5 2.5 0 0 1 22 8.3v10.2a2.5 2.5 0 0 1-2.5 2.5h-15A2.5 2.5 0 0 1 2 18.5V8.3a2.5 2.5 0 0 1 2.5-2.5h2.9zm3 5a4.6 4.6 0 1 0 0 9.2 4.6 4.6 0 0 0 0-9.2z"/>',
+    pencil: '<path d="M16.6 2.9a2 2 0 0 1 2.8 0l1.7 1.7a2 2 0 0 1 0 2.8L9 19.5l-5.4 1.4a.4.4 0 0 1-.5-.5L4.5 15z"/>',
+    pie: '<path d="M11 2.6v9.9l7 7A9.9 9.9 0 1 1 11 2.6z"/><path d="M13 2.6a9.9 9.9 0 0 1 8.4 8.4H13z"/><path d="M13 13h8.4a9.9 9.9 0 0 1-2 4.9z"/>',
+    note: '<path fill-rule="evenodd" d="M5.5 2.5h13A2.5 2.5 0 0 1 21 5v14a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 19V5a2.5 2.5 0 0 1 2.5-2.5zM7 7.5V9h10V7.5zm0 3.8v1.5h10v-1.5zm0 3.7v1.5h6.5V15z"/>',
+    headphones: '<g ' + ST + ' stroke-width="2"><path d="M3.5 17v-4.5a8.5 8.5 0 0 1 17 0V17"/><rect x="3.5" y="13.5" width="4" height="7" rx="1.8" fill="currentColor"/><rect x="16.5" y="13.5" width="4" height="7" rx="1.8" fill="currentColor"/></g>',
+    more: '<circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/>',
+    target: '<g ' + ST + ' stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/></g><circle cx="12" cy="12" r="1.6"/>',
+    qCircle: '<path fill-rule="evenodd" d="M12 1.8a10.2 10.2 0 1 1 0 20.4 10.2 10.2 0 0 1 0-20.4zm0 4c-2.1 0-3.6 1.3-3.7 3.2h2.1c.1-.9.7-1.4 1.6-1.4.9 0 1.5.6 1.5 1.3 0 .8-.4 1.1-1.2 1.6-1 .6-1.4 1.3-1.4 2.4v.5h2v-.4c0-.8.3-1.1 1.2-1.7 1-.6 1.6-1.4 1.6-2.6 0-1.8-1.5-2.9-3.7-2.9zM11 15.3v2.1h2.1v-2.1z"/>',
+    seal: '<path fill-rule="evenodd" d="M12 1.5l2.5 1.9 3.1-.2.9 3 2.6 1.7-1 3 1 3-2.6 1.7-.9 3-3.1-.2L12 22.5l-2.5-1.9-3.1.2-.9-3-2.6-1.7 1-3-1-3 2.6-1.7.9-3 3.1.2zm3.8 7.1a.9.9 0 0 0-1.3 0l-3.6 3.8-1.6-1.6a.9.9 0 1 0-1.3 1.3l2.3 2.3c.4.4.9.4 1.3 0l4.2-4.4a.9.9 0 0 0 0-1.4z"/>',
+    stack: '<path d="M5 6.5h14a1.5 1.5 0 0 1 1.5 1.5v11a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 19V8A1.5 1.5 0 0 1 5 6.5zM6 3.5h12v1.6H6z"/>',
+    info: '<path fill-rule="evenodd" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20zm-1 8v7h2v-7zm1-4a1.3 1.3 0 1 0 0 2.6A1.3 1.3 0 0 0 12 6z"/>',
+    globe: '<path fill-rule="evenodd" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20zm-1.6 2.2A8 8 0 0 0 4.1 11h3.4c.1-2.6.9-5 2.9-6.8zm3.2 0c2 1.8 2.8 4.2 2.9 6.8h3.4a8 8 0 0 0-6.3-6.8zM9.5 11h5c-.1-2.4-.9-4.5-2.5-6-1.6 1.5-2.4 3.6-2.5 6zm-5.4 2a8 8 0 0 0 6.3 6.8c-2-1.8-2.8-4.2-2.9-6.8zm5.4 0c.1 2.4.9 4.5 2.5 6 1.6-1.5 2.4-3.6 2.5-6zm7 0c-.1 2.6-.9 5-2.9 6.8a8 8 0 0 0 6.3-6.8z"/>',
+  };
+  const icon = (name, cls) => '<svg class="i' + (cls ? " " + cls : "") + '" viewBox="0 0 24 24" aria-hidden="true">' + (ICONS[name] || "") + "</svg>";
+  const tileHTML = (name, color, size) => '<span class="tile" style="width:' + size + "px;height:" + size + "px;border-radius:" + (size * 0.26).toFixed(1) + "px;background:" + color + '">' + icon(name) + "</span>";
 
   // ---------- Data ----------
   const cache = {};
   const json = (url) => cache[url] || (cache[url] = fetch(url).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).catch((e) => { delete cache[url]; throw e; }));
   const data = (name) => json("/faith-app/data/" + name + ".json");
+  const optional = (url) => json(url).catch(() => null);
   let BOOKS = [];
   const bookOf = (c) => BOOKS.find((b) => b.c === c) || BOOKS.find((b) => b.c === "JHN");
-  const bookName = (b) => (S.lang === "km" ? b.km.replace(/​/g, "") : b.en);
-  const VERSIONS = {
-    KHMER_OLD_1954: { km: "១៩៥៤", en: "1954", credit: "© 1954, 1962 Bible Society in Cambodia", name: T("ព្រះគម្ពីរខ្មែរបកប្រែចាស់ ១៩៥៤", "Khmer Old Version 1954") },
-    WEB: { km: "WEB", en: "WEB", credit: "World English Bible · Public domain", name: "World English Bible" },
-  };
+  const bookName = (b) => (S.lang === "km" ? b.km.replace(/\u200b/g, "") : b.en);
+  const GROUPS = [[0, "ក្រឹត្យវិន័យ", "The Law"], [5, "ប្រវត្តិសាស្ត្រ", "History"], [17, "កំណាព្យ និងប្រាជ្ញា", "Poetry and Wisdom"], [22, "ហោរាធំ", "Major Prophets"],
+    [27, "ហោរាតូច", "Minor Prophets"], [39, "ដំណឹងល្អ", "Gospels"], [43, "ប្រវត្តិក្រុមជំនុំ", "Church History"], [44, "សំបុត្ររបស់ប៉ុល", "Paul's Letters"],
+    [57, "សំបុត្រទូទៅ", "General Letters"], [65, "ទំនាយ", "Prophecy"]];
+  const groupOf = (b) => { const i = BOOKS.indexOf(b); let g = GROUPS[0]; GROUPS.forEach((x) => { if (x[0] <= i) g = x; }); return g; };
 
-  // ---------- Dates and the same pick for everyone each day ----------
+  // ---------- Days and the same picks as the iPhone app (SplitMix64 + Swift's shuffle) ----------
   const MONTHS_KM = ["មករា", "កុម្ភៈ", "មីនា", "មេសា", "ឧសភា", "មិថុនា", "កក្កដា", "សីហា", "កញ្ញា", "តុលា", "វិច្ឆិកា", "ធ្នូ"];
+  const MONTHS_EN = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
   const DAYS_KM = ["អាទិត្យ", "ច័ន្ទ", "អង្គារ", "ពុធ", "ព្រហស្បតិ៍", "សុក្រ", "សៅរ៍"];
-  const today = () => new Date();
-  const dayKey = (d) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
-  const dayNumber = (d) => Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(2024, 0, 1)) / 86400000);
-  const longDate = (d) => S.lang === "km"
-    ? "ថ្ងៃ" + DAYS_KM[d.getDay()] + " ទី" + num(d.getDate()) + " ខែ" + MONTHS_KM[d.getMonth()] + " ឆ្នាំ" + num(d.getFullYear())
-    : d.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
-  function rng(seed) {   // small fixed random numbers (mulberry32)
-    let a = seed >>> 0;
-    return () => { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const DAYS_EN = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+  const SHORT_KM = ["អា", "ច", "អ", "ពុ", "ព្រ", "សុ", "ស"];
+  const SHORT_EN = ["S", "M", "T", "W", "T", "F", "S"];
+  const startOfDay = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  const DAY0 = new Date(2024, 0, 1);
+  const dayNum = (d) => Math.round((startOfDay(d || new Date()) - DAY0) / 86400000);
+  const dateOf = (n) => new Date(2024, 0, 1 + n);
+  const today = () => dayNum(new Date());
+  const eraDay = () => Math.floor(Date.now() / 86400000) + 719163;
+  const M64 = (1n << 64n) - 1n;
+  function splitmix(seed) {
+    let state = BigInt.asUintN(64, BigInt(seed));
+    return () => {
+      state = (state + 0x9E3779B97F4A7C15n) & M64;
+      let z = state;
+      z = ((z ^ (z >> 30n)) * 0xBF58476D1CE4E5B9n) & M64;
+      z = ((z ^ (z >> 27n)) * 0x94D049BB133111EBn) & M64;
+      return z ^ (z >> 31n);
+    };
   }
-  function shuffle(list, rand) {
+  function nextBelow(next, bound) {          // Swift's RandomNumberGenerator.next(upperBound:)
+    const ub = BigInt(bound);
+    let r = next(), m = r * ub;
+    let low = m & M64;
+    if (low < ub) {
+      const t = ((M64 + 1n) - ub) % ub;
+      while (low < t) { r = next(); m = r * ub; low = m & M64; }
+    }
+    return Number(m >> 64n);
+  }
+  function swiftShuffled(list, next) {       // Swift's MutableCollection.shuffle(using:)
     const a = list.slice();
-    for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+    let amount = a.length, i = 0;
+    while (amount > 1) {
+      const r = nextBelow(next, amount);
+      amount -= 1;
+      const j = i + r; const t = a[i]; a[i] = a[j]; a[j] = t;
+      i += 1;
+    }
     return a;
   }
+  const shuffle = (list) => { const a = list.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
-  // ---------- Icons: plain outlines, like the iPhone app's tab bar ----------
-  const ICON = {
-    home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h5v-6h4v6h5V9.5"/></svg>',
-    bible: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3"/><path d="M12 6.5v7M9.5 9h5"/></svg>',
-    learn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 9 12 4.5 21.5 9 12 13.5z"/><path d="M6.5 11v5c0 1.2 2.5 3 5.5 3s5.5-1.8 5.5-3v-5"/><path d="M21.5 9v5"/></svg>',
-    me: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.2"/><circle cx="12" cy="10" r="3.2"/><path d="M6.3 18.3c1.3-2 3.3-3 5.7-3s4.4 1 5.7 3"/></svg>',
-    quiz: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.3 2.4c-.6.3-.9.8-.9 1.4v.6"/><path d="M12 17h.01"/></svg>',
-    practice: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5"/><path d="M4 19h16"/><path d="M8 15l3-4 3 2 4-6"/></svg>',
-    calendar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',
-    books: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="4.5" height="16" rx="1"/><rect x="9.5" y="4" width="4.5" height="16" rx="1"/><path d="m15.5 5.2 3.9-1 2.6 14.8-3.9 1z"/></svg>',
-    flame: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5c.6 3-1.2 4.6-2.6 6.2C8 10.3 7 11.8 7 14a5 5 0 0 0 10 0c0-2.3-1.1-3.6-2-4.7-.2 1.3-.9 2.2-1.8 2.6.3-3.6-.4-6.9-1.2-9.4z"/></svg>',
-    chevDown: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>',
-  };
+  // ---------- Stats (like Stats in the app) ----------
+  const ST0 = { answered: 0, correct: 0, quizzes: 0, streak: 0, bestStreak: 0, dailyDays: [], todayScore: null, today: { d: -1, n: 0 }, missed: [], saved: [], mastered: [], readDays: [], readChapters: [] };
+  const stats = Object.assign({}, ST0, store.get("stats", {}));
+  const saveStats = () => store.set("stats", stats);
+  const answeredToday = () => (stats.today.d === today() ? stats.today.n : 0);
+  const doneToday = () => stats.dailyDays.includes(today());
+  function liveStreak(days) {
+    const set = new Set(days); let d = today();
+    if (!set.has(d)) d -= 1;
+    let n = 0; while (set.has(d)) { n++; d--; }
+    return n;
+  }
+  const bibleStreak = () => liveStreak(stats.readDays);
+  const quizStreak = () => liveStreak(stats.dailyDays);
 
-  // ---------- Tab bar ----------
+  // ---------- Shell: page, header, tab bar ----------
   const TABS = [
-    { id: "home", km: "ទំព័រដើម", en: "Home", icon: ICON.home },
-    { id: "bible", km: "ព្រះគម្ពីរ", en: "Bible", icon: ICON.bible },
-    { id: "learn", km: "សិក្សា", en: "Learn", icon: ICON.learn },
-    { id: "me", km: "ខ្ញុំ", en: "Me", icon: ICON.me },
+    { id: "home", km: "ទំព័រដើម", en: "Home", icon: "house" },
+    { id: "bible", km: "ព្រះគម្ពីរ", en: "Bible", icon: "bookClosed" },
+    { id: "community", km: "សហគមន៍", en: "Community", icon: "people" },
+    { id: "learn", km: "សិក្សា", en: "Learn", icon: "gradcap" },
+    { id: "me", km: "ខ្ញុំ", en: "Me", icon: "person" },
   ];
   function tabs(active) {
-    $tabs.innerHTML = '<div class="in">' + TABS.map((t) =>
-      '<a href="#/' + t.id + '" class="' + (t.id === active ? "on" : "") + '"' + (t.id === active ? ' aria-current="page"' : "") + ">" + t.icon + "<span>" + T(t.km, t.en) + "</span></a>").join("") + "</div>";
+    $tabs.innerHTML = TABS.map((t) => '<a href="#/' + t.id + '" class="' + (t.id === active ? "on" : "") + '"' + (t.id === active ? ' aria-current="page"' : "") + ">" +
+      icon(t.icon) + "<span>" + T(t.km, t.en) + "</span></a>").join("");
   }
+  let keepScroll = false;
   function page(html, tab) {
     document.body.classList.toggle("no-tabs", !tab);
     if (tab) tabs(tab);
     $app.innerHTML = html;
-    window.scrollTo(0, 0);
+    if (!keepScroll) window.scrollTo(0, 0);
+    keepScroll = false;
   }
+  const header = (title, caption, tools) => '<header class="ph"><div class="grow">' + (caption ? '<p class="cap">' + esc(caption) + "</p>" : "") +
+    "<h1>" + esc(title) + '</h1></div><div class="tools">' + (tools || "") + "</div></header>";
+  const sectionTitle = (t, right) => '<div class="st-row"><h2 class="st">' + esc(t) + "</h2>" + (right || "") + "</div>";
+  const entryRow = (href, iconName, color, title, sub, trailing, attrs) => '<a class="entry press" href="' + href + '"' + (attrs || "") + ">" + tileHTML(iconName, color, 44) +
+    '<span class="grow"><span class="tt" style="display:block">' + esc(title) + '</span><span class="ss" style="display:block">' + esc(sub) + "</span></span>" + (trailing == null ? icon("chev", "chev") : trailing) + "</a>";
+  const goalRing = () => {
+    const done = answeredToday(), goal = S.dailyGoal, f = goal ? Math.min(1, done / goal) : 0, C = 2 * Math.PI * 14.5;
+    return '<a class="goal press" href="#/goal" aria-label="' + T("គោលដៅប្រចាំថ្ងៃ", "Daily goal") + '"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="14.5" fill="none" stroke="rgba(128,128,128,.18)" stroke-width="3"/>' +
+      (f > 0 ? '<circle cx="16" cy="16" r="14.5" fill="none" stroke="' + (f >= 1 ? "var(--correct)" : "var(--brand-color)") + '" stroke-width="3" stroke-linecap="round" stroke-dasharray="' + C + '" stroke-dashoffset="' + C * (1 - f) + '"/>' : "") +
+      "</svg>" + (f >= 1 ? '<b style="color:var(--correct)">' + icon("check") + "</b>" : '<b class="' + (done ? "on" : "") + '">' + kh(done) + "</b>") + "</a>";
+  };
+  const avatarImg = () => icon("person") + '<img alt="" src="/faith-app/scenes/avatar.png" style="position:absolute;inset:0" onerror="this.remove()">';
 
   // ---------- Home ----------
+  const greeting = () => { const h = new Date().getHours(); return h < 12 ? T("អរុណសួស្ដី", "Good morning") : h < 18 ? T("ទិវាសួស្ដី", "Good afternoon") : T("សាយណ្ហសួស្ដី", "Good evening"); };
+  const nudge = () => { const h = new Date().getHours(); return h < 12 ? T("ចាប់ផ្ដើមថ្ងៃថ្មីជាមួយព្រះបន្ទូល", "Start the day with God’s Word") : h < 18 ? T("សម្រាកបន្តិចជាមួយព្រះបន្ទូល", "Take a short break with God’s Word") : T("បញ្ចប់ថ្ងៃនេះជាមួយព្រះបន្ទូល", "End the day with God’s Word"); };
+  function dateLine() {
+    const d = new Date();
+    return S.lang === "km" ? "ថ្ងៃ" + DAYS_KM[d.getDay()] + " " + kh(d.getDate()) + " " + MONTHS_KM[d.getMonth()] + " " + kh(d.getFullYear())
+      : DAYS_EN[d.getDay()] + ", " + d.getDate() + " " + MONTHS_EN[d.getMonth()] + " " + d.getFullYear();
+  }
+  const lastRead = () => { const p = String(store.get("lastRead", "JHN.1")).split("."); return { b: p[0] || "JHN", c: Number(p[1]) || 1 }; };
+  const coverImg = (covers, code, ch) => {
+    if (!covers) return "";
+    const f = (covers.chapters || []).includes(code + "." + ch) ? "cover-" + code + "." + ch + ".jpg" : (covers.books || {})[code];
+    return f ? '<img alt="" style="position:absolute;inset:0" src="/faith-app/scenes/' + f + '" onerror="this.remove()">' : "";
+  };
+
   async function home() {
-    const [verses] = await Promise.all([data("verses")]);
-    const d = today(), n = dayNumber(d);
-    const order = shuffle([...verses.keys()], rng(Math.floor(n / verses.length) + 77));
-    const v = verses[order[n % verses.length]];
-    const pos = store.get("pos", { b: "JHN", c: 1 });
-    const b = bookOf(pos.b);
-    const daily = store.get("daily", {});
-    const doneToday = daily.last === dayKey(d);
-    const streak = dailyStreak(daily);
-    const lamp = verses.find((x) => x.en === "Psalm 119:105");
-    const hour = d.getHours();
-    const hello = hour < 12 ? T("អរុណសួស្ដី", "Good morning") : hour < 18 ? T("ទិវាសួស្ដី", "Good afternoon") : T("សាយណ្ហសួស្ដី", "Good evening");
-    page(
-      '<p class="eyebrow">' + esc(longDate(d)) + "</p>" +
-      '<h1 class="title">' + esc(hello) + "</h1>" +
-      '<a class="brand-card" href="#/bible/' + b.c + "/" + pos.c + '">' +
-        '<div class="small">' + T("បន្តអាន", "Continue reading") + "</div>" +
-        '<div class="big">' + esc(bookName(b)) + " " + num(pos.c) + "</div>" +
-        '<div class="small">' + T("ជំពូក " + num(pos.c) + " នៃ " + num(b.ch), "Chapter " + pos.c + " of " + b.ch) + "</div>" +
-        '<div class="bar"><i style="width:' + Math.round((pos.c / b.ch) * 100) + '%"></i></div>' +
-      "</a>" +
-      '<div class="card">' +
-        '<div class="label">' + T("ខគម្ពីរប្រចាំថ្ងៃ", "Verse of the day") + "</div>" +
-        '<p class="verse">' + esc(S.lang === "km" ? v.text.replace(/​/g, "") : v.text_en) + "</p>" +
-        '<p class="ref">' + esc(S.lang === "km" ? v.book + " " + v.ref : v.en) + "</p>" +
-      "</div>" +
-      '<div class="grid2">' +
-        '<a class="card tap" href="#/quiz/daily">' +
-          '<div class="label">' + ICON.calendar.replace("<svg ", '<svg width="18" height="18" ') + T("ប្រចាំថ្ងៃ", "Daily") + "</div>" +
-          '<div style="font-weight:700">' + T("ការប្រកួតប្រចាំថ្ងៃ", "Daily challenge") + "</div>" +
-          '<div class="small">' + (doneToday ? T("រួចហើយសម្រាប់ថ្ងៃនេះ", "Done for today") : T(num(5) + " សំណួរ", "5 questions")) + "</div>" +
-          (streak > 0 ? '<div class="pill" style="margin-top:10px;color:var(--gold)">' + ICON.flame.replace("<svg ", '<svg width="15" height="15" ') + num(streak) + " " + T("ថ្ងៃ", streak === 1 ? "day" : "days") + "</div>" : "") +
-        "</a>" +
-        '<a class="card tap" href="#/quiz/quick">' +
-          '<div class="label">' + ICON.quiz.replace("<svg ", '<svg width="18" height="18" ') + T("សំណួរ", "Quiz") + "</div>" +
-          '<div style="font-weight:700">' + T("សំណួររហ័ស", "Quick quiz") + "</div>" +
-          '<div class="small">' + T(num(S.roundLength) + " សំណួរពីព្រះគម្ពីរទាំងមូល", S.roundLength + " questions from the whole Bible") + "</div>" +
-        "</a>" +
-      "</div>" +
-      (lamp ? '<p class="footer-verse">“' + esc(S.lang === "km" ? lamp.text.replace(/​/g, "") : lamp.text_en) + "”<br>" + esc(S.lang === "km" ? lamp.book + " " + lamp.ref : lamp.en) + "</p>" : ""),
-      "home");
+    const [verses, words, pics, covers] = await Promise.all([data("verses"), optional("/faith-app/scenes/words.json"), optional("/faith-app/scenes/versepics.json"), optional("/faith-app/scenes/covers.json")]);
+    const name = S.name.trim();
+    const pos = lastRead(), b = bookOf(pos.b);
+    // Verse of the day: the app's own rule (same verse for everyone each day).
+    const n = today();
+    const order = swiftShuffled([...verses.keys()], splitmix(BigInt(Math.floor(n / verses.length)) + 77n));
+    const v = verses[order[((n % verses.length) + verses.length) % verses.length]];
+    const vText = S.lang === "km" ? v.text : (v.text_en || v.text);
+    const vRef = S.lang === "km" ? v.book + " " + v.ref : (v.en || v.book + " " + v.ref);
+    const bs = bibleStreak(), qs = quizStreak();
+    const readToday = stats.readDays.includes(n);
+    const html = '<div class="stack">' +
+      header(name ? greeting() + ", " + name : greeting(), dateLine(),
+        goalRing() + '<a class="hbtn press" href="#/search" aria-label="' + T("ស្វែងរក", "Search") + '">' + icon("search") + "</a>" +
+        '<a class="avatar press" href="#/me" aria-label="' + T("ប្រវត្តិរូប", "Profile") + '">' + avatarImg(44) + "</a>") +
+      // Continue reading
+      '<a class="cont press" href="#/bible/read/' + b.c + "/" + pos.c + '"><span class="thumb">' + icon("bookOpen") + coverImg(covers, b.c, pos.c) + "</span>" +
+        '<span class="grow"><span class="lbl" style="display:block">' + T("អានព្រះគម្ពីរបន្ត", "Continue reading") + '</span><span class="ttl" style="display:block">' + esc(bookName(b)) + " " + kh(pos.c) + "</span>" +
+        '<span class="sub" style="display:block">' + T("ជំពូក " + kh(pos.c) + " នៃ " + kh(b.ch) + NB + "· " + kh(1954), "Chapter " + pos.c + " of " + b.ch) + '</span><span class="prog"><i style="width:' + Math.round(pos.c / b.ch * 100) + '%"></i></span></span>' +
+        '<span class="go">' + icon("bookOpen") + "</span></a>" +
+      // Verse of the day
+      '<div class="votd" data-act="votd"><div class="top"><span class="lbl">' + T("ខគម្ពីរប្រចាំថ្ងៃ", "Verse of the day") + '</span><button class="circ" data-act="sharev" aria-label="' + T("ចែករំលែក", "Share") + '"><span>' + icon("share") + "</span></button></div>" +
+        '<p class="txt">' + esc(vText) + '</p><div class="foot"><span class="dash"></span><span class="ref">' + esc(vRef) + '</span><span class="more">' + T("អានបន្ត", "Read more") + "</span></div></div>" +
+      // Today's reading
+      '<div class="stack12"><div><div class="st-row"><h2 class="st">' + T("ការអានថ្ងៃនេះ", "Today’s reading") + "</h2>" +
+        (bs > 0 ? '<a class="pill ' + (readToday ? "gold" : "grey") + ' press" href="#/bible/4">' + icon("flame") + T(kh(bs) + NB + "ថ្ងៃជាប់គ្នា", bs === 1 ? "1" + NB + "day in a row" : bs + NB + "days in a row") + "</a>" : "") + "</div>" +
+        '<p class="t-sub sec" style="margin-top:2px">' + nudge() + "</p></div>" +
+        '<div class="group" style="--div:70px">' +
+          todayRow("#/bible/3", "calendar", "var(--brand-color)", T("ផែនការអាន", "Reading plans"), T("ព្រះគម្ពីរក្នុងមួយឆ្នាំ ដំណឹងល្អ និងច្រើនទៀត", "Bible in a year, the Gospels and more"), false) +
+          todayRow("#/learn/stories", "bookPages", "var(--teal)", T("រឿងព្រះគម្ពីរ", "Bible story"), T("ព្រះបង្កើតពិភពលោក", "God creates the world"), false) +
+          todayRow("#/bible/2", "cup", "var(--gold)", T("នំម៉ាណាប្រចាំថ្ងៃ", "Our Daily Bread"), T("សេចក្ដីសញ្ជឹងគិតថ្ងៃនេះ" + NB + "· មានសំឡេង", "Today’s devotion" + NB + "· With audio"), false) +
+        "</div></div>" +
+      dailyCard(qs) +
+      wordCard(words) +
+      versePicCard(pics) +
+      '<a class="card entry press" href="#/community" style="min-height:68px;padding-top:0;padding-bottom:0">' + tileHTML("map", "var(--brand-solid)", 42) +
+        '<span class="grow"><span class="tt" style="display:block">' + T("រកព្រះវិហារ", "Find a church") + '</span><span class="ss" style="display:block;margin-top:2px">' + T("ព្រះវិហារនៅទូទាំងកម្ពុជា នៅលើផែនទី", "Churches across Cambodia on a map") + "</span></span>" + icon("chev", "chev") + "</a>" +
+      '<footer class="footer"><img src="/faith-app/icons/logo.png" alt=""><span class="t-foot sb">Faith App</span><span class="t-cap1">' +
+        T("ព្រះបន្ទូលទ្រង់ជាចង្កៀងដល់ជើងទូលបង្គំ" + NB + "· ទំនុកដំកើង" + NB + "១១៩:១០៥", "Your word is a lamp to my feet" + NB + "· Psalm" + NB + "119:105") + "</span></footer>" +
+      "</div>";
+    page(html, "home");
+    if (words) fillWordVerse(words);
+  }
+  function todayRow(href, iconName, color, title, detail, done) {
+    return '<a class="today press" href="' + href + '">' + tileHTML(iconName, color, 42) + '<span class="grow"><span class="tt" style="display:block">' + esc(title) + '</span><span class="ss">' + esc(detail) + "</span></span>" +
+      (done ? icon("checkCircle", "done-tick") : icon("chev", "chev")) + "</a>";
+  }
+  function dailyCard(streak) {
+    const t = today(), done = doneToday();
+    let week = "";
+    for (let off = 6; off >= 0; off--) {
+      const d = t - off, on = stats.dailyDays.includes(d), wd = dateOf(d).getDay();
+      week += '<div><span class="d">' + (S.lang === "km" ? SHORT_KM : SHORT_EN)[wd] + '</span><span class="c' + (on ? " on" : "") + (off === 0 && !on ? " now" : "") + '">' + (on ? icon("check") : "") + "</span></div>";
+    }
+    const score = stats.todayScore || 0;
+    return '<div class="card daily"><div class="row" style="gap:12px">' + tileHTML("qBubble", "var(--brand-solid)", 42) +
+      '<div class="grow"><p class="t-headline">' + T("សំណួរប្រចាំថ្ងៃ", "Daily challenge") + '</p><p class="t-cap1 sec" style="margin-top:2px">' + T(kh(5) + NB + "សំណួរថ្មីរាល់ថ្ងៃ", "5 new questions each day") + "</p></div>" +
+      '<span class="pill ' + (streak > 0 ? "goldtext" : "grey") + '">' + icon("flame") + T(kh(streak) + NB + "ថ្ងៃ", streak === 1 ? "1" + NB + "day" : streak + NB + "days") + "</span></div>" +
+      '<div class="week">' + week + "</div>" +
+      (done ? '<div class="donebox">' + icon("checkCircle") + '<span class="t-sub b grow one">' + (score > 0 ? T("ឆ្លើយត្រូវ " + kh(score) + " ក្នុងចំណោម " + kh(5), score + " of 5 correct") : T("បានបញ្ចប់ថ្ងៃនេះ", "Done for today")) +
+        '</span><span class="t-cap1 sec">' + (score > 0 ? T("ជួបគ្នាថ្ងៃស្អែក", "See you tomorrow") : T("សាកម្ដងទៀតថ្ងៃស្អែក", "Try again tomorrow")) + "</span></div>"
+        : '<a class="startbtn press" href="#/quiz/daily">' + T("ចាប់ផ្ដើម", "Start") + icon("arrowRight") + "</a>") + "</div>";
+  }
+  let WORD = null;
+  function pickWord(words) {
+    if (!Array.isArray(words) || !words.length) return null;
+    const N = words.length, d = eraDay();
+    return words[((d * 37) % N + N) % N] || null;
   }
 
-  // ---------- Bible ----------
-  async function bible(code, chapter) {
-    const pos = store.get("pos", { b: "JHN", c: 1 });
-    const b = bookOf(code || pos.b);
-    const c = Math.max(1, Math.min(b.ch, Number(chapter) || (code ? 1 : pos.c)));
-    store.set("pos", { b: b.c, c });
-    const ver = VERSIONS[S.version] ? S.version : "KHMER_OLD_1954";
-    page(
-      '<div class="reader-top">' +
-        '<button class="where" data-act="pick" aria-label="' + T("ជ្រើសរើសសៀវភៅ និងជំពូក", "Choose book and chapter") + '">' + esc(bookName(b)) + " " + num(c) + ICON.chevDown + "</button>" +
-        '<button class="pill" data-act="version" aria-label="' + T("ប្ដូរកំណែព្រះគម្ពីរ", "Change Bible version") + '">' + esc(T(VERSIONS[ver].km, VERSIONS[ver].en)) + "</button>" +
-        '<button class="pill" data-act="size" aria-label="' + T("ទំហំអក្សរ", "Text size") + '">Aa</button>' +
-      "</div>" +
-      '<div class="reader-text" id="reader" style="--reader-size:' + S.size + 'px"><div class="loading">' + T("កំពុងបើក…", "Loading…") + "</div></div>" +
-      '<div class="reader-nav">' +
-        (c > 1 || BOOKS.indexOf(b) > 0 ? '<a class="btn secondary" href="#/bible/' + prevChapter(b, c) + '">‹ ' + T("មុន", "Previous") + "</a>" : "") +
-        (c < b.ch || BOOKS.indexOf(b) < BOOKS.length - 1 ? '<a class="btn secondary" href="#/bible/' + nextChapter(b, c) + '">' + T("បន្ទាប់", "Next") + " ›</a>" : "") +
-      "</div>" +
-      '<p class="credit">' + esc(VERSIONS[ver].credit) + "</p>",
-      "bible");
+  function wordCard(words) {
+    if (!words) return "";
+    const w = pickWord(words);
+    if (!w) return "";
+    WORD = w;
+    const saved = store.get("words", []).includes(w.en);
+    return '<div class="word">' + (w.img ? '<div class="pic"><img alt="" src="/faith-app/scenes/' + esc(w.img) + '"></div>' : "") + '<div class="in">' +
+      '<div class="row"><span class="t-sub sb grow" style="opacity:.85">' + T("ពាក្យប្រចាំថ្ងៃ", "Word of the day") + '</span><span class="chip">' + icon("bell") + T("រំលឹកខ្ញុំ", "Remind me") + "</span></div>" +
+      '<p class="km">' + esc(w.km) + "</p>" +
+      '<div class="langs"><button class="lang" data-say="en">' + '<span class="h"><span>English</span>' + icon("speaker") + '</span><span class="w">' + esc(w.en) + '</span><span class="s">' + esc(partName(w.p)) + "</span></button>" +
+      (w.ko ? '<button class="lang" data-say="ko"><span class="h"><span>한국어</span>' + icon("speaker") + '</span><span class="w">' + esc(w.ko) + '</span><span class="s">' + esc(w.r || "") + "</span></button>" : "") + "</div>" +
+      '<div class="quote" id="wordverse" style="display:none"><span class="bar"></span><div><p class="v"></p><p class="r"></p></div></div>' +
+      '<div class="acts"><a class="a1 press" href="#/bible/read/' + w.b + "/" + w.c + '">' + icon("bookLine") + T("អានខគម្ពីរ", "Read verse") + '</a><button class="a2 press' + (saved ? " saved" : "") + '" data-act="saveword">' +
+        (saved ? icon("check") + T("បានរក្សាទុក", "Saved") : icon("plus") + T("រក្សាទុកពាក្យ", "Save word")) + "</button></div>" +
+      '<a class="all" href="#/learn/words">' + T("មើលពាក្យទាំងអស់ក្នុងព្រះគម្ពីរ (" + khCount(5859) + ")", "See all Bible words (5,859)") + icon("chev") + "</a>" +
+      "</div></div>";
+  }
+  function partName(p) {
+    const m = { n: ["នាម", "noun"], v: ["កិរិយាសព្ទ", "verb"], adj: ["គុណនាម", "adjective"], adv: ["គុណកិរិយា", "adverb"], prep: ["ធ្នាក់", "preposition"], pron: ["សព្វនាម", "pronoun"],
+      conj: ["ឈ្នាប់", "conjunction"], int: ["ឧទានសព្ទ", "interjection"], name: ["ឈ្មោះ", "name"] };
+    return p && m[p] ? T(m[p][0], m[p][1]) : (p || "");
+  }
+
+  async function fillWordVerse() {
+    const w = WORD; if (!w) return;
     try {
-      const r = await json("/api/bible/chapter?book=" + b.c + "&chapter=" + c + "&version=" + ver);
-      const items = (r && r.items) || [];
-      if (!items.length) throw new Error("empty");
+      const r = await json("/api/bible/chapter?book=" + w.b + "&chapter=" + w.c + "&version=KHMER_OLD_1954");
+      const it = (r.items || []).find((x) => x.v === w.v);
+      const box = document.getElementById("wordverse");
+      if (!it || !box) return;
+      box.querySelector(".v").textContent = String(it.text).replace(/\n/g, " ");
+      box.querySelector(".r").textContent = bookName(bookOf(w.b)) + " " + kh(w.c) + ":" + kh(w.v);
+      box.style.display = "";
+    } catch (e) { /* no verse line */ }
+  }
+  let PIC = null;
+  function versePicCard(pics) {
+    if (!Array.isArray(pics) || !pics.length) return "";
+    const p = pics[eraDay() % pics.length];
+    if (!p) return "";
+    PIC = p;
+    return '<a class="card vpic press" href="#/versepic"><div class="pic"><img alt="" src="/faith-app/scenes/' + esc(S.lang === "km" ? p.img : p.imgEn) + '" onerror="this.remove()"></div><div class="in">' +
+      '<p class="t-foot sb sec">' + T("រូបភាពខគម្ពីរថ្ងៃនេះ", "Verse picture of the day") + '</p><p class="t-headline">' + esc(T(p.km, p.en)) + "</p>" +
+      '<p class="t-sub sec vclamp">' + esc(T(p.meanKm, p.meanEn)) + "</p>" +
+      '<div class="meta"><span class="r">' + esc(T(p.refKm, p.refEn)) + '</span><span class="m">' + T("មើលអត្ថន័យ", "See what it means") + icon("chev") + "</span></div></div></a>";
+  }
+  async function versePicDetail() {
+    if (!PIC) { const pics = await optional("/faith-app/scenes/versepics.json"); if (Array.isArray(pics)) PIC = pics[eraDay() % pics.length]; }
+    const p = PIC; if (!p) { location.hash = "#/home"; return; }
+    page('<div class="stack">' + header(T(p.km, p.en), T("រូបភាពខគម្ពីរថ្ងៃនេះ", "Verse picture of the day"), '<button class="hbtn press" data-act="back" aria-label="' + T("បិទ", "Close") + '">' + icon("x") + "</button>") +
+      '<div class="card vpic"><div class="pic"><img alt="" src="/faith-app/scenes/' + esc(S.lang === "km" ? p.img : p.imgEn) + '" onerror="this.remove()"></div><div class="in" style="gap:10px">' +
+      '<p class="t-title3" style="line-height:1.7">' + esc(T(p.textKm, p.textEn)) + '</p><p class="t-sub b brandc">' + esc(T(p.refKm, p.refEn)) + "</p></div></div>" +
+      '<div class="card" style="padding:16px;display:flex;flex-direction:column;gap:8px"><p class="t-headline">' + T("អត្ថន័យ", "What it means") + '</p><p class="t-body sec" style="line-height:1.6">' + esc(T(p.meanKm, p.meanEn)) + "</p></div>" +
+      ((p.parts || []).length ? '<div class="group" style="--div:16px">' + p.parts.map((x) => '<div class="entry" style="min-height:52px"><span class="t-sub">' + esc(T(x[0], x[1])) + "</span></div>").join("") + "</div>" : "") +
+      '<a class="btn primary press" href="#/bible/read/' + p.b + "/" + p.c + '">' + icon("bookOpen") + T("អានជំពូកនេះ", "Read this chapter") + "</a></div>", null);
+  }
+
+
+  // ---------- Bible tab ----------
+  const BIBLE_SEG = () => [[1, T("ព្រះគម្ពីរ", "Bible")], [2, T("នំម៉ាណា", "Daily Bread")], [3, T("ផែនការអាន", "Plans")], [4, T("ការសិក្សា", "Study")]];
+  const seg = (name, value, options) => '<div class="seg" role="tablist">' + options.map(([v, t]) => '<button role="tab" class="' + (String(v) === String(value) ? "on" : "") + '" data-seg="' + name + '" data-val="' + v + '">' + esc(t) + "</button>").join("") + "</div>";
+  const soon = (iconName, color, title, text) => '<div class="card soon">' + tileHTML(iconName, color, 52) + '<p class="t-headline">' + esc(title) + '</p><p class="t-sub sec" style="line-height:1.6">' + esc(text) + "</p></div>";
+
+  async function bible(section) {
+    const sec = Number(section) || store.get("bibleSection", 1);
+    store.set("bibleSection", sec);
+    if (sec === 1) { const p = lastRead(); return reader(p.b, p.c); }
+    let body = "";
+    if (sec === 2) body = header(T("នំម៉ាណាប្រចាំថ្ងៃ", "Our Daily Bread"), T("សេចក្ដីសញ្ជឹងគិតរាល់ថ្ងៃ", "A devotion each day")) +
+      soon("cup", "var(--gold)", T("មាននៅក្នុងកម្មវិធី iPhone", "In the iPhone app"), T("សេចក្ដីសញ្ជឹងគិត «នំម៉ាណាប្រចាំថ្ងៃ» ជារបស់ Our Daily Bread Ministries ហើយមានតែនៅក្នុងកម្មវិធី iPhone ប៉ុណ្ណោះ។", "Our Daily Bread devotions belong to Our Daily Bread Ministries, so they are only in the iPhone app."));
+    if (sec === 3) body = header(T("ផែនការអាន", "Reading plans"), T("អានព្រះគម្ពីររាល់ថ្ងៃ", "Read the Bible every day")) +
+      soon("calendar", "var(--brand-color)", T("ឆាប់ៗនេះនៅលើវេប", "Coming to the web soon"), T("ផែនការអាន «ព្រះគម្ពីរក្នុងមួយឆ្នាំ» និងផ្សេងៗទៀត កំពុងរៀបចំសម្រាប់វេបសាយ។", "Bible in a year and the other plans are being added to the website."));
+    if (sec === 4) body = header(T("ការសិក្សា", "Study"), T("កំណត់ចំណាំ ការគូសពណ៌ និងការអានរបស់ខ្ញុំ", "My notes, highlights and reading")) +
+      soon("bookPages", "var(--teal)", T("ឆាប់ៗនេះនៅលើវេប", "Coming to the web soon"), T("ការសិក្សា កំណត់ចំណាំ និងការគូសពណ៌ កំពុងរៀបចំសម្រាប់វេបសាយ។", "Study, notes and highlights are being added to the website."));
+    page('<div class="stack">' + '<div style="padding-top:12px">' + seg("bible", sec, BIBLE_SEG()) + "</div>" + body + "</div>", "bible");
+  }
+
+  async function reader(code, chapter) {
+    const b = bookOf(code), c = Math.max(1, Math.min(b.ch, Number(chapter) || 1));
+    store.set("lastRead", b.c + "." + c);
+    store.set("bibleSection", 1);
+    const lengths = await data("lengths").catch(() => ({}));
+    const meta = (lengths[b.c] || [])[c - 1];
+    const g = groupOf(b);
+    const verLabel = { "khov+bsb": T("១៩៥៤<br>+ BSB", "1954<br>+ BSB"), khov: T("១៩៥៤", "1954"), bsb: "BSB" }[S.version] || "១៩៥៤";
+    const idx = BOOKS.indexOf(b);
+    page('<div style="padding-top:12px">' + seg("bible", 1, BIBLE_SEG()) + "</div>" +
+      '<div class="rtools"><a class="rpill press" href="#/bible/pick/' + (idx >= 39 ? "nt" : "ot") + '">' + esc(bookName(b)) + " " + kh(c) + icon("chevDown") + "</a>" +
+      '<button class="rpill small press" data-act="version">' + verLabel + "</button>" + '<span class="grow"></span>' +
+      '<button class="ricon" data-act="listen" aria-label="' + T("ស្ដាប់", "Listen") + '">' + icon("headphones") + "</button>" +
+      '<a class="ricon" href="#/search" aria-label="' + T("ស្វែងរក", "Search") + '">' + icon("search") + "</a>" +
+      '<button class="ricon" data-act="size" aria-label="' + T("ទំហំអក្សរ", "Text size") + '">' + icon("more") + "</button></div>" +
+      '<article class="paper"><div class="chead"><span class="cat">' + esc(T(g[1], g[2])) + '</span><h1 class="cbook">' + esc(bookName(b)) + "</h1>" +
+        '<div class="cchap"><i></i><span>' + T("ជំពូកទី " + kh(c), (S.lang === "en" ? "" : "") + "Chapter " + c) + "</span><i></i></div>" +
+        (meta ? '<span class="cmeta">' + T(kh(meta[0]) + NB + "ខ" + NB + "· ប្រហែល " + kh(meta[1]) + NB + "នាទី", meta[0] + NB + "verses" + NB + "· About " + meta[1] + NB + "min") + "</span>" : "") + "</div>" +
+        '<div id="reader" class="vtext" style="--rs:' + S.size + 'px"><p class="loading">' + T("កំពុងបើក…", "Loading…") + "</p></div></article>" +
+      '<nav class="rnav">' + (c > 1 || idx > 0 ? '<a class="nb press" href="#/bible/read/' + prevCh(b, c) + '" aria-label="' + T("ជំពូកមុន", "Previous chapter") + '">' + icon("chevLeft") + "</a>" : '<span style="width:56px"></span>') +
+        '<div class="mid"><p class="t-headline">' + esc(bookName(b)) + " " + kh(c) + '</p><p class="t-cap1 sec">' + T("ក្នុងចំណោម " + kh(b.ch) + " ជំពូក", "of " + b.ch + (b.ch === 1 ? " chapter" : " chapters")) + "</p></div>" +
+        (c < b.ch || idx < BOOKS.length - 1 ? '<a class="nb press" href="#/bible/read/' + nextCh(b, c) + '" aria-label="' + T("ជំពូកបន្ទាប់", "Next chapter") + '">' + icon("chev") + "</a>" : '<span style="width:56px"></span>') + "</nav>",
+      "bible");
+    // Reading counts toward the Bible streak, like the app.
+    if (!stats.readDays.includes(today())) { stats.readDays.push(today()); stats.readDays = stats.readDays.slice(-400); }
+    const key = b.c + "." + c; if (!stats.readChapters.includes(key)) stats.readChapters.push(key);
+    saveStats();
+    try {
+      const wantKm = S.version !== "bsb", wantEn = S.version !== "khov";
+      const [km, en] = await Promise.all([
+        wantKm ? json("/api/bible/chapter?book=" + b.c + "&chapter=" + c + "&version=KHMER_OLD_1954") : null,
+        wantEn ? data("bsb/bsb_" + b.c).catch(() => null) : null,
+      ]);
       const el = document.getElementById("reader");
       if (!el) return;
-      el.innerHTML = "<p>" + items.map((it) => "<sup>" + num(it.v) + "</sup>" + esc(it.text)).join(" ") + "</p>";
+      const enVerses = {};
+      let enTitle = "";
+      if (en && en[c - 1]) {
+        for (const p of en[c - 1]) {
+          if (p.k === "d" && !enTitle) enTitle = p.t;
+          let last = null;
+          for (const v of p.v || []) { if (v.n > 0) { last = v.n; enVerses[v.n] = (enVerses[v.n] ? enVerses[v.n] + " " : "") + v.t; } else if (last || Object.keys(enVerses).length) { const k = last || Math.max(...Object.keys(enVerses).map(Number)); enVerses[k] += " " + v.t; } }
+        }
+      }
+      let html = "";
+      const title = km && km.data && km.data.title ? km.data.title : "";
+      if (wantKm && title) html += '<p class="ptitle">' + esc(title) + "</p>";
+      else if (!wantKm && enTitle) html += '<p class="ptitle">' + esc(enTitle) + "</p>";
+      if (wantKm) {
+        const items = (km && km.items) || [];
+        if (!items.length) throw new Error("empty");
+        items.forEach((it, i) => {
+          const t = esc(String(it.text).replace(/\s*\n\s*/g, " "));
+          html += '<p class="vb">' + (i === 0 ? '<span class="drop">' + kh(c) + "</span>" : '<span class="vn">' + kh(it.v) + "</span>") + t + "</p>";
+          if (wantEn && enVerses[it.v]) html += '<span class="en">' + esc(enVerses[it.v]) + "</span>";
+        });
+      } else {
+        const nums = Object.keys(enVerses).map(Number).sort((a, z) => a - z);
+        if (!nums.length) throw new Error("empty");
+        nums.forEach((n, i) => { html += '<p class="vb" style="font-family:var(--font)">' + (i === 0 ? '<span class="drop">' + c + "</span>" : '<span class="vn">' + n + "</span>") + esc(enVerses[n]) + "</p>"; });
+      }
+      html += '<p class="t-cap1 sec" style="text-align:center;margin-top:22px;clear:both">' + (wantKm ? "© 1954, 1962 Bible Society in Cambodia" : "") + (wantKm && wantEn ? " · " : "") + (wantEn ? "Berean Standard Bible · Public domain" : "") + "</p>";
+      el.innerHTML = html;
     } catch (e) {
       const el = document.getElementById("reader");
-      if (el) el.innerHTML = '<div class="loading">' + T("មិនអាចបើកជំពូកនេះបានទេ។ សូមពិនិត្យអ៊ីនធឺណិត ហើយព្យាយាមម្ដងទៀត។", "Could not open this chapter. Check the internet and try again.") +
-        '<br><br><button class="pill" data-act="retry">' + T("ព្យាយាមម្ដងទៀត", "Try again") + "</button></div>";
+      if (el) el.innerHTML = '<p class="loading">' + T("មិនអាចបើកជំពូកនេះបានទេ។ សូមពិនិត្យអ៊ីនធឺណិត។", "Could not open this chapter. Check the internet.") + '<br><br><button class="btn secondary" style="width:auto;display:inline-flex;padding:10px 18px" data-act="retry">' + T("ព្យាយាមម្ដងទៀត", "Try again") + "</button></p>";
     }
   }
-  function prevChapter(b, c) { if (c > 1) return b.c + "/" + (c - 1); const p = BOOKS[BOOKS.indexOf(b) - 1]; return p.c + "/" + p.ch; }
-  function nextChapter(b, c) { if (c < b.ch) return b.c + "/" + (c + 1); const n = BOOKS[BOOKS.indexOf(b) + 1]; return n.c + "/1"; }
+  function prevCh(b, c) { if (c > 1) return b.c + "/" + (c - 1); const p = BOOKS[BOOKS.indexOf(b) - 1]; return p.c + "/" + p.ch; }
+  function nextCh(b, c) { if (c < b.ch) return b.c + "/" + (c + 1); const n = BOOKS[BOOKS.indexOf(b) + 1]; return n.c + "/1"; }
 
   function picker(testament, chosen) {
-    const ot = testament !== "nt";
+    const nt = testament === "nt";
+    const pos = lastRead();
     if (chosen) {
       const b = bookOf(chosen);
-      const pos = store.get("pos", {});
-      page(
-        '<div class="sheet-head"><h1 class="title" style="margin:0">' + esc(bookName(b)) + '</h1><a class="close" href="#/pick/' + (BOOKS.indexOf(b) >= 39 ? "nt" : "ot") + '" aria-label="' + T("ថយក្រោយ", "Back") + '">‹</a></div>' +
-        '<p class="small" style="margin-bottom:12px">' + T("ជ្រើសរើសជំពូក", "Choose a chapter") + "</p>" +
-        '<div class="chapters">' + Array.from({ length: b.ch }, (_, i) =>
-          '<a class="' + (pos.b === b.c && pos.c === i + 1 ? "on" : "") + '" href="#/bible/' + b.c + "/" + (i + 1) + '">' + num(i + 1) + "</a>").join("") + "</div>",
-        null);
+      page('<div class="stack">' + header(bookName(b), T("ជ្រើសរើសជំពូក", "Choose a chapter"), '<a class="hbtn press" href="#/bible/pick/' + (nt ? "nt" : "ot") + '" aria-label="' + T("ថយក្រោយ", "Back") + '">' + icon("chevLeft") + "</a>") +
+        '<div class="chaps">' + Array.from({ length: b.ch }, (_, i) => '<a class="press' + (pos.b === b.c && pos.c === i + 1 ? " on" : "") + '" href="#/bible/read/' + b.c + "/" + (i + 1) + '">' + kh(i + 1) + "</a>").join("") + "</div></div>", "bible");
       return;
     }
-    const list = ot ? BOOKS.slice(0, 39) : BOOKS.slice(39);
-    page(
-      '<div class="sheet-head"><h1 class="title" style="margin:0">' + T("សៀវភៅ", "Books") + '</h1><a class="close" href="#/bible" aria-label="' + T("បិទ", "Close") + '">✕</a></div>' +
-      '<div class="seg"><button class="' + (ot ? "on" : "") + '" data-go="#/pick/ot">' + T("សញ្ញាចាស់", "Old Testament") + '</button><button class="' + (ot ? "" : "on") + '" data-go="#/pick/nt">' + T("សញ្ញាថ្មី", "New Testament") + "</button></div>" +
-      '<div class="list">' + list.map((b) =>
-        '<a class="row" href="#/pick/' + (ot ? "ot" : "nt") + "/" + b.c + '"><span class="grow">' + esc(bookName(b)) +
-        '<br><span class="small">' + esc(S.lang === "km" ? b.en : b.km.replace(/​/g, "")) + " · " + T(num(b.ch) + " ជំពូក", b.ch + (b.ch === 1 ? " chapter" : " chapters")) + '</span></span><span class="chev">›</span></a>').join("") + "</div>",
-      null);
+    const list = nt ? BOOKS.slice(39) : BOOKS.slice(0, 39);
+    page('<div class="stack">' + header(T("គម្ពីរ", "Books"), T("ជ្រើសរើសគម្ពីរ", "Choose a book"), '<a class="hbtn press" href="#/bible/1" aria-label="' + T("បិទ", "Close") + '">' + icon("x") + "</a>") +
+      seg("pick", nt ? "nt" : "ot", [["ot", T("គម្ពីរសញ្ញាចាស់", "Old Testament")], ["nt", T("គម្ពីរសញ្ញាថ្មី", "New Testament")]]) +
+      '<div class="group" style="--div:16px">' + list.map((b) => '<a class="entry press" style="min-height:58px" href="#/bible/pick/' + (nt ? "nt" : "ot") + "/" + b.c + '"><span class="grow"><span class="tt" style="display:block">' + esc(bookName(b)) +
+        '</span><span class="ss" style="display:block">' + esc(T(groupOf(b)[1], groupOf(b)[2])) + " · " + T(kh(b.ch) + " ជំពូក", b.ch + (b.ch === 1 ? " chapter" : " chapters")) + "</span></span>" + icon("chev", "chev") + "</a>").join("") + "</div></div>", "bible");
+  }
+
+  // ---------- Community ----------
+  function community() {
+    page('<div class="stack">' + header(T("សហគមន៍", "Community"), T("ការចែករំលែក ការជជែក និងព្រះវិហារ", "Posts, chats and churches")) +
+      soon("people", "var(--navy)", T("មាននៅក្នុងកម្មវិធី iPhone", "In the iPhone app"), T("សហគមន៍ ការជជែក និងផែនទីព្រះវិហារ ត្រូវការចូលគណនី។ វានឹងមកលើវេបសាយបន្តិចម្ដងៗ។", "Community, chats and the church map need you to sign in. They come to the website step by step.")) + "</div>", "community");
   }
 
   // ---------- Learn ----------
-  async function learn() {
-    const best = store.get("best", {});
-    page(
-      '<h1 class="title">' + T("សិក្សា", "Learn") + "</h1>" +
-      '<div class="tiles">' +
-        tile("#/quiz/quick", ICON.quiz, T("សំណួររហ័ស", "Quick quiz"), T(num(S.roundLength) + " សំណួរ", S.roundLength + " questions")) +
-        tile("#/quiz/practice", ICON.practice, T("ហាត់", "Practice"), T(num(20) + " សំណួរ គ្មានម៉ោង", "20 questions, no timer")) +
-        tile("#/quiz/daily", ICON.calendar, T("ការប្រកួតប្រចាំថ្ងៃ", "Daily challenge"), T(num(5) + " សំណួរ ដូចគ្នាសម្រាប់គ្រប់គ្នា", "5 questions, the same for everyone")) +
-        tile("#/books", ICON.books, T("តាមសៀវភៅ", "By book"), T("ជ្រើសរើសសៀវភៅមួយ", "Pick one book")) +
-      "</div>" +
-      (best.quick ? '<p class="small center">' + T("ពិន្ទុល្អបំផុត: " + num(best.quick) + "%", "Best quick quiz: " + best.quick + "%") + "</p>" : ""),
-      "learn");
-  }
-  function tile(href, icon, name, sub) {
-    return '<a class="tile" href="' + href + '"><span class="icon-tile">' + icon + '</span><span class="name">' + name + '</span><span class="small">' + sub + "</span></a>";
-  }
-  async function booksForQuiz(testament) {
+  async function learn(group) {
+    const g = group != null ? Number(group) : store.get("learnGroup", 0);
+    store.set("learnGroup", g);
     const qs = await data("questions");
-    const count = {};
-    qs.forEach((q) => { count[q.book] = (count[q.book] || 0) + 1; });
-    const ot = testament !== "nt";
-    const list = ot ? BOOKS.slice(0, 39) : BOOKS.slice(39);
-    page(
-      '<div class="sheet-head"><h1 class="title" style="margin:0">' + T("តាមសៀវភៅ", "By book") + '</h1><a class="close" href="#/learn" aria-label="' + T("បិទ", "Close") + '">✕</a></div>' +
-      '<div class="seg"><button class="' + (ot ? "on" : "") + '" data-go="#/books/ot">' + T("សញ្ញាចាស់", "Old Testament") + '</button><button class="' + (ot ? "" : "on") + '" data-go="#/books/nt">' + T("សញ្ញាថ្មី", "New Testament") + "</button></div>" +
-      '<div class="list">' + list.map((b) =>
-        '<a class="row" href="#/quiz/book/' + b.c + '"><span class="grow">' + esc(bookName(b)) + '</span><span class="small">' + T(num(count[b.q] || 0) + " សំណួរ", (count[b.q] || 0) + " questions") + '</span><span class="chev">›</span></a>').join("") + "</div>",
-      null);
+    let body = "";
+    if (g === 0) {
+      const missed = stats.missed.length, saved = stats.saved.length;
+      const prog = (from, to) => { const names = new Set(BOOKS.slice(from, to).map((b) => b.q)); const ids = qs.filter((q) => names.has(q.book)); const known = new Set(stats.mastered); return { n: ids.length, p: ids.length ? ids.filter((q) => known.has(q.id)).length / ids.length : 0 }; };
+      const ot = prog(0, 39), nt = prog(39, 66);
+      body = '<div class="stack12">' + sectionTitle(T("លេងសំណួរព្រះគម្ពីរ", "Play a Bible quiz")) + '<div class="grid2">' +
+        actionTile("#/quiz/quick", "bolt", "var(--brand-color)", T("សំណួររហ័ស", "Quick quiz"), T(kh(S.roundLength) + NB + "សំណួរចៃដន្យ", S.roundLength + " random questions")) +
+        actionTile("#/quiz/practice", "bookOpen", "var(--teal)", T("ហាត់រៀន", "Practice"), T("គ្មានកំណត់ពេល", "No timer")) +
+        actionTile("#/team", "people", "var(--navy)", T("លេងជាក្រុម", "Team play"), T("សម្រាប់ក្រុមជំនុំ", "For church groups")) +
+        actionTile(missed ? "#/quiz/missed" : "", "ccw", missed ? "var(--gold)" : "var(--gray3)", T("សំណួរធ្លាប់ខុស", "Missed questions"), missed ? qCount(missed) : T("មិនទាន់មាន", "None yet")) +
+        "</div>" +
+        '<a class="card entry press" href="' + (saved ? "#/quiz/saved" : "#/learn/0") + '">' + tileHTML("bookmark", "var(--gold)", 44) + '<span class="grow"><span class="tt" style="display:block">' + T("សំណួរដែលបានរក្សាទុក", "Saved questions") +
+          '</span><span class="ss" style="display:block">' + (saved ? qCount(saved) : T("ចុចរូបចំណាំ ពេលលេង ដើម្បីរក្សាទុក", "Tap the bookmark while playing to save")) + "</span></span>" + icon("chev", "chev") + "</a></div>" +
+        '<div class="stack12">' + sectionTitle(T("តាមគម្ពីរ", "By book")) + '<div class="grid2">' +
+          testamentTile("ot", "scroll", "var(--teal)", T("គម្ពីរសញ្ញាចាស់", "Old Testament"), ot) + testamentTile("nt", "bookClosed", "var(--brand-color)", T("គម្ពីរសញ្ញាថ្មី", "New Testament"), nt) + "</div></div>" +
+        '<div class="stack12">' + sectionTitle(T("រឿង និងហ្គេម", "Stories and games")) + '<div class="group" style="--div:72px">' +
+          entryRow("#/learn/stories", "bookPages", "var(--teal)", T("រឿងព្រះគម្ពីរ", "Bible stories"), T(kh(150) + NB + "រឿង មានរូបភាព", "150 picture stories")) +
+          entryRow("#/learn/games", "gamepad", "var(--brand-color)", T("ហ្គេមព្រះគម្ពីរ", "Bible games"), T("ដំណើរព្រះគម្ពីរ ប៉េងប៉ោង រត់ប្រណាំងជំនឿ" + NB + "និងច្រើនទៀត", "Journey, balloons, Faith Run and more")) + "</div></div>";
+    } else {
+      const what = [null, [T("ពាក្យ និងភាសា", "Words and languages"), "globe", "var(--teal)"], [T("កុមារ", "Children"), "gradcap", "var(--brand-color)"], [T("ក្រុមជំនុំ", "Church"), "people", "var(--navy)"]][g];
+      body = soon(what[1], what[2], T("ឆាប់ៗនេះនៅលើវេប", "Coming to the web soon"), T("ផ្នែក «" + what[0] + "» មាននៅក្នុងកម្មវិធី iPhone ហើយនឹងមកលើវេបសាយបន្តិចម្ដងៗ។", "“" + what[0] + "” is in the iPhone app and comes to the website step by step."));
+    }
+    page('<div class="stack">' + header(T("សិក្សា", "Learn"), T("សំណួរ ពាក្យ កុមារ និងក្រុមជំនុំ", "Quiz, words, children and church")) +
+      seg("learn", g, [[0, T("សំណួរ", "Quiz")], [1, T("ពាក្យ", "Words")], [2, T("កុមារ", "Children")], [3, T("ក្រុមជំនុំ", "Church")]]) + body + "</div>", "learn");
+  }
+  const qCount = (n) => T(khCount(n) + NB + "សំណួរ", n === 1 ? "1" + NB + "question" : Number(n).toLocaleString("en-US") + NB + "questions");
+  function actionTile(href, iconName, color, title, sub) {
+    const tag = href ? 'a href="' + href + '"' : 'button disabled';
+    return "<" + tag + ' class="atile press">' + tileHTML(iconName, color, 44) + '<span><span class="tt" style="display:block">' + esc(title) + '</span><span class="ss" style="display:block">' + esc(sub) + "</span></span></" + (href ? "a" : "button") + ">";
+  }
+  function testamentTile(t, iconName, color, title, p) {
+    return '<a class="atile press" href="#/learn/books/' + t + '">' + tileHTML(iconName, color, 44) + '<span><span class="tt" style="display:block">' + esc(title) + '</span><span class="ss" style="display:block">' + qCount(p.n) + "</span></span>" +
+      '<span class="bar"><span class="track"><i style="width:' + Math.round(p.p * 100) + "%;background:" + color + '"></i></span><span class="t-cap1 sb sec num">' + kh(Math.round(p.p * 100)) + "%</span></span></a>";
+  }
+  async function quizBooks(t) {
+    const qs = await data("questions");
+    const nt = t === "nt";
+    const list = (nt ? BOOKS.slice(39) : BOOKS.slice(0, 39));
+    const count = {}; qs.forEach((q) => { count[q.book] = (count[q.book] || 0) + 1; });
+    page('<div class="stack">' + header(nt ? T("គម្ពីរសញ្ញាថ្មី", "New Testament") : T("គម្ពីរសញ្ញាចាស់", "Old Testament"), T("លេងសំណួរតាមគម្ពីរ", "Play a quiz by book"),
+      '<a class="hbtn press" href="#/learn/0" aria-label="' + T("ថយក្រោយ", "Back") + '">' + icon("chevLeft") + "</a>") +
+      '<a class="btn primary press" href="#/quiz/testament/' + t + '">' + icon("bolt") + T("លេងគម្ពីរទាំងអស់", "Play the whole testament") + "</a>" +
+      '<div class="group" style="--div:16px">' + list.filter((b) => count[b.q]).map((b) => '<a class="entry press" style="min-height:58px" href="#/quiz/book/' + b.c + '"><span class="grow"><span class="tt" style="display:block">' + esc(bookName(b)) +
+        '</span><span class="ss" style="display:block">' + qCount(count[b.q]) + "</span></span>" + icon("chev", "chev") + "</a>").join("") + "</div></div>", null);
   }
 
-  // ---------- A quiz round ----------
-  let Q = null;      // the round being played
-  let tick = null;
-  function stopTimer() { if (tick) { clearInterval(tick); tick = null; } }
-
-  async function startQuiz(kind, code) {
+  // ---------- A quiz round (QuizView, QuizComponents, ResultView) ----------
+  let Q = null, tick = null;
+  const stopTimer = () => { if (tick) { clearInterval(tick); tick = null; } };
+  const qText = (q) => (S.lang === "en" && q.q_en ? q.q_en : q.question);
+  const qAnswer = (q) => (S.lang === "en" && q.a_en ? q.a_en : q.answer);
+  const qWrong = (q) => (S.lang === "en" && q.w_en && q.w_en.length === q.wrong.length ? q.w_en : q.wrong);
+  const qBook = (q) => BOOKS.find((b) => b.q === q.book);
+  const qRef = (q) => { const b = qBook(q); const name = S.lang === "km" ? q.book : (b ? b.en : q.book); return q.ref ? name + " " + kh(toLatin(q.ref)) : name; };
+  function refGivesAnswer(q) {
+    const b = qBook(q);
+    const answers = [q.answer, q.a_en || ""].map((a) => a.trim().toLowerCase()).filter(Boolean);
+    for (const name of [q.book, b ? b.en : q.book].map((x) => x.toLowerCase())) {
+      if (!name) continue;
+      for (const a of answers) if (a === name || a.includes(name) || (a.length > 2 && name.includes(a))) return true;
+    }
+    return false;
+  }
+  async function startQuiz(kind, arg) {
     stopTimer();
     const all = await data("questions");
-    const d = today();
-    let list, timed = S.timer > 0, title, lifelines = true;
+    const timeLimit = S.timer > 0 ? S.timer : null;
+    let list, title, limit = timeLimit;
     if (kind === "daily") {
-      list = shuffle(all, rng(dayNumber(d) * 2654435761)).slice(0, 5);
-      title = T("ការប្រកួតប្រចាំថ្ងៃ", "Daily challenge"); lifelines = false;
-    } else if (kind === "practice") {
-      list = shuffle(all, Math.random).slice(0, 20); timed = false; title = T("ហាត់", "Practice");
-    } else if (kind === "book") {
-      const b = bookOf(code);
-      list = shuffle(all.filter((q) => q.book === b.q), Math.random).slice(0, S.roundLength);
-      title = bookName(b);
-    } else {
-      list = shuffle(all, Math.random).slice(0, S.roundLength); title = T("សំណួររហ័ស", "Quick quiz");
-    }
-    Q = {
-      kind, code, title, timed, lifelines, i: 0, score: 0, run: 0, bestRun: 0, used: { half: false, time: false },
-      items: list.map((q) => ({ q, options: shuffle([q.answer].concat(q.wrong).map((a, k) => ({ km: a, en: k === 0 ? q.a_en : q.w_en[k - 1], right: k === 0 })), Math.random), picked: null, hidden: [] })),
-    };
+      list = swiftShuffled(all, splitmix(BigInt.asUintN(64, BigInt(today()) * 2654435761n))).slice(0, 5); title = T("សំណួរប្រចាំថ្ងៃ", "Daily challenge");
+    } else if (kind === "practice") { list = shuffle(all).slice(0, 20); title = T("ហាត់រៀន", "Practice"); limit = null; }
+    else if (kind === "missed" || kind === "saved") {
+      const ids = new Set(kind === "missed" ? stats.missed : stats.saved);
+      list = shuffle(all.filter((q) => ids.has(q.id))).slice(0, 20); limit = null;
+      title = kind === "missed" ? T("សំណួរដែលធ្លាប់ខុស", "Missed questions") : T("សំណួរដែលបានរក្សាទុក", "Saved questions");
+    } else if (kind === "review") { const ids = new Set(arg); list = shuffle(all.filter((q) => ids.has(q.id))).slice(0, 20); limit = null; title = T("សំណួរដែលធ្លាប់ខុស", "Missed questions"); }
+    else if (kind === "book") { const b = bookOf(arg); list = shuffle(all.filter((q) => q.book === b.q)).slice(0, S.roundLength); title = bookName(b); }
+    else if (kind === "testament") { const names = new Set((arg === "nt" ? BOOKS.slice(39) : BOOKS.slice(0, 39)).map((b) => b.q)); list = shuffle(all.filter((q) => names.has(q.book))).slice(0, S.roundLength); title = arg === "nt" ? T("គម្ពីរសញ្ញាថ្មី", "New Testament") : T("គម្ពីរសញ្ញាចាស់", "Old Testament"); }
+    else { list = shuffle(all).slice(0, S.roundLength); title = T("សំណួររហ័ស", "Quick quiz"); kind = "quick"; }
+    if (!list.length) { location.hash = "#/learn/0"; return; }
+    Q = { kind, arg, title, limit, i: 0, score: 0, combo: 0, bestCombo: 0, fifty: false, time: false, left: limit || 0, total: limit || 0,
+      items: list.map((q) => ({ q, choices: shuffle([qAnswer(q)].concat(qWrong(q))), picked: undefined, removed: [] })) };
     showQuestion();
   }
-
   function showQuestion(resume) {
-    const it = Q.items[Q.i], q = it.q;
-    const done = it.picked !== null;
-    const b = BOOKS.find((x) => x.q === q.book);
-    const refText = (b ? bookName(b) : q.book) + " " + num(q.ref.replace(/[០-៩]/g, (c) => KD.indexOf(c)));
-    page(
-      '<div class="quiz-top"><a class="close" href="#/learn" data-act="quit" aria-label="' + T("ចេញ", "Quit") + '">✕</a><span class="count">' + esc(Q.title) + " · " + num(Q.i + 1) + "/" + num(Q.items.length) + '</span><span class="pill">' + T("ពិន្ទុ ", "Score ") + num(Q.score) + "</span></div>" +
-      '<div class="progress">' + Q.items.map((x, k) => '<i class="' + (x.picked === null ? (k === Q.i ? "now" : "") : (x.options[x.picked] && x.options[x.picked].right ? "ok" : "no")) + '"></i>').join("") + "</div>" +
-      (Q.timed && !done ? '<div class="timer" id="timer"><i style="width:100%"></i></div>' : "") +
-      '<div class="qcard"><span class="ref">' + esc(refText) + '</span><p class="q">' + esc(S.lang === "km" ? q.question : q.q_en) + "</p></div>" +
-      '<div class="answers">' + it.options.map((o, k) => {
-        let cls = "answer";
-        if (done) { if (o.right) cls += " right"; else if (k === it.picked) cls += " bad"; else cls += " gone"; }
-        else if (it.hidden.includes(k)) cls += " gone";
-        return '<button class="' + cls + '" data-answer="' + k + '"' + (done || it.hidden.includes(k) ? " disabled" : "") + '><span class="k">' + (S.lang === "km" ? "កខគឃ" : "ABCD")[k] + "</span><span>" + esc(S.lang === "km" ? o.km : o.en) + "</span></button>";
-      }).join("") + "</div>" +
-      (done ? feedback(it) : (Q.lifelines ? '<div class="lifelines">' +
-        '<button class="pill" data-act="half"' + (Q.used.half ? " disabled style=\"opacity:.4\"" : "") + ">" + T("៥០/៥០", "50/50") + "</button>" +
-        (Q.timed ? '<button class="pill" data-act="time"' + (Q.used.time ? " disabled style=\"opacity:.4\"" : "") + ">" + T("+១០ វិនាទី", "+10 s") + "</button>" : "") + "</div>" : "")),
-      null);
-    if (!done && Q.timed) runTimer(resume && Q.left > 0 ? Q.left : S.timer, resume && Q.total ? Q.total : S.timer);
+    const it = Q.items[Q.i], q = it.q, answered = it.picked !== undefined;
+    const right = qAnswer(q);
+    const showRef = answered || !refGivesAnswer(q);
+    const saved = stats.saved.includes(q.id);
+    const letters = S.lang === "km" ? ["ក", "ខ", "គ", "ឃ"] : ["A", "B", "C", "D"];
+    const prog = Q.items.length <= 30 ? '<div class="prog">' + Q.items.map((x, k) => {
+      const r = x.picked !== undefined ? (x.picked === qAnswer(x.q) ? "ok" : "no") : (k === Q.i ? "now" : "");
+      return '<i class="' + r + '"></i>'; }).join("") + "</div>" : "";
+    page('<div class="qtop"><div class="bar1"><button class="hbtn press" data-act="quit" aria-label="' + T("បិទ", "Close") + '">' + icon("x") + '</button><div class="mid"><p class="t-cap1 sec">' + esc(Q.title) +
+      '</p><p class="t-sub sb num">' + T("សំណួរ " + kh(Q.i + 1) + " / " + kh(Q.items.length), "Question " + (Q.i + 1) + " of " + Q.items.length) + '</p></div><span class="score">' + icon("star") + kh(Q.score) + "</span></div>" + prog +
+      (Q.limit ? '<div class="timer" id="timer">' + icon("clock") + '<span class="track"><i style="width:100%"></i></span><span class="sec">' + kh(Math.ceil(Q.left)) + "</span></div>" : "") + "</div>" +
+      '<div class="stack10' + (answered ? " quiz-pad" : "") + '" style="gap:16px;padding-top:16px">' +
+      '<div class="qcard"><div class="refrow">' + (showRef ? '<span class="refchip">' + icon("bookClosedLine") + esc(qRef(q)) + "</span>" : "") + '<span class="grow"></span>' +
+        '<button class="markhit" data-act="save" aria-label="' + (saved ? T("ដកចេញពីការរក្សាទុក", "Remove from saved") : T("រក្សាទុកសំណួរ", "Save question")) + '"><span class="mark' + (saved ? " on" : "") + '">' + icon(saved ? "bookmark" : "bookmarkLine") + "</span></button></div>" +
+        '<p class="q">' + esc(qText(q)) + "</p></div>" +
+      (Q.kind !== "daily" && !answered ? '<div class="lifes"><button class="life press" data-act="fifty"' + (Q.fifty ? " disabled" : "") + ">" + icon(Q.fifty ? "check" : "half") + T("៥០/៥០", "50/50") + "</button>" +
+        (Q.limit ? '<button class="life press" data-act="time"' + (Q.time ? " disabled" : "") + ">" + icon(Q.time ? "check" : "timer") + T("+១០" + NB + "វិនាទី", "+10 sec") + "</button>" : "") + "</div>" : "") +
+      '<div class="opts">' + it.choices.map((ch, k) => {
+        let cls = "opt press", mk = "";
+        if (it.removed.includes(ch) && !answered) cls += " gone";
+        else if (answered) { if (ch === right) { cls += " right"; mk = icon("checkCircle"); } else if (ch === it.picked) { cls += " bad shake"; mk = icon("xCircle"); } else cls += " dim"; }
+        return '<button class="' + cls + '" data-answer="' + k + '"' + (answered || it.removed.includes(ch) ? " disabled" : "") + '><span class="k">' + letters[k % 4] + '</span><span class="tx">' + esc(ch) + '</span><span class="mk">' + mk + "</span></button>";
+      }).join("") + "</div></div>" +
+      (answered ? feedbackBar(it) : ""), null);
+    if (!answered && Q.limit) runTimer(resume);
+    if (answered) loadSnippet(q);
   }
-  function feedback(it) {
-    const ok = it.picked >= 0 && it.options[it.picked].right;
+  function feedbackBar(it) {
+    const ok = it.picked === qAnswer(it.q), timedOut = it.picked === null;
     const last = Q.i === Q.items.length - 1;
-    const right = it.options.find((o) => o.right);
-    return '<div class="feedback"><p class="msg ' + (ok ? "ok" : "no") + '">' + (ok ? T("ត្រឹមត្រូវ!", "Correct!") : it.picked === -1 ? T("អស់ម៉ោង", "Time's up") : T("មិនត្រឹមត្រូវទេ", "Not quite")) + "</p>" +
-      (ok ? "" : '<p class="small" style="margin-bottom:10px">' + T("ចម្លើយ: ", "Answer: ") + esc(S.lang === "km" ? right.km : right.en) + "</p>") +
-      '<button class="btn primary" data-act="next">' + (last ? T("មើលលទ្ធផល", "See results") : T("បន្ទាប់", "Next")) + "</button></div>";
+    return '<div class="fb ' + (ok ? "ok" : "no") + '"><div class="in"><div class="head">' + icon(ok ? "checkCircle" : timedOut ? "clockFill" : "xCircle") +
+      '<div class="grow"><p class="h1">' + (ok ? T("ត្រឹមត្រូវ", "Correct") : timedOut ? T("អស់ពេលហើយ", "Time’s up") : T("មិនត្រឹមត្រូវ", "Not quite")) + "</p>" +
+      (ok ? "" : '<p class="ans">' + T("ចម្លើយត្រឹមត្រូវ៖ ", "Correct answer: ") + esc(qAnswer(it.q)) + "</p>") + "</div>" +
+      (ok && Q.combo >= 2 ? '<span class="combo">' + icon("flame") + T("ត្រូវជាប់ " + kh(Q.combo), Q.combo + " in a row") + "</span>" : "") + "</div>" +
+      '<div id="snip"></div><button class="btn solid press" data-act="next">' + (last ? T("មើលលទ្ធផល", "See results") : T("សំណួរបន្ទាប់", "Next question")) + "</button></div></div>";
   }
-  function runTimer(left, total) {
+  async function loadSnippet(q) {
+    try {
+      const ref = String(toLatin(q.ref || "")).split(",")[0].trim().split(":");
+      if (ref.length !== 2) return;
+      const ch = parseInt(ref[0], 10), nums = ref[1].split("-").map((x) => parseInt(x, 10)).filter((x) => !isNaN(x));
+      if (!ch || !nums.length) return;
+      const first = nums[0], last = Math.min(nums[nums.length - 1] || first, first + 3);
+      const b = qBook(q); if (!b) return;
+      let text = "";
+      if (S.lang === "km") {
+        const r = await json("/api/bible/chapter?book=" + b.c + "&chapter=" + ch + "&version=KHMER_OLD_1954");
+        text = (r.items || []).filter((x) => x.v >= first && x.v <= last).map((x) => String(x.text).replace(/\s*\n\s*/g, " ")).join(" ");
+      } else {
+        const book = await data("bsb/bsb_" + b.c);
+        const paras = book[ch - 1] || []; const out = {}; let lastN = null;
+        paras.forEach((p) => (p.v || []).forEach((v) => { if (v.n > 0) lastN = v.n; if (lastN) out[lastN] = (out[lastN] ? out[lastN] + " " : "") + v.t; }));
+        for (let n = first; n <= last; n++) if (out[n]) text += (text ? " " : "") + out[n];
+      }
+      text = text.replace(/[៚៙]/g, "").trim();
+      const box = document.getElementById("snip");
+      if (!box || !text || Q.items[Q.i].q !== q) return;
+      box.innerHTML = '<button class="snip press" data-act="snip"><span class="r">' + icon("bookClosed") + esc(qRef(q)) + '</span><span class="v">' + esc(text) + "</span></button>";
+    } catch (e) { /* no verse */ }
+  }
+  function runTimer(resume) {
     stopTimer();
-    Q.left = left; Q.total = total;
-    const bar = () => {
-      const el = document.getElementById("timer");
-      if (!el) return;
-      el.firstChild.style.width = Math.max(0, (Q.left / Q.total) * 100) + "%";
-      el.classList.toggle("low", Q.left / Q.total <= 0.25);
+    if (!resume) { Q.left = Q.limit; Q.total = Q.limit; }
+    const draw = () => {
+      const el = document.getElementById("timer"); if (!el) return;
+      const f = Q.left / Q.limit;
+      el.querySelector("i").style.width = Math.max(0, Math.min(1, f)) * 100 + "%";
+      el.classList.toggle("low", f <= 0.25);
+      el.querySelector(".sec").textContent = kh(Math.max(0, Math.ceil(Q.left - 1e-9)));
+      const hurry = Math.ceil(Q.left) <= 5 && Q.left > 0;
+      el.firstElementChild.outerHTML = icon(hurry ? "clockFill" : "clock");
     };
-    bar();
-    tick = setInterval(() => {
-      Q.left -= 0.1;
-      bar();
-      if (Q.left <= 0) { stopTimer(); answer(-1); }
-    }, 100);
+    draw();
+    tick = setInterval(() => { Q.left = Math.max(0, Q.left - 0.1); draw(); if (Q.left <= 0) { stopTimer(); answer(null); } }, 100);
   }
-  function answer(k) {
+  function answer(choice) {
     const it = Q.items[Q.i];
-    if (!it || it.picked !== null) return;
+    if (!it || it.picked !== undefined) return;
     stopTimer();
-    it.picked = k;
-    const ok = k >= 0 && it.options[k].right;
-    if (ok) { Q.score++; Q.run++; Q.bestRun = Math.max(Q.bestRun, Q.run); } else Q.run = 0;
-    if (navigator.vibrate) navigator.vibrate(ok ? 10 : [20, 40, 20]);
+    it.picked = choice;
+    const ok = choice === qAnswer(it.q);
+    if (ok) { Q.score++; Q.combo++; Q.bestCombo = Math.max(Q.bestCombo, Q.combo); } else Q.combo = 0;
+    // Stats, like Stats.record in the app.
+    stats.answered++; if (ok) stats.correct++;
+    if (stats.today.d !== today()) stats.today = { d: today(), n: 0 };
+    stats.today.n++;
+    const id = it.q.id;
+    if (ok) { stats.missed = stats.missed.filter((x) => x !== id); if (!stats.mastered.includes(id)) stats.mastered.push(id); }
+    else if (!stats.missed.includes(id)) stats.missed.push(id);
+    saveStats();
+    if (navigator.vibrate) navigator.vibrate(ok ? 12 : [20, 40, 20]);
     showQuestion();
   }
-  function next() {
-    if (Q.i < Q.items.length - 1) { Q.i++; showQuestion(); } else result();
-  }
+  function next() { if (Q.i < Q.items.length - 1) { Q.i++; showQuestion(); } else result(); }
 
   function result() {
     stopTimer();
-    const total = Q.items.length, pct = Math.round((Q.score / total) * 100);
-    const head = pct >= 90 ? T("ល្អឥតខ្ចោះ!", "Excellent!") : pct >= 70 ? T("ល្អណាស់!", "Great job!") : pct >= 50 ? T("ល្អ!", "Good!") : T("ព្យាយាមទៀត!", "Keep trying!");
-    const best = store.get("best", {});
-    if (Q.kind === "quick" && pct > (best.quick || 0)) { best.quick = pct; store.set("best", best); }
-    let streakLine = "";
-    if (Q.kind === "daily") {
-      const daily = store.get("daily", {});
-      const k = dayKey(today());
-      if (daily.last !== k) {
-        const y = new Date(); y.setDate(y.getDate() - 1);
-        daily.streak = daily.last === dayKey(y) ? (daily.streak || 0) + 1 : 1;
-        daily.last = k; daily.score = Q.score;
-        store.set("daily", daily);
-      }
-      streakLine = '<div class="center" style="margin-bottom:12px"><span class="pill" style="color:var(--gold)">' + ICON.flame.replace("<svg ", '<svg width="15" height="15" ') + T("ជាប់គ្នា " + num(daily.streak) + " ថ្ងៃ", daily.streak + (daily.streak === 1 ? " day" : " days") + " in a row") + "</span></div>";
+    const total = Q.items.length, pct = Math.round(Q.score / total * 100);
+    stats.quizzes++;
+    if (Q.kind === "daily" && !stats.dailyDays.includes(today())) {
+      stats.dailyDays.push(today()); stats.dailyDays = stats.dailyDays.slice(-400);
+      stats.todayScore = Q.score;
+      stats.streak = quizStreak(); stats.bestStreak = Math.max(stats.bestStreak, stats.streak);
     }
-    const R = 72, C = 2 * Math.PI * R;
-    const color = pct >= 70 ? "var(--correct)" : "var(--brand-solid)";
-    const missed = Q.items.filter((x) => !(x.picked >= 0 && x.options[x.picked].right));
-    page(
-      '<div class="quiz-top"><span class="count">' + esc(Q.title) + '</span><a class="close" href="#/learn" aria-label="' + T("បិទ", "Close") + '">✕</a></div>' +
-      '<div class="card center">' +
-        '<div class="ring"><svg viewBox="0 0 170 170"><circle cx="85" cy="85" r="' + R + '" fill="none" stroke="var(--fill)" stroke-width="14"/>' +
-        '<circle cx="85" cy="85" r="' + R + '" fill="none" stroke="' + color + '" stroke-width="14" stroke-linecap="round" stroke-dasharray="' + C + '" stroke-dashoffset="' + C * (1 - pct / 100) + '"/></svg>' +
-        '<div class="num"><div><b>' + num(pct) + "%</b><span class=\"small\">" + num(Q.score) + "/" + num(total) + "</span></div></div></div>" +
-        '<p class="big" style="margin-bottom:6px">' + head + "</p>" +
-        (Q.bestRun >= 3 ? '<p class="small" style="margin-bottom:12px">' + T("ត្រូវជាប់គ្នា " + num(Q.bestRun) + " សំណួរ", Q.bestRun + " right in a row") + "</p>" : "") +
-        streakLine +
-        (Q.kind === "daily" ? '<p class="small" style="margin-bottom:12px">' + T("ការប្រកួតថ្មីនឹងមកនៅថ្ងៃស្អែក", "A new daily challenge comes tomorrow") + "</p>"
-          : '<button class="btn primary" data-act="again">' + T("លេងម្ដងទៀត", "Play again") + "</button>") +
-        '<a class="btn secondary" href="#/home">' + T("ទំព័រដើម", "Home") + "</a>" +
-      "</div>" +
-      '<h2 class="section">' + T("ពិនិត្យចម្លើយ", "Review answers") + "</h2>" +
-      '<div class="list review">' + Q.items.map((x) => {
-        const ok = x.picked >= 0 && x.options[x.picked].right, right = x.options.find((o) => o.right);
-        return '<div class="row"><span class="dot ' + (ok ? "ok" : "no") + '">' + (ok ? "✓" : "✕") + '</span><span class="grow">' + esc(S.lang === "km" ? x.q.question : x.q.q_en) +
-          '<br><span class="small">' + T("ចម្លើយ: ", "Answer: ") + esc(S.lang === "km" ? right.km : right.en) + "</span></span></div>";
-      }).join("") + "</div>" +
-      (missed.length && Q.kind !== "daily" ? '<button class="btn secondary" data-act="missed">' + T("ហាត់សំណួរដែលខុស", "Practise the ones I missed") + "</button>" : ""),
-      null);
-    Q.missed = missed.map((x) => x.q);
+    saveStats();
+    const head = pct >= 90 ? T("ល្អប្រសើរណាស់", "Excellent") : pct >= 70 ? T("ល្អណាស់", "Great job") : pct >= 50 ? T("ល្អ", "Good") : T("បន្តព្យាយាម", "Keep trying");
+    const R = 78, C = 2 * Math.PI * R, color = pct >= 70 ? "var(--correct)" : "var(--brand-color)";
+    const daily = Q.kind === "daily";
+    const wrongFirst = Q.items.slice().sort((a, z) => (a.picked === qAnswer(a.q)) - (z.picked === qAnswer(z.q)));
+    const missedIDs = Q.items.filter((x) => x.picked !== qAnswer(x.q)).map((x) => x.q.id);
+    Q.missedIDs = missedIDs; Q.showAll = false; Q.wrongFirst = wrongFirst;
+    const actions = !daily
+      ? '<button class="btn primary press" data-act="again">' + icon("ccw") + T("លេងម្ដងទៀត", "Play again") + '</button><div class="hrow"><a class="btn secondary press" href="#/home">' + icon("house") + T("ទំព័រដើម", "Home") + '</a><button class="btn secondary press" data-act="share">' + icon("share") + T("ចែករំលែក", "Share") + "</button></div>"
+      : '<a class="btn primary press" href="#/home">' + icon("house") + T("ទំព័រដើម", "Home") + '</a><button class="btn secondary press" data-act="share">' + icon("share") + T("ចែករំលែក", "Share") + '</button><p class="t-foot sec center row" style="justify-content:center;gap:6px">' + icon("calendar") + T("សំណួរប្រចាំថ្ងៃថ្មីនឹងមកដល់ថ្ងៃស្អែក", "A new daily challenge comes tomorrow") + "</p>";
+    page('<div class="stack" style="padding-top:12px"><div class="card res"><p class="t-sub sb sec one">' + esc(Q.title) + "</p>" +
+      '<div class="ring"><svg viewBox="0 0 170 170"><circle cx="85" cy="85" r="' + R + '" fill="none" stroke="rgba(128,128,128,.15)" stroke-width="14"/><circle class="p" id="ringp" cx="85" cy="85" r="' + R + '" fill="none" stroke="' + color + '" stroke-width="14" stroke-linecap="round" stroke-dasharray="' + C + '" stroke-dashoffset="' + C + '"/></svg>' +
+        '<div class="n"><b id="pct">' + kh(0) + '%</b><span class="t-sub sec">' + kh(Q.score) + " / " + kh(total) + "</span></div></div>" +
+      '<h1 class="t-title1">' + head + '</h1><p class="t-body sec">' + T("អ្នកឆ្លើយត្រូវ " + kh(Q.score) + " ក្នុងចំណោម " + kh(total) + NB + "សំណួរ", "You got " + Q.score + " of " + total + " right") + "</p>" +
+      (Q.bestCombo >= 3 ? '<span class="cpill blue">' + icon("bolt") + T("ត្រូវជាប់គ្នា " + kh(Q.bestCombo) + NB + "សំណួរ", Q.bestCombo + " right in a row") + "</span>" : "") +
+      (daily ? '<span class="cpill gold">' + icon("flame") + T("ថ្ងៃជាប់គ្នា " + kh(stats.streak) + NB + "ថ្ងៃ", stats.streak === 1 ? "1-day streak" : stats.streak + "-day streak") + "</span>" : "") +
+      '</div><div class="stack12">' + actions + '</div><div class="stack10" id="review"></div></div>', null);
+    drawReview();
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      const p = document.getElementById("ringp"); if (p) p.style.strokeDashoffset = C * (1 - pct / 100);
+      const el = document.getElementById("pct"); const t0 = performance.now() + 150;
+      const step = (t) => { const f = Math.min(1, Math.max(0, (t - t0) / 1000)); if (el) el.textContent = kh(Math.round(pct * (1 - Math.pow(1 - f, 3)))) + "%"; if (f < 1) requestAnimationFrame(step); };
+      requestAnimationFrame(step);
+    }));
   }
-  function practiseMissed() {
-    const list = Q.missed || [];
-    if (!list.length) return;
-    Q = {
-      kind: "missed", title: T("សំណួរដែលខុស", "Missed questions"), timed: false, lifelines: false, i: 0, score: 0, run: 0, bestRun: 0, used: {},
-      items: list.map((q) => ({ q, options: shuffle([q.answer].concat(q.wrong).map((a, k) => ({ km: a, en: k === 0 ? q.a_en : q.w_en[k - 1], right: k === 0 })), Math.random), picked: null, hidden: [] })),
-    };
-    showQuestion();
-  }
-  function dailyStreak(daily) {
-    if (!daily.last) return 0;
-    const y = new Date(); y.setDate(y.getDate() - 1);
-    return daily.last === dayKey(today()) || daily.last === dayKey(y) ? daily.streak || 0 : 0;
+  function drawReview() {
+    const box = document.getElementById("review"); if (!box) return;
+    const items = Q.showAll ? Q.wrongFirst : Q.wrongFirst.slice(0, 5);
+    box.innerHTML = sectionTitle(T("ពិនិត្យចម្លើយ", "Review answers")) +
+      (Q.missedIDs.length && Q.kind !== "daily" ? '<button class="btn secondary press" data-act="practise" style="margin-bottom:4px">' + T("ហាត់សំណួរដែលខុស (" + kh(Q.missedIDs.length) + ")", "Practise the ones I missed (" + Q.missedIDs.length + ")") + "</button>" : "") +
+      items.map((x) => {
+        const ok = x.picked === qAnswer(x.q), saved = stats.saved.includes(x.q.id);
+        return '<div class="card rev">' + icon(ok ? "checkCircle" : "xCircle") + '<div class="grow stack10" style="gap:6px"><p class="q" style="color:var(--label)">' + esc(qText(x.q)) + "</p>" +
+          (ok ? "" : '<p class="t-foot" style="color:var(--wrong)">' + T("ចម្លើយរបស់អ្នក៖ ", "Your answer: ") + esc(x.picked === null ? T("អស់ពេល", "Time’s up") : x.picked) + "</p>") +
+          '<p class="t-foot" style="color:var(--correct);font-weight:500">' + T("ចម្លើយ៖ ", "Answer: ") + esc(qAnswer(x.q)) + '</p><p class="t-cap1 sec">' + esc(qRef(x.q)) + "</p></div>" +
+          '<button class="markhit" style="margin:-10px -10px 0 0" data-mark="' + x.q.id + '"><span class="mark' + (saved ? " on" : "") + '">' + icon(saved ? "bookmark" : "bookmarkLine") + "</span></button></div>";
+      }).join("") +
+      (Q.wrongFirst.length > 5 && !Q.showAll ? '<button class="t-sub sb brandc" style="padding:8px;text-align:center" data-act="showall">' + T("មើលទាំងអស់ (" + kh(Q.wrongFirst.length) + ")", "Show all (" + Q.wrongFirst.length + ")") + "</button>" : "");
+    box.querySelectorAll(".rev > svg.i").forEach((s, k) => { s.style.color = items[k].picked === qAnswer(items[k].q) ? "var(--correct)" : "var(--wrong)"; });
   }
 
   // ---------- Me ----------
   function me() {
-    const seg = (key, values) => '<div class="seg">' + values.map(([v, label]) => '<button class="' + (S[key] === v ? "on" : "") + '" data-set="' + key + '" data-val="' + v + '">' + label + "</button>").join("") + "</div>";
-    page(
-      '<h1 class="title">' + T("ខ្ញុំ", "Me") + "</h1>" +
-      '<h2 class="section">' + T("ភាសា", "Language") + "</h2>" + seg("lang", [["km", "ខ្មែរ"], ["en", "English"]]) +
-      '<h2 class="section">' + T("ព្រះគម្ពីរ", "Bible") + "</h2>" +
-      seg("version", [["KHMER_OLD_1954", T("ខ្មែរ ១៩៥៤", "Khmer 1954")], ["WEB", "English WEB"]]) +
-      '<p class="small" style="margin:0 2px 8px">' + T("ទំហំអក្សរ", "Text size") + "</p>" + seg("size", [[17, "A"], [20, "A+"], [23, "A++"], [27, "A+++"]]) +
-      '<h2 class="section">' + T("សំណួរ", "Quiz") + "</h2>" +
-      '<p class="small" style="margin:0 2px 8px">' + T("ចំនួនសំណួរក្នុងមួយជុំ", "Questions in a round") + "</p>" + seg("roundLength", [[10, num(10)], [15, num(15)], [20, num(20)]]) +
-      '<p class="small" style="margin:0 2px 8px">' + T("ម៉ោងសម្រាប់មួយសំណួរ", "Time for each question") + "</p>" + seg("timer", [[0, T("គ្មាន", "Off")], [10, T(num(10) + " វិនាទី", "10 s")], [20, T(num(20) + " វិនាទី", "20 s")], [30, T(num(30) + " វិនាទី", "30 s")]]) +
-      '<h2 class="section">' + T("ដាក់លើអេក្រង់ដើម", "Add to Home Screen") + "</h2>" +
-      '<div class="note">' + T("នៅលើ iPhone: ចុចប៊ូតុង ចែករំលែក (ការ៉េមានព្រួញ) ក្នុង Safari រួចជ្រើស «បន្ថែមទៅអេក្រង់ដើម»។ Faith App នឹងបើកដូចកម្មវិធីមួយ។",
-        "On iPhone: tap the Share button (the square with an arrow) in Safari, then “Add to Home Screen”. Faith App then opens like an app.") + "</div>" +
-      '<h2 class="section">' + T("ប្រភព", "Sources") + "</h2>" +
-      '<div class="list">' +
-        '<div class="row"><span class="grow">' + T("ព្រះគម្ពីរខ្មែរបកប្រែចាស់ ១៩៥៤", "Khmer Old Version 1954") + '<br><span class="small">© 1954, 1962 Bible Society in Cambodia · ' + T("តាមរយៈសេវាព្រះគម្ពីររបស់ faithin.co", "through faithin.co’s Bible service") + "</span></span></div>" +
-        '<div class="row"><span class="grow">World English Bible<br><span class="small">' + T("សាធារណៈ", "Public domain") + "</span></span></div>" +
-        '<div class="row"><span class="grow">' + T("សំណួរ និងខគម្ពីរប្រចាំថ្ងៃ", "Quiz questions and verse of the day") + '<br><span class="small">Faith App</span></span></div>' +
-      "</div>" +
-      '<p class="small center" style="margin-top:16px">' + T("កំណែវេបសាយ · កម្មវិធី iPhone មានច្រើនទៀត ហើយនឹងមកលើវេបសាយបន្តិចម្ដងៗ។", "Web version · The iPhone app has more; it comes to the web step by step.") + "</p>",
-      "me");
+    const answered = stats.answered, acc = answered ? Math.round(stats.correct / answered * 100) : 0;
+    const segRow = (label, key, options) => '<div class="setrow"><span class="grow t-body">' + esc(label) + "</span>" + seg("set-" + key, S[key], options) + "</div>";
+    const cell = (iconName, value, label) => "<div>" + icon(iconName) + "<b>" + value + '</b><span class="t-cap2 sec">' + esc(label) + "</span></div>";
+    page('<div class="stack">' + header(T("ខ្ញុំ", "Me"), T("ប្រវត្តិរូប គ្រួសារ និងការកំណត់", "Profile, family and settings")) +
+      '<div class="acct"><div class="row" style="gap:14px;align-items:center"><button class="ava press" data-act="name" aria-label="' + T("ប្ដូររូបប្រវត្តិរូប", "Change profile picture") + '"><span class="ph2">' + avatarImg(80) + '</span><span class="cam">' + icon("camera") + "</span></button>" +
+        '<div class="grow" style="display:flex;flex-direction:column;gap:4px"><span class="t-cap1 sb" style="opacity:.75">' + greeting() + '</span><span class="t-title3 b one">' + esc(S.name.trim() || T("បញ្ចូលឈ្មោះរបស់អ្នក", "Add your name")) + "</span>" +
+        '<span class="row" style="gap:6px;flex-wrap:wrap"><span class="lvl">' + icon("star") + T("កម្រិត " + kh(1), "Level 1") + '</span><span class="t-cap1 sb" style="opacity:.85">' + T("សមិទ្ធផល " + kh(0) + " នៃ " + kh(26), "0 of 26" + NB + "badges") + "</span></span>" +
+        '<span class="wbar"><i style="width:' + Math.min(100, stats.answered) + '%"></i></span><span><button class="editp press" data-act="name">' + icon("pencil") + T("កែប្រវត្តិរូប", "Edit profile") + "</button></span></div></div>" +
+        '<div class="stats3"><div><b>' + icon("flame") + kh(quizStreak()) + "</b><span>" + T("ថ្ងៃលេងជាប់គ្នា", "Quiz streak") + "</span></div><i></i><div><b>" + icon("checkCircle") + khCount(stats.correct) + "</b><span>" + T("ចម្លើយត្រូវ", "Correct") +
+        "</span></div><i></i><div><b>" + icon("bookOpen") + kh(stats.readChapters.length) + "</b><span>" + T("ជំពូកបានអាន", "Chapters read") + "</span></div></div></div>" +
+      '<div class="group" style="--div:72px">' + entryRow("#/iphone/family", "house", "var(--brand-color)", T("គ្រួសារយើង", "Our family"), T("មែកធាងគ្រួសារ និងដំណើរជីវិតយើង", "Family tree and our life journey")) +
+        entryRow("#/iphone/finance", "pie", "var(--brand-solid)", T("ហិរញ្ញវត្ថុគ្រួសារ", "Family finance"), T("គណនី ថវិកា និងគោលដៅ", "Accounts, budgets and goals")) +
+        entryRow("#/iphone/notepad", "note", "var(--navy)", T("សៀវភៅកត់ត្រា", "Notepad"), T("គំនិត សេចក្ដីអធិស្ឋាន បញ្ជី និងគំរូ", "Thoughts, prayers, lists and templates")) + "</div>" +
+      '<div class="stack12">' + sectionTitle(T("សកម្មភាពរបស់ខ្ញុំ", "My activity")) + '<div class="card"><div class="statgrid">' +
+        cell("qCircle", khCount(answered), T("សំណួរបានឆ្លើយ", "Answered")) + cell("target", kh(acc) + "%", T("ភាពត្រឹមត្រូវ", "Accuracy")) + cell("flame", kh(stats.bestStreak), T("ថ្ងៃជាប់គ្នាល្អបំផុត", "Best streak")) +
+        '</div><div class="statgrid" style="border-top:1px solid var(--separator)">' + cell("seal", khCount(stats.mastered.length), T("សំណួរដែលចេះ", "Questions known")) + cell("stack", khCount(stats.quizzes), T("ការប្រកួតបានលេង", "Quizzes played")) +
+        cell("bookOpen", kh(bibleStreak()), T("ថ្ងៃអានជាប់គ្នា", "Reading streak")) + "</div></div></div>" +
+      '<div class="stack12">' + sectionTitle(T("ការកំណត់", "Settings")) + '<div class="group" style="--div:16px">' +
+        segRow(T("ភាសា", "Language"), "lang", [["km", "ខ្មែរ"], ["en", "English"]]) +
+        segRow(T("សំណួរក្នុងមួយជុំ", "Questions in a round"), "roundLength", [[10, kh(10)], [15, kh(15)], [20, kh(20)]]) +
+        segRow(T("ពេលវេលាសម្រាប់សំណួរ", "Time per question"), "timer", [[0, T("បិទ", "Off")], [10, kh(10)], [20, kh(20)], [30, kh(30)]]) +
+        segRow(T("គោលដៅប្រចាំថ្ងៃ", "Daily goal"), "dailyGoal", [[5, kh(5)], [10, kh(10)], [20, kh(20)]]) +
+        segRow(T("ទំហំអក្សរព្រះគម្ពីរ", "Bible text size"), "size", [[17, "A"], [20, "A+"], [23, "A++"]]) + "</div>" +
+        '<div class="card note">' + T("នៅលើ iPhone៖ បើក faithin.co/faith-app ក្នុង Safari ចុចប៊ូតុងចែករំលែក រួចជ្រើស «បន្ថែមទៅអេក្រង់ដើម»។", "On iPhone: open faithin.co/faith-app in Safari, tap Share, then “Add to Home Screen”.") + "</div>" +
+        '<div class="card note">' + T("ប្រភព៖ ព្រះគម្ពីរខ្មែរ ១៩៥៤ © 1954, 1962 Bible Society in Cambodia (តាមរយៈសេវាព្រះគម្ពីររបស់ faithin.co)។ Berean Standard Bible — សាធារណៈ។", "Sources: Khmer Old Version 1954 © 1954, 1962 Bible Society in Cambodia (through faithin.co’s Bible service). Berean Standard Bible, public domain.") + "</div>" +
+      "</div></div>", "me");
+  }
+  function iphoneOnly(what) {
+    const m = { family: ["house", T("គ្រួសារយើង", "Our family")], finance: ["pie", T("ហិរញ្ញវត្ថុគ្រួសារ", "Family finance")], notepad: ["note", T("សៀវភៅកត់ត្រា", "Notepad")], games: ["gamepad", T("ហ្គេមព្រះគម្ពីរ", "Bible games")],
+      stories: ["bookPages", T("រឿងព្រះគម្ពីរ", "Bible stories")], words: ["globe", T("ពាក្យក្នុងព្រះគម្ពីរ", "Bible words")], team: ["people", T("លេងជាក្រុម", "Team play")], search: ["search", T("ស្វែងរក", "Search")], goal: ["target", T("គោលដៅប្រចាំថ្ងៃ", "Daily goal")] }[what] || ["info", ""];
+    page('<div class="stack">' + header(m[1], "Faith App", '<button class="hbtn press" data-act="back" aria-label="' + T("ថយក្រោយ", "Back") + '">' + icon("chevLeft") + "</button>") +
+      soon(m[0], "var(--brand-color)", T("ឆាប់ៗនេះនៅលើវេប", "Coming to the web soon"), T("ផ្នែកនេះមាននៅក្នុងកម្មវិធី iPhone ហើយនឹងមកលើវេបសាយបន្តិចម្ដងៗ។", "This part is in the iPhone app and comes to the website step by step.")) + "</div>", null);
   }
 
   // ---------- Taps ----------
   document.addEventListener("click", (e) => {
-    const go = e.target.closest("[data-go]");
-    if (go) { location.hash = go.dataset.go; return; }
-    const set = e.target.closest("[data-set]");
-    if (set) {
-      const key = set.dataset.set, raw = set.dataset.val;
-      S[key] = /^\d+$/.test(raw) ? Number(raw) : raw;
-      store.set(key, S[key]);
-      if (key === "lang") { document.documentElement.lang = S.lang; VERSIONS.KHMER_OLD_1954.name = T("ព្រះគម្ពីរខ្មែរបកប្រែចាស់ ១៩៥៤", "Khmer Old Version 1954"); }
-      route();
-      return;
+    const sg = e.target.closest("[data-seg]");
+    if (sg) {
+      const name = sg.dataset.seg, raw = sg.dataset.val, val = /^\d+$/.test(raw) ? Number(raw) : raw;
+      if (name === "bible") { location.hash = "#/bible/" + val; return; }
+      if (name === "learn") { location.hash = "#/learn/" + val; return; }
+      if (name === "pick") { location.hash = "#/bible/pick/" + val; return; }
+      if (name.startsWith("set-")) {
+        const key = name.slice(4); S[key] = val; store.set(key, val);
+        if (key === "lang") document.documentElement.lang = S.lang;
+        keepScroll = true; route(); return;
+      }
     }
     const ans = e.target.closest("[data-answer]");
-    if (ans && !ans.disabled) { answer(Number(ans.dataset.answer)); return; }
+    if (ans && !ans.disabled && Q) { const it = Q.items[Q.i]; answer(it.choices[Number(ans.dataset.answer)]); return; }
+    const mk = e.target.closest("[data-mark]");
+    if (mk) { toggleSaved(Number(mk.dataset.mark)); drawReview(); return; }
+    const say = e.target.closest("[data-say]");
+    if (say && WORD && "speechSynthesis" in window) { const u = new SpeechSynthesisUtterance(say.dataset.say === "ko" ? WORD.ko : WORD.en); u.lang = say.dataset.say === "ko" ? "ko-KR" : "en-US"; speechSynthesis.cancel(); speechSynthesis.speak(u); return; }
     const act = e.target.closest("[data-act]");
     if (!act) return;
     const a = act.dataset.act;
+    if (a === "votd") { act.classList.toggle("open"); return; }
+    if (a === "sharev") { e.stopPropagation(); const card = act.closest(".votd"); const text = card.querySelector(".txt").textContent + " — " + card.querySelector(".ref").textContent; if (navigator.share) navigator.share({ text }).catch(() => {}); return; }
     if (a === "next") next();
-    else if (a === "again") startQuiz(Q.kind, Q.code);
-    else if (a === "missed") practiseMissed();
-    else if (a === "quit") { stopTimer(); Q = null; }
-    else if (a === "half" && Q && !Q.used.half) {
-      Q.used.half = true;
-      const it = Q.items[Q.i];
-      it.hidden = shuffle(it.options.map((o, k) => (o.right ? -1 : k)).filter((k) => k >= 0), Math.random).slice(0, 2);
-      showQuestion(true);
-    } else if (a === "time" && Q && !Q.used.time) {
-      Q.used.time = true; Q.left += 10; Q.total = Math.max(Q.total, Q.left); act.disabled = true; act.style.opacity = ".4";
-    } else if (a === "pick") location.hash = "#/pick/" + (BOOKS.indexOf(bookOf(store.get("pos", { b: "JHN" }).b)) >= 39 ? "nt" : "ot");
-    else if (a === "version") { S.version = S.version === "WEB" ? "KHMER_OLD_1954" : "WEB"; store.set("version", S.version); route(); }
-    else if (a === "size") { const sizes = [17, 20, 23, 27]; S.size = sizes[(sizes.indexOf(S.size) + 1) % sizes.length]; store.set("size", S.size); const r = document.getElementById("reader"); if (r) r.style.setProperty("--reader-size", S.size + "px"); }
+    else if (a === "again") startQuiz(Q.kind, Q.arg);
+    else if (a === "practise") startQuiz("review", Q.missedIDs);
+    else if (a === "showall") { Q.showAll = true; drawReview(); }
+    else if (a === "quit") { if (confirm(T("ចាកចេញពីជុំនេះ?\nពិន្ទុនៃជុំនេះនឹងមិនត្រូវបានរក្សាទុកទេ។", "Quit this round?\nYour score for this round won’t be saved."))) { stopTimer(); Q = null; history.length > 1 ? history.back() : (location.hash = "#/learn/0"); } }
+    else if (a === "save") { toggleSaved(Q.items[Q.i].q.id); const s = stats.saved.includes(Q.items[Q.i].q.id); act.querySelector(".mark").classList.toggle("on", s); act.querySelector(".mark").innerHTML = icon(s ? "bookmark" : "bookmarkLine"); }
+    else if (a === "fifty" && Q && !Q.fifty) { Q.fifty = true; const it = Q.items[Q.i]; it.removed = shuffle(it.choices.filter((c) => c !== qAnswer(it.q))).slice(0, 2); showQuestion(true); }
+    else if (a === "time" && Q && !Q.time) { Q.time = true; Q.left += 10; Q.limit = Math.max(Q.limit, Q.left); act.disabled = true; act.innerHTML = icon("check") + T("+១០" + NB + "វិនាទី", "+10 sec"); }
+    else if (a === "snip") act.classList.toggle("open");
+    else if (a === "share") { const text = T("សំណួរព្រះគម្ពីរ " + kh(Q.score) + "/" + kh(Q.items.length), "Bible Quiz " + Q.score + "/" + Q.items.length) + " · Faith App · faithin.co/faith-app"; if (navigator.share) navigator.share({ text }).catch(() => {}); else if (navigator.clipboard) navigator.clipboard.writeText(text); }
+    else if (a === "saveword" && WORD) { const list = store.get("words", []); if (!list.includes(WORD.en)) { list.push(WORD.en); store.set("words", list); } act.classList.add("saved"); act.innerHTML = icon("check") + T("បានរក្សាទុក", "Saved"); }
+    else if (a === "version") { const order = ["khov+bsb", "khov", "bsb"]; S.version = order[(order.indexOf(S.version) + 1) % order.length]; store.set("version", S.version); keepScroll = true; route(); }
+    else if (a === "size") { const sizes = [17, 20, 23, 27]; S.size = sizes[(sizes.indexOf(S.size) + 1) % sizes.length]; store.set("size", S.size); const r = document.getElementById("reader"); if (r) r.style.setProperty("--rs", S.size + "px"); }
+    else if (a === "listen") alert(T("ការស្ដាប់ព្រះគម្ពីរ មាននៅក្នុងកម្មវិធី iPhone។", "Listening is in the iPhone app."));
+    else if (a === "name") { const n = prompt(T("ឈ្មោះរបស់អ្នក", "Your name"), S.name || ""); if (n !== null) { S.name = n.trim().slice(0, 40); store.set("name", S.name); keepScroll = true; route(); } }
+    else if (a === "back") history.back();
     else if (a === "retry") route();
   });
+  function toggleSaved(id) { stats.saved = stats.saved.includes(id) ? stats.saved.filter((x) => x !== id) : stats.saved.concat(id); saveStats(); }
 
-  // ---------- Pages by address (#/home, #/bible/JHN/3, #/quiz/quick …) ----------
+  // ---------- Pages by address ----------
   async function route() {
-    const parts = (location.hash || "#/home").replace(/^#\/?/, "").split("/");
-    if (parts[0] !== "quiz") stopTimer();
+    const p = (location.hash || "#/home").replace(/^#\/?/, "").split("/");
+    if (p[0] !== "quiz") stopTimer();
     try {
       if (!BOOKS.length) BOOKS = await data("books");
-      switch (parts[0]) {
-        case "bible": return bible(parts[1], parts[2]);
-        case "pick": return picker(parts[1], parts[2]);
-        case "learn": return learn();
-        case "books": return booksForQuiz(parts[1]);
-        case "quiz": return startQuiz(parts[1] || "quick", parts[2]);
+      switch (p[0]) {
+        case "bible":
+          if (p[1] === "read") return reader(p[2], p[3]);
+          if (p[1] === "pick") return picker(p[2], p[3]);
+          return bible(p[1]);
+        case "community": return community();
+        case "learn":
+          if (p[1] === "books") return quizBooks(p[2]);
+          if (p[1] === "stories" || p[1] === "games" || p[1] === "words") return iphoneOnly(p[1]);
+          return learn(p[1]);
+        case "quiz": return startQuiz(p[1] || "quick", p[2]);
         case "me": return me();
+        case "versepic": return versePicDetail();
+        case "iphone": return iphoneOnly(p[1]);
+        case "team": case "search": case "goal": return iphoneOnly(p[0]);
         default: return home();
       }
     } catch (e) {
-      page('<div class="loading">' + T("មិនអាចបើកបានទេ។ សូមពិនិត្យអ៊ីនធឺណិត។", "Could not open. Please check the internet.") + '<br><br><button class="pill" data-act="retry">' + T("ព្យាយាមម្ដងទៀត", "Try again") + "</button></div>", "home");
+      console.error(e);
+      page('<p class="loading">' + T("មិនអាចបើកបានទេ។ សូមពិនិត្យអ៊ីនធឺណិត។", "Could not open. Please check the internet.") + '<br><br><button class="btn secondary" style="width:auto;display:inline-flex;padding:10px 18px" data-act="retry">' + T("ព្យាយាមម្ដងទៀត", "Try again") + "</button></p>", "home");
     }
   }
   document.documentElement.lang = S.lang;

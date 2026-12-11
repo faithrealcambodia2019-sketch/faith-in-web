@@ -33,6 +33,8 @@ export interface BibleChapterResult {
   items: BibleVerse[];
   source: string;
   totalVerses: number;
+  /** Psalm title or chapter heading line, when the Khmer data has one. */
+  title?: string;
 }
 
 export interface ParallelChapterResult {
@@ -795,7 +797,8 @@ export async function getBibleChapter(
           versionName: canonicalVersionName,
           items,
           source: "khmer-1954-canonical",
-          totalVerses: items.length
+          totalVerses: items.length,
+          title: chData.title || ""
         };
       }
     }
