@@ -8,7 +8,7 @@ export function SiteFooter() {
       <div className="fi-shell py-14">
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_repeat(4,1fr)]">
           <div className="sm:col-span-2 lg:col-span-1">
-            <Link href="/" aria-label={`${site.name} home`}>
+            <Link href="/home" aria-label={`${site.name} home`}>
               <BrandWordmark textClassName="text-xl" />
             </Link>
             <p className="mt-4 max-w-xs text-sm leading-relaxed text-charcoal-600">

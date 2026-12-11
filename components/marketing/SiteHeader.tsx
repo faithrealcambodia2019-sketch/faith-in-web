@@ -24,7 +24,7 @@ export function SiteHeader() {
     <>
       <header className="sticky top-0 z-50 border-b border-charcoal-200 bg-white">
         <div className="fi-shell flex h-16 items-center justify-between gap-6">
-          <Link href="/" className="shrink-0" aria-label={`${site.name} home`}>
+          <Link href="/home" className="shrink-0" aria-label={`${site.name} home`}>
             <BrandWordmark textClassName="text-[1.35rem]" iconClassName="w-[1.05em] h-[1.05em]" />
           </Link>
 

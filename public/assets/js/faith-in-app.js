@@ -952,7 +952,7 @@ function renderUnifiedAuthCard() {
                     <div class="cv-auth-dream__pill"><svg viewBox="0 0 24 24"><path d="M12 2l1.7 5.2L19 9l-5.3 1.8L12 16l-1.7-5.2L5 9l5.3-1.8L12 2z" fill="currentColor"/></svg><span>16:45</span></div>
                 </div>
                 <p class="cv-auth-dream__copyright">
-                    <a href="/">Home</a> · <a href="/about">About</a> · <a href="/bible-study">Bible Study</a> · <a href="/for-churches">For Churches</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="/contact">Contact</a>
+                    <a href="/home">Home</a> · <a href="/about">About</a> · <a href="/bible-study">Bible Study</a> · <a href="/for-churches">For Churches</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="/contact">Contact</a>
                     <br />© ${new Date().getFullYear()} Faith In Inc.
                 </p>
             </section>
@@ -4883,7 +4883,7 @@ const previewUser = { ...(state.currentUser || {}), name: state.profileName || (
             </div>
         ` : '';
         const loggedOutAction = !state.isLoggedIn ? `
-            <a href="/" class="cv-auth-back-link" aria-label="Back to Faith In website">
+            <a href="/home" class="cv-auth-back-link" aria-label="Back to Faith In website">
                 <i data-lucide="arrow-left" aria-hidden="true"></i>
                 <span>Back to website</span>
             </a>

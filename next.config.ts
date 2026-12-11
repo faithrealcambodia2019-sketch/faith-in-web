@@ -71,7 +71,8 @@ const nextConfig: NextConfig = {
       // Runs before filesystem routes, so the apex domain serves the new
       // Faith In interface while keeping the canonical faithin.co URL visible.
       beforeFiles: [
-        { source: "/", destination: "/faithin-app/index.html" },
+        // faithin.co opens the Faith App; the Faith In home stays at /home.
+        { source: "/", destination: "/faith-app/index.html" },
         { source: "/home", destination: "/faithin-app/index.html" },
         { source: "/bible", destination: "/faithin-app/bible.html" },
         { source: "/bible-study", destination: "/faithin-app/bible.html" },
