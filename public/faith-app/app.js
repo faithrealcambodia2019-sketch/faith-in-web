@@ -2633,7 +2633,7 @@
     page('<div class="stack12">' + header(T("សហគមន៍", "Community"), T("ផុស ការអធិស្ឋាន និងព្រះវិហារ", "Posts, prayer and churches")) +
       '<a class="card ccompose press" href="#/post/new">' + '<span id="cme"></span><span class="grow t-sub sec">' + T("តើមានអ្វីថ្មីក្នុងជីវិត ឬក្រុមជំនុំរបស់អ្នក?", "What’s new in your life or church?") + '</span><span class="tile" style="width:36px;height:36px;border-radius:10px;background:var(--correct)">' + icon("camera") + "</span></a>" +
       '<div id="feed" class="stack12">' + (FEED.length ? "" : '<div class="card fempty"><p class="t-sub sec">' + T("កំពុងផ្ទុក…", "Loading…") + "</p></div>") + "</div>" +
-      '<div class="group" style="--div:72px">' + entryRow("#/chats", "qBubble", "var(--brand-color)", T("ការជជែក", "Chats"), T("សារឯកជនជាមួយសមាជិក", "Private messages with members")) + entryRow("#/churches", "map", "var(--brand-solid)", T("រកព្រះវិហារ", "Find a church"), T("ព្រះវិហារនៅទូទាំងកម្ពុជា នៅលើផែនទី", "Churches across Cambodia on the map")) + "</div></div>", "community");
+      '<div class="group" style="--div:72px">' + entryRow("#/chats", "qBubble", "var(--brand-color)", T("ការជជែក", "Chats"), T("សារឯកជនជាមួយសមាជិក", "Private messages with members")) + entryRow("#/cgroups", "people", "var(--teal)", T("ក្រុមព្រះវិហារ", "Church groups"), T("ក្រុមកោសិកា ក្រុមយុវជន និងក្រុមសិក្សាព្រះគម្ពីរ", "Cell, youth and Bible study groups")) + entryRow("#/churches", "map", "var(--brand-solid)", T("រកព្រះវិហារ", "Find a church"), T("ព្រះវិហារនៅទូទាំងកម្ពុជា នៅលើផែនទី", "Churches across Cambodia on the map")) + "</div></div>", "community");
     const draw = () => { const f = document.getElementById("feed"); if (f) f.innerHTML = FEED.length ? FEED.map((p) => postCard(p)).join("") + '<button class="btn secondary press" data-c="more">' + T("មើលបន្ថែម", "See more") + "</button>" : '<div class="card fempty"><p class="t-sub sec">' + T("មិនទាន់មានផុសនៅឡើយទេ", "No posts yet") + "</p></div>"; const me = document.getElementById("cme"); if (me) me.innerHTML = cavatar(myUid(), MY_NAME || "", 40); };
     if (FEED.length) draw();
     try { const r = await fsReq(":runQuery", "POST", { structuredQuery: { from: [{ collectionId: "posts" }], orderBy: [{ field: { fieldPath: "created" }, direction: "DESCENDING" }], limit: 20 } });
@@ -2987,6 +2987,56 @@
   });
   document.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey && e.target.matches("[data-chat-text]")) { e.preventDefault(); const b = document.querySelector("[data-chat-send]"); if (b) b.click(); } });
 
+  // ---------- Church groups (CommunityGroups.swift: communities with channels, same Firestore as the iPhone app) ----------
+  let CG_MINE = {};
+  async function cgroupsPage() {
+    page('<div class="stack12">' + finBack("#/community", T("ក្រុមព្រះវិហារ", "Church groups")) + '<div id="cgs"><div class="card fempty"><p class="t-sub sec">' + T("កំពុងផ្ទុក…", "Loading…") + "</p></div></div></div>", null);
+    const me = myUid(); let list = [];
+    try { const r = await fsReq(":runQuery", "POST", { structuredQuery: { from: [{ collectionId: "communities" }], where: { fieldFilter: { field: { fieldPath: "visibility" }, op: "IN", value: { arrayValue: { values: [{ stringValue: "public" }, { stringValue: "private" }] } } } }, limit: 100 } });
+      list = r.filter((x) => x.document).map((x) => fdoc(x.document));
+      if (list.length) { const m = await fsReq(":batchGet", "POST", { documents: list.map((g) => FS_BASE + "/communities/" + g.id + "/members/" + me) }); m.forEach((x) => { if (x.found) { const cid = x.found.name.split("/communities/")[1].split("/")[0]; CG_MINE[cid] = fdoc(x.found); } }); }
+    } catch (e) { const b = document.getElementById("cgs"); if (b) b.innerHTML = '<div class="card fempty"><p class="t-sub b">' + T("មិនអាចផ្ទុកក្រុមបានទេ", "Couldn’t load groups") + '</p><p class="t-cap1 sec">' + T("សូមពិនិត្យអ៊ីនធឺណិត ហើយសាកម្ដងទៀត។", "Check your internet connection and try again.") + "</p></div>"; return; }
+    const row = (g) => { const m = CG_MINE[g.id]; return '<a class="entry press" href="#/cgroup/' + g.id + '">' + (g.photo ? '<img class="cav" style="width:48px;height:48px;border-radius:14px" src="data:image/jpeg;base64,' + g.photo + '" alt="">' : '<span class="cav" style="width:48px;height:48px;border-radius:14px">' + icon("people") + "</span>") + '<span class="grow" style="min-width:0"><span class="tt" style="display:block">' + esc(g.name) + '</span><span class="ss ell">' + T("សមាជិក " + kh(g.members || 0), (g.members || 0) + " members") + (g.visibility === "private" ? NB + "· " + T("ឯកជន", "Private") : "") + (m && m.status === "pending" ? NB + "· " + T("កំពុងរង់ចាំ", "Requested") : "") + "</span></span>" + icon("chev", "chev") + "</a>"; };
+    const mine = list.filter((g) => CG_MINE[g.id] && CG_MINE[g.id].status === "member"), others = list.filter((g) => !(CG_MINE[g.id] && CG_MINE[g.id].status === "member"));
+    const b = document.getElementById("cgs"); if (!b) return;
+    b.innerHTML = '<div class="stack12">' + (mine.length ? sectionTitle(T("ក្រុមរបស់ខ្ញុំ", "Your groups")) + '<div class="group" style="--div:72px">' + mine.map(row).join("") + "</div>" : "") + sectionTitle(T("ក្រុមដែលអ្នកអាចចូលរួម", "Groups you can join")) + (others.length ? '<div class="group" style="--div:72px">' + others.map(row).join("") + "</div>" : '<p class="t-sub sec">' + T("មិនទាន់មានក្រុមនៅឡើយទេ", "No groups yet") + "</p>") +
+      '<p class="t-cap1 sec">' + T("បង្កើតក្រុមថ្មី ឬចូលដោយលេខកូដ នៅក្នុងកម្មវិធី iPhone។", "To start a new group or join with a code, use the iPhone app.") + "</p></div>";
+  }
+  async function cgroupPage(cid, chid) {
+    page('<div class="stack12">' + finBack(chid ? "#/cgroup/" + cid : "#/cgroups", T("ក្រុម", "Group")) + '<div id="cg"><div class="card fempty"><p class="t-sub sec">' + T("កំពុងផ្ទុក…", "Loading…") + "</p></div></div></div>", null, true);
+    const me = myUid(), box = () => document.getElementById("cg");
+    let g, chans = [], m = null;
+    try { g = fdoc(await fsReq("/communities/" + cid)); } catch (e) { if (box()) box().innerHTML = '<div class="card fempty"><p class="t-sub b">' + T("មិនអាចបើកក្រុមនេះបានទេ", "Couldn’t open this group") + "</p></div>"; return; }
+    try { m = fdoc(await fsReq("/communities/" + cid + "/members/" + me)); } catch (e) { m = null; }
+    CG_MINE[cid] = m; const member = m && m.status === "member";
+    try { const r = await fsReq("/communities/" + cid + ":runQuery", "POST", { structuredQuery: { from: [{ collectionId: "channels" }], limit: 30 } }); chans = r.filter((x) => x.document).map((x) => fdoc(x.document)); } catch (e) {}
+    const ch = chans.find((c) => c.id === chid) || (chid ? null : null);
+    let head = '<div class="card shcard"><div class="row" style="gap:12px">' + (g.photo ? '<img class="cav" style="width:56px;height:56px;border-radius:16px" src="data:image/jpeg;base64,' + g.photo + '" alt="">' : '<span class="cav" style="width:56px;height:56px;border-radius:16px">' + icon("people") + "</span>") + '<span class="grow"><span class="t-title3 b" style="display:block">' + esc(g.name) + '</span><span class="t-cap1 sec">' + T("សមាជិក " + kh(g.members || 0), (g.members || 0) + " members") + (g.visibility === "private" ? NB + "· " + T("ឯកជន", "Private") : "") + "</span></span></div>" +
+      (g.about ? '<p class="t-sub" style="white-space:pre-wrap">' + esc(g.about) + "</p>" : "") +
+      (member ? '<button class="pill grey press" style="min-height:36px;font-size:14px;align-self:flex-start" data-cg="leave" data-id="' + cid + '">' + T("ចាកចេញពីក្រុម", "Leave group") + "</button>" : m && m.status === "pending" ? '<p class="t-cap1 b sec">' + T("បានស្នើសុំចូលរួម។ សូមរង់ចាំអ្នកដឹកនាំក្រុម។", "Request sent. Please wait for a group leader.") + "</p>" :
+        (g.rules ? '<details><summary class="t-sub b">' + T("វិន័យក្រុម", "Group rules") + '</summary><p class="t-sub" style="white-space:pre-wrap">' + esc(g.rules) + "</p></details>" : "") + '<button class="btn primary press" data-cg="join" data-id="' + cid + '" data-vis="' + g.visibility + '">' + (g.rules ? T("ខ្ញុំយល់ព្រម ហើយចូលរួម", "I agree and join") : T("ចូលរួម", "Join")) + "</button>") + "</div>";
+    if (!chid) { if (box()) box().innerHTML = '<div class="stack12">' + head + sectionTitle(T("បណ្ដាញ", "Channels")) + (chans.length && (member || g.visibility === "public") ? '<div class="group" style="--div:72px">' + chans.map((c) => entryRow("#/cgroup/" + cid + "/" + c.id, "qBubble", "var(--brand-color)", "# " + c.name, c.posting === "leaders" ? T("តែអ្នកដឹកនាំផុសបាន", "Only leaders post") : T("អ្នកទាំងអស់អាចផុស", "Everyone can post"))).join("") + "</div>" : '<p class="t-sub sec">' + T("ចូលរួមក្រុម ដើម្បីមើលការផុស។", "Join the group to see its posts.") + "</p>") + "</div>"; return; }
+    let posts = []; try { const r = await fsReq("/communities/" + cid + "/channels/" + chid + ":runQuery", "POST", { structuredQuery: { from: [{ collectionId: "posts" }], orderBy: [{ field: { fieldPath: "created" }, direction: "DESCENDING" }], limit: 30 } }); posts = r.filter((x) => x.document).map((x) => fdoc(x.document)); await loadProfiles(posts.map((p) => p.author)); } catch (e) {}
+    const pinned = posts.filter((p) => p.pinned), rest = posts.filter((p) => !p.pinned);
+    const card = (p) => { const photos = [p.photo].concat(p.morePhotos || []).filter(Boolean); return '<article class="card cpost"><div class="row" style="gap:10px"><a href="#/person/' + p.author + '">' + cavatar(p.author, p.name) + '</a><span class="grow" style="min-width:0"><a class="t-sub b ell" style="color:inherit" href="#/person/' + p.author + '">' + esc((PROFILES[p.author] || {}).name || p.name || "") + '</a><span class="t-cap1 sec">' + (p.created ? ago(p.created) : "") + (p.edited ? T(NB + "· បានកែ", NB + "· edited") : "") + "</span></span>" + (p.pinned ? '<span class="ckind" style="color:var(--brand-color)">' + icon("bookmark") + T("ខ្ទាស់", "Pinned") + "</span>" : "") + "</div>" + (p.text ? '<p class="ctext">' + esc(p.text) + "</p>" : "") + (photos.length ? '<div class="cphotos n' + Math.min(photos.length, 4) + '">' + photos.slice(0, 4).map((b) => '<img src="data:image/jpeg;base64,' + b + '" alt="" loading="lazy">').join("") + "</div>" : "") + '<span class="t-cap1 sec">' + (p.likes ? rbadge("amen", 16) + " " + kh(p.likes) + NB + NB : "") + (p.comments ? T("មតិ " + kh(p.comments), p.comments + " comments") : "") + "</span></article>"; };
+    if (box()) box().innerHTML = '<div class="stack12">' + head + sectionTitle("# " + esc(ch ? ch.name : "")) +
+      (member && ch && (ch.posting !== "leaders" || ["owner", "admin", "mod"].includes(m.role)) ? '<div class="card shcard"><textarea class="fadd" rows="3" maxlength="3000" data-cg-text placeholder="' + T("សរសេរអ្វីមួយទៅក្រុម…", "Write something to the group…") + '"></textarea><button class="pill fsave press" style="min-height:40px;align-self:flex-end" data-cg="post" data-id="' + cid + '" data-ch="' + chid + '">' + T("ផុស", "Post") + "</button></div>" : "") +
+      (posts.length ? pinned.concat(rest).map(card).join("") : '<p class="t-sub sec">' + T("មិនទាន់មានផុសនៅឡើយទេ", "No posts yet") + "</p>") + "</div>";
+  }
+  document.addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-cg]"); if (!b) return;
+    const a = b.dataset.cg, cid = b.dataset.id, me = myUid(), doc = FS_BASE + "/communities/" + cid + "/members/" + me; b.disabled = true;
+    try {
+      if (a === "join") { const pub = b.dataset.vis === "public", fields = { role: { stringValue: "member" }, status: { stringValue: pub ? "member" : "pending" }, name: { stringValue: (await myName()).slice(0, 60) }, joined: { timestampValue: new Date().toISOString() } };
+        const writes = [{ update: { name: doc, fields }, currentDocument: { exists: false } }]; if (pub) writes.push({ transform: { document: FS_BASE + "/communities/" + cid, fieldTransforms: [{ fieldPath: "members", increment: { integerValue: "1" } }] } });
+        await fsReq(":commit", "POST", { writes }); cgroupPage(cid); }
+      if (a === "leave" && confirm(T("ចាកចេញពីក្រុមនេះ?", "Leave this group?"))) { await fsReq(":commit", "POST", { writes: [{ delete: doc }, { transform: { document: FS_BASE + "/communities/" + cid, fieldTransforms: [{ fieldPath: "members", increment: { integerValue: "-1" } }] } }] }); location.hash = "#/cgroups"; }
+      if (a === "post") { const ta = document.querySelector("[data-cg-text]"), t = ta.value.trim(); if (!t) { b.disabled = false; return; }
+        await fsReq(":commit", "POST", { writes: [{ update: { name: FS_BASE + "/communities/" + cid + "/channels/" + b.dataset.ch + "/posts/" + newId(), fields: { author: { stringValue: me }, name: { stringValue: (await myName()).slice(0, 60) }, text: { stringValue: t }, likes: { integerValue: "0" }, comments: { integerValue: "0" } } }, updateTransforms: [{ fieldPath: "created", setToServerValue: "REQUEST_TIME" }], currentDocument: { exists: false } }] }); cgroupPage(cid, b.dataset.ch); }
+    } catch (err) { alert(T("មិនបានសម្រេច", "Something went wrong")); }
+    b.disabled = false;
+  });
+
   // ---------- Me ----------
   function me() {
     const answered = stats.answered, acc = answered ? Math.round(stats.correct / answered * 100) : 0;
@@ -3074,7 +3124,7 @@
   // ---------- Pages by address ----------
   const TITLES = () => ({ home: T("ទំព័រដើម", "Home"), bible: T("ព្រះគម្ពីរ", "Bible"), stories: T("រឿងព្រះគម្ពីរ", "Bible stories"), story: T("រឿងព្រះគម្ពីរ", "Bible stories"), community: T("សហគមន៍", "Community"), post: T("សហគមន៍", "Community"), learn: T("សិក្សា", "Learn"), me: T("ខ្ញុំ", "Me"),
     quiz: T("សំណួរ", "Quiz"), plan: T("ផែនការអាន", "Reading plans"), games: T("ហ្គេមព្រះគម្ពីរ", "Bible games"), journey: T("ហ្គេមព្រះគម្ពីរ", "Bible games"), words: T("ពាក្យក្នុងព្រះគម្ពីរ", "Bible words"), word: T("ពាក្យក្នុងព្រះគម្ពីរ", "Bible words"), search: T("ស្វែងរក", "Search"), goal: T("គោលដៅប្រចាំថ្ងៃ", "Daily goal"),
-    notepad: T("សៀវភៅកត់ត្រា", "Notepad"), churches: T("រកព្រះវិហារ", "Find a church"), sermons: T("ជំនួយការអធិប្បាយ", "Sermon Helper"), fin: T("ហិរញ្ញវត្ថុគ្រួសារ", "Family finance"), family: T("គ្រួសារយើង", "Our family"), audio: T("សេចក្ដីអធិប្បាយជាសំឡេង", "Audio sermons"), pdfs: T("សេចក្ដីអធិប្បាយ PDF", "Sermon PDFs"), maths: T("គណិតវិទ្យា ថ្នាក់ទី ១", "Maths Grade 1") });
+    notepad: T("សៀវភៅកត់ត្រា", "Notepad"), churches: T("រកព្រះវិហារ", "Find a church"), sermons: T("ជំនួយការអធិប្បាយ", "Sermon Helper"), fin: T("ហិរញ្ញវត្ថុគ្រួសារ", "Family finance"), family: T("គ្រួសារយើង", "Our family"), audio: T("សេចក្ដីអធិប្បាយជាសំឡេង", "Audio sermons"), pdfs: T("សេចក្ដីអធិប្បាយ PDF", "Sermon PDFs"), maths: T("គណិតវិទ្យា ថ្នាក់ទី ១", "Maths Grade 1"), chats: T("ការជជែក", "Chats"), chat: T("ការជជែក", "Chats"), group: T("ការជជែក", "Chats"), cgroups: T("ក្រុមព្រះវិហារ", "Church groups"), cgroup: T("ក្រុមព្រះវិហារ", "Church groups"), person: T("ប្រវត្តិរូប", "Profile"), runner: T("រត់ប្រណាំងជំនឿ", "Faith Run"), block: T("កោះប្លុក", "Block Island") });
   function setTitle() { const k = (location.hash || "#/home").replace(/^#\/?/, "").split("/")[0] || "home", t = TITLES()[k]; document.title = signedIn() ? (t ? t + " · Faith App" : "Faith App") : T("ចូលគណនី", "Sign in") + " · Faith App"; document.documentElement.lang = S.lang; }
   async function route() {
     setTitle();
@@ -3100,6 +3150,8 @@
         case "post": return postPage(p[1]);
         case "person": return personPage(p[1], p[2] === "edit");
         case "chats": return chatsPage();
+        case "cgroups": return cgroupsPage();
+        case "cgroup": return cgroupPage(p[1], p[2]);
         case "chat": return chatPage(p[1]);
         case "group": return chatPage(null, p[1]);
         case "learn":
