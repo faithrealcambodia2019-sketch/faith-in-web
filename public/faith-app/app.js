@@ -1932,6 +1932,209 @@
     if (a === "del" && confirm(T("លុបសេចក្ដីអធិប្បាយនេះ?", "Delete this sermon?"))) { saveSermons(SERMONS().filter((x) => x.id !== SHC.id)); location.hash = "#/sermons"; }
   });
 
+  // ---------- Family finance (FamilyFinance.swift; kept on this device) ----------
+  const FCATS = [["food","អាហារ","Food","cup","#FF9500",0],["market","ផ្សារ និងគ្រឿងប្រើប្រាស់","Groceries","stack","#F28C33",0],["transport","ធ្វើដំណើរ និងប្រេង","Transport & fuel","map","#007AFF",0],
+    ["housing","ផ្ទះ និងជួល","Housing & rent","house","#A2845E",0],["utilities","ទឹក ភ្លើង អ៊ីនធឺណិត","Utilities & internet","bolt","#E6B800",0],["education","ការសិក្សា","Education","gradcap","#5856D6",0],
+    ["health","សុខភាព","Health","cross","#FF3B30",0],["tithe","តង្វាយ និងដង្វាយ","Tithe & offering","heart","#8C4DBF",0],["giving","ជួយអ្នកដទៃ","Giving & helping","people","#FF2D55",0],
+    ["family","ឪពុកម្ដាយ និងសាច់ញាតិ","Parents & relatives","people","#30B0C7",0],["kids","កូនៗ","Children","person","#00C7BE",0],["clothes","សម្លៀកបំពាក់","Clothing","star","#AF52DE",0],
+    ["phone","ទូរស័ព្ទ","Phone","bell","#32ADE6",0],["fun","កម្សាន្ត","Leisure","gamepad","#34C759",0],["debt","សងបំណុល","Loan payment","lock","#8E8E93",0],["other","ផ្សេងៗ","Other","more","#8A8A8E",0],
+    ["salary","ប្រាក់ខែ","Salary","checkCircle","#219E6B",1],["business","អាជីវកម្ម","Business","stack","#34C759",1],["gift","អំណោយទទួលបាន","Gifts received","star","#FF2D55",1],
+    ["interest","ការប្រាក់","Interest","pie","#30B0C7",1],["other_in","ចំណូលផ្សេងៗ","Other income","plus","#00C7BE",1]].map(([id, km, en, ic, color, inc]) => ({ id, km, en, ic, color, inc }));
+  const fcat = (id) => FCATS.find((c) => c.id === id) || FCATS.find((c) => c.id === "other");
+  const FKIND = () => ({ expense: [T("ចំណាយ", "Expense"), "#556179"], income: [T("ចំណូល", "Income"), "var(--correct)"], transfer: [T("ផ្ទេរ", "Transfer"), "#4073D9"] });
+  const FACC = () => ({ cash: T("សាច់ប្រាក់", "Cash"), bank: T("គណនីធនាគារ", "Bank account"), wallet: T("កាបូបអេឡិចត្រូនិក", "E-wallet"), savings: T("សន្សំ", "Savings"), credit: T("កាតឥណទាន / បំណុល", "Credit card / loan") });
+  const FACC_IC = { cash: "pie", bank: "house", wallet: "bell", savings: "lock", credit: "stack" };
+  const FCOL = ["#264D85", "#CC4059", "#59339E", "#1A6166", "#402673", "#141419"];
+  const KMM = ["មករា", "កុម្ភៈ", "មីនា", "មេសា", "ឧសភា", "មិថុនា", "កក្កដា", "សីហា", "កញ្ញា", "តុលា", "វិច្ឆិកា", "ធ្នូ"];
+  const ENM = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  function FD() {
+    let d = store.get("finance", null);
+    if (!d) d = { accounts: [{ id: "a1", name: T("សាច់ប្រាក់ដុល្លារ", "Cash (USD)"), kind: "cash", currency: "USD", opening: 0, color: 0 }, { id: "a2", name: T("សាច់ប្រាក់រៀល", "Cash (riel)"), kind: "cash", currency: "KHR", opening: 0, color: 1 }],
+      transactions: [], budgets: {}, goals: [], members: [T("ឪពុក", "Dad"), T("ម្ដាយ", "Mum")], rate: 4100, base: "USD" };
+    return d;
+  }
+  const fsave = (d) => store.set("finance", d);
+  const alabel = (a) => !a ? "" : (a.name === "សាច់ប្រាក់ដុល្លារ" || a.name === "Cash (USD)") ? T("សាច់ប្រាក់ដុល្លារ", "Cash (USD)") : (a.name === "សាច់ប្រាក់រៀល" || a.name === "Cash (riel)") ? T("សាច់ប្រាក់រៀល", "Cash (riel)") : a.name;
+  const money = (v, c, sign) => { const n = Math.abs(v).toLocaleString("en-US", { minimumFractionDigits: c === "USD" ? 2 : 0, maximumFractionDigits: c === "USD" ? 2 : 0 }); const s = sign ? (v < 0 ? "−" : "+") : v < 0 ? "−" : ""; return c === "USD" ? s + "$" + n : s + n + " ៛"; };
+  const parseMoney = (s) => { const v = parseFloat(String(s).replace(/,/g, "").replace(/[០-៩]/g, (x) => "០១២៣៤៥៦៧៨៩".indexOf(x)).trim()); return isNaN(v) ? null : v; };
+  const facc = (d, id) => d.accounts.find((a) => a.id === id);
+  const fbal = (d, a) => d.transactions.reduce((b, t) => t.kind === "income" && t.account === a.id ? b + t.amount : t.kind === "expense" && t.account === a.id ? b - t.amount : t.kind === "transfer" ? b - (t.account === a.id ? t.amount : 0) + (t.toAccount === a.id ? (t.toAmount ?? t.amount) : 0) : b, a.opening || 0);
+  const toBase = (d, v, c) => c === d.base ? v : c === "KHR" ? v / Math.max(d.rate, 1) : v * d.rate;
+  const ym = (dt) => dt.slice(0, 7);
+  const ftotal = (d, kind, m) => d.transactions.filter((t) => t.kind === kind && ym(t.date) === m).reduce((s, t) => s + toBase(d, t.amount, facc(d, t.account)?.currency || d.base), 0);
+  const fspent = (d, cat, m) => d.transactions.filter((t) => t.kind === "expense" && t.category === cat && ym(t.date) === m).reduce((s, t) => s + toBase(d, t.amount, facc(d, t.account)?.currency || d.base), 0);
+  const fmonth = (m) => { const [y, mo] = m.split("-").map(Number); return T(KMM[mo - 1] + " " + kh(y), ENM[mo - 1] + " " + y); };
+  const fday = (dt) => { const [, mo, dd] = dt.split("-").map(Number); return T(kh(dd) + " " + KMM[mo - 1], dd + " " + ENM[mo - 1]); };
+  const shiftMonth = (m, n) => { const [y, mo] = m.split("-").map(Number); const x = new Date(y, mo - 1 + n, 1); return x.getFullYear() + "-" + String(x.getMonth() + 1).padStart(2, "0"); };
+  const todayISO = () => { const x = new Date(); return x.getFullYear() + "-" + String(x.getMonth() + 1).padStart(2, "0") + "-" + String(x.getDate()).padStart(2, "0"); };
+  let FMONTH = todayISO().slice(0, 7);
+  const ftile = (ic, color) => '<span class="ftile" style="background:' + color + '">' + icon(ic) + "</span>";
+  const fempty = (t, ic) => '<div class="card fempty">' + icon(ic) + '<p class="t-sub sec">' + t + "</p></div>";
+  const fhead = (t, href, label) => '<div class="st-row"><h2 class="st">' + t + "</h2>" + (href ? '<a class="st-link press" href="' + href + '">' + label + "</a>" : "") + "</div>";
+  const finBack = (href, title, tools) => '<div class="row" style="padding-top:8px;gap:8px"><a class="hbtn press" href="' + href + '" aria-label="' + T("ថយក្រោយ", "Back") + '">' + icon("chevLeft") + '</a><span class="grow t-headline" style="text-align:center">' + title + "</span>" + (tools || '<span style="width:44px"></span>') + "</div>";
+  function txRow(d, t) {
+    const a = facc(d, t.account), c = fcat(t.category);
+    const title = t.kind === "transfer" ? T("ផ្ទេរទៅ " + alabel(facc(d, t.toAccount)), "To " + alabel(facc(d, t.toAccount))) : (t.note || T(c.km, c.en));
+    return '<a class="frow press" href="#/fin/tx/' + t.id + '">' + ftile(t.kind === "transfer" ? "ccw" : c.ic, t.kind === "transfer" ? "#4073D9" : c.color) + '<span class="grow" style="min-width:0"><span class="t-sub b ell">' + esc(title) + '</span><span class="t-cap1 sec ell">' + esc([fday(t.date), alabel(a), t.member].filter(Boolean).join(" · ")) + "</span></span>" +
+      '<span class="t-sub b num" style="color:' + (t.kind === "income" ? "var(--correct)" : t.kind === "transfer" ? "#4073D9" : "var(--label)") + '">' + money(t.kind === "expense" ? -t.amount : t.amount, a?.currency || "USD", t.kind !== "transfer") + "</span></a>";
+  }
+  function goalRow(g) {
+    const p = g.target > 0 ? Math.min(g.saved / g.target, 1) : 0, C = 2 * Math.PI * 22;
+    return '<a class="card fgoal press" href="#/fin/goal/' + g.id + '"><svg width="50" height="50" viewBox="0 0 50 50"><circle cx="25" cy="25" r="22" fill="none" stroke="var(--fill)" stroke-width="6"/><circle cx="25" cy="25" r="22" fill="none" stroke="var(--brand-color)" stroke-width="6" stroke-linecap="round" stroke-dasharray="' + (C * p).toFixed(1) + " " + C.toFixed(1) + '" transform="rotate(-90 25 25)"/></svg>' +
+      '<span class="grow"><span class="t-sub b">' + esc(g.name) + '</span><span class="t-cap1 b sec num">' + money(g.saved, g.currency) + " / " + money(g.target, g.currency) + '</span></span><span class="t-headline b brandc num">' + kh(Math.round(p * 100)) + "%</span></a>";
+  }
+  function financePage() {
+    const d = FD(), m = FMONTH, base = d.base, inc = ftotal(d, "income", m), exp = ftotal(d, "expense", m);
+    const net = d.accounts.filter((a) => !a.archived).reduce((s, a) => s + toBase(d, fbal(d, a), a.currency), 0);
+    const stat = (t, v, arrow, col) => '<div class="fstat"><span class="t-cap1 b" style="color:rgba(255,255,255,.9)"><b style="color:' + col + '">' + arrow + "</b> " + t + '</span><span class="num" style="font-weight:600;font-size:15px">' + money(v, base) + "</span></div>";
+    const hero = '<div class="fhero"><div class="row"><span class="t-sub b grow" style="color:rgba(255,255,255,.8)">' + T("ទ្រព្យសម្បត្តិសរុប", "Net worth") + '</span><span class="fmonth"><button data-fin="mprev" aria-label="' + T("ខែមុន", "Previous month") + '">' + icon("chevLeft") + '</button><span class="t-cap1 b">' + fmonth(m) + '</span><button data-fin="mnext" aria-label="' + T("ខែក្រោយ", "Next month") + '">' + icon("chev") + "</button></span></div>" +
+      '<p class="num fnet">' + money(net, base) + '</p><div class="row" style="gap:12px">' + stat(T("ចំណូល", "Income"), inc, "↙", "#9EF5C2") + stat(T("ចំណាយ", "Expense"), exp, "↗", "#FFCCBD") + stat(T("នៅសល់", "Left"), inc - exp, "=", "#fff") + "</div></div>";
+    const quick = '<div class="row" style="gap:10px">' + ["expense", "income", "transfer"].map((k) => '<a class="card fquick press" href="#/fin/new/' + k + '"><span class="fq" style="background:' + FKIND()[k][1] + '">' + icon(k === "expense" ? "x" : k === "income" ? "plus" : "ccw") + '</span><span class="t-cap1 b">' + FKIND()[k][0] + "</span></a>").join("") + "</div>";
+    const accs = d.accounts.filter((a) => !a.archived);
+    const accounts = fhead(T("គណនី", "Accounts"), "#/fin/acct/new", T("បន្ថែម", "Add")) + (accs.length ? '<div class="group" style="--div:64px">' + accs.map((a) => '<a class="frow press" href="#/fin/acct/' + a.id + '">' + ftile(FACC_IC[a.kind] || "pie", FCOL[a.color % FCOL.length]) + '<span class="grow"><span class="t-sub b ell">' + esc(alabel(a)) + '</span><span class="t-cap1 sec">' + a.currency + '</span></span><span class="t-headline b num">' + money(fbal(d, a), a.currency) + '</span><span class="chev">' + icon("chev") + "</span></a>").join("") + "</div>" : fempty(T("បន្ថែមគណនី ដូចជាសាច់ប្រាក់ ឬធនាគារ។", "Add an account, like cash or a bank."), "stack"));
+    const goals = fhead(T("គោលដៅសន្សំ", "Savings goals"), "#/fin/goals", T("គ្រប់គ្រង", "Manage")) + (d.goals.length ? '<div class="stack12">' + d.goals.map(goalRow).join("") + "</div>" : fempty(T("សន្សំសម្រាប់ថ្លៃសិក្សាកូន ផ្ទះ ឬម៉ូតូ។ កំណត់គោលដៅ ហើយតាមដានការសន្សំ។", "Save for school fees, a home or a motorbike. Set a goal and track" + NB + "it."), "flagChecker"));
+    const bitems = Object.entries(d.budgets).filter(([, v]) => v > 0).sort();
+    const budgets = fhead(T("ថវិកាខែនេះ", "Budgets this month"), "#/fin/budgets", T("កែប្រែ", "Edit")) + (bitems.length ? '<div class="card shcard">' + bitems.map(([k, lim]) => { const c = fcat(k), used = fspent(d, k, m), p = lim > 0 ? used / lim : 0; return '<div><div class="row"><span class="t-sub b grow">' + T(c.km, c.en) + '</span><span class="t-cap1 b num" style="color:' + (p > 1 ? "var(--wrong)" : "var(--secondary)") + '">' + money(used, base) + " / " + money(lim, base) + '</span></div><div class="fbar"><i style="width:' + Math.min(p, 1) * 100 + "%;background:" + (p > 1 ? "var(--wrong)" : p > 0.8 ? "#FF9500" : "var(--correct)") + '"></i></div></div>'; }).join("") + "</div>" : fempty(T("កំណត់ថវិកាសម្រាប់ប្រភេទចំណាយ ដើម្បីតាមដានការចាយ។", "Set budgets for spending categories to keep track."), "target"));
+    const cats = FCATS.filter((c) => !c.inc).map((c) => [c, fspent(d, c.id, m)]).filter(([, v]) => v > 0).sort((a, z) => z[1] - a[1]);
+    let donut = "";
+    if (cats.length) { const sum = cats.reduce((s, [, v]) => s + v, 0); let acc = 0; const C = 2 * Math.PI * 50; donut = '<svg width="130" height="130" viewBox="0 0 130 130">' + cats.map(([c, v]) => { const len = (v / sum) * C, s = '<circle cx="65" cy="65" r="50" fill="none" stroke="' + c.color + '" stroke-width="22" stroke-dasharray="' + Math.max(len - 1.5, 0.5).toFixed(2) + " " + C.toFixed(2) + '" stroke-dashoffset="' + (-acc).toFixed(2) + '" transform="rotate(-90 65 65)"/>'; acc += len; return s; }).join("") + "</svg>"; }
+    const spending = fhead(T("ចំណាយតាមប្រភេទ", "Spending by category")) + (cats.length ? '<div class="card row" style="padding:16px;gap:16px">' + donut + '<div class="grow stack8">' + cats.slice(0, 5).map(([c, v]) => '<div class="row" style="gap:8px"><i class="fdot" style="background:' + c.color + '"></i><span class="t-cap1 grow ell">' + T(c.km, c.en) + '</span><span class="t-cap1 b num">' + money(v, base) + "</span></div>").join("") + "</div></div>" : fempty(T("មិនទាន់មានចំណាយក្នុងខែនេះទេ។", "No spending this month yet."), "pie"));
+    const recent = d.transactions.filter((t) => ym(t.date) === m).slice(0, 8);
+    const txs = fhead(T("ប្រតិបត្តិការ", "Transactions"), "#/fin/all", T("មើលទាំងអស់", "See all")) + (recent.length ? '<div class="group" style="--div:66px">' + recent.map((t) => txRow(d, t)).join("") + "</div>" : fempty(T("ចុច" + NB + "«ចំណាយ» ឬ «ចំណូល» ខាងលើ ដើម្បីកត់ត្រាលើកដំបូង។", "Tap Expense or Income above to record the first one."), "note"));
+    page('<div class="stack12">' + finBack("#/me", T("ហិរញ្ញវត្ថុគ្រួសារ", "Family finance"), '<a class="hbtn press" href="#/fin/reports" aria-label="' + T("របាយការណ៍", "Reports") + '">' + icon("pie") + '</a><a class="hbtn press" href="#/fin/settings" aria-label="' + T("ការកំណត់", "Settings") + '">' + icon("more") + "</a>") +
+      '<div class="cols"><div class="stack22">' + hero + quick + accounts + goals + '</div><div class="stack22">' + budgets + spending + txs + "</div></div>" +
+      '<p class="t-cap1 sec center">' + T("ទិន្នន័យទាំងអស់រក្សាទុកតែនៅលើឧបករណ៍នេះប៉ុណ្ណោះ។", "All data stays only on this device.") + "</p></div>", null, true);
+  }
+  function finTx(kind, editId) {
+    const d = FD(), ed = editId ? d.transactions.find((t) => t.id === editId) : null; if (editId && !ed) { location.hash = "#/fin"; return; }
+    const k = ed ? ed.kind : kind, accs = d.accounts.filter((a) => !a.archived || (ed && (a.id === ed.account || a.id === ed.toAccount)));
+    const accSel = (name, val) => '<select data-ff="' + name + '">' + accs.map((a) => '<option value="' + a.id + '"' + (a.id === val ? " selected" : "") + ">" + esc(alabel(a)) + " (" + a.currency + ")</option>").join("") + "</select>";
+    const fld = (label, inner) => '<label class="shf"><span class="t-cap1 sb sec">' + label + "</span>" + inner + "</label>";
+    const cats = FCATS.filter((c) => (k === "income") === !!c.inc), cur = ed?.category || cats[0].id;
+    page('<div class="stack12">' + finBack("#/fin", ed ? T("កែប្រែ", "Edit") : T("កត់ត្រាថ្មី", "New entry"), '<button class="pill fsave press" data-fin="savetx" style="min-height:40px">' + T("រក្សាទុក", "Save") + "</button>") +
+      (ed ? "" : seg("fkind", k, ["expense", "income", "transfer"].map((x) => [x, FKIND()[x][0]]))) +
+      '<input class="famount num" data-ff="amount" inputmode="decimal" placeholder="0" value="' + (ed ? ed.amount : "") + '">' +
+      '<div class="card shcard">' + fld(k === "transfer" ? T("ពីគណនី", "From account") : T("គណនី", "Account"), accSel("account", ed?.account || accs[0]?.id)) +
+      (k === "transfer" ? fld(T("ទៅគណនី", "To account"), accSel("toAccount", ed?.toAccount || accs[1]?.id || accs[0]?.id)) + fld(T("ចំនួនដែលទទួលបាន (បើរូបិយប័ណ្ណខុសគ្នា)", "Amount received (if the currency is different)"), '<input data-ff="toAmount" inputmode="decimal" value="' + (ed?.toAmount ?? "") + '">') : "") +
+      (k !== "transfer" ? fld(T("ប្រភេទ", "Category"), '<div class="fcats">' + cats.map((c) => '<button type="button" class="fcat' + (c.id === cur ? " on" : "") + '" data-fcat="' + c.id + '">' + ftile(c.ic, c.color) + '<span class="t-cap2">' + T(c.km, c.en) + "</span></button>").join("") + "</div>") : "") +
+      fld(T("កាលបរិច្ឆេទ", "Date"), '<input type="date" data-ff="date" value="' + (ed?.date || todayISO()) + '">') +
+      (d.members.length ? fld(T("សមាជិកគ្រួសារ", "Family member"), '<select data-ff="member"><option value="">—</option>' + d.members.map((x) => "<option" + (x === ed?.member ? " selected" : "") + ">" + esc(x) + "</option>").join("") + "</select>") : "") +
+      fld(T("កំណត់ចំណាំ", "Note"), '<input data-ff="note" placeholder="' + T("ឧ. ទិញអង្ករ", "e.g. Rice") + '" value="' + esc(ed?.note || "") + '">') + "</div>" +
+      (ed ? '<button class="btn secondary press" style="color:var(--wrong)" data-fin="deltx">' + T("លុបប្រតិបត្តិការនេះ", "Delete this transaction") + "</button>" : "") + "</div>", null);
+    $app.dataset.fkind = k; $app.dataset.fedit = editId || ""; $app.dataset.fcat = cur;
+  }
+  function finAcct(id) {
+    const d = FD(), a = id === "new" ? null : facc(d, id);
+    const fld = (label, inner) => '<label class="shf"><span class="t-cap1 sb sec">' + label + "</span>" + inner + "</label>";
+    page('<div class="stack12">' + finBack("#/fin", a ? T("កែគណនី", "Edit account") : T("គណនីថ្មី", "New account"), '<button class="pill fsave press" data-fin="saveacct" style="min-height:40px">' + T("រក្សាទុក", "Save") + "</button>") +
+      '<div class="card shcard">' + fld(T("ឈ្មោះ", "Name"), '<input data-fa="name" placeholder="' + T("ឧ. ABA, ACLEDA, Wing", "e.g. ABA, ACLEDA, Wing") + '" value="' + esc(a ? alabel(a) : "") + '">') +
+      fld(T("ប្រភេទ", "Type"), '<select data-fa="kind">' + Object.entries(FACC()).map(([v, t]) => '<option value="' + v + '"' + (a?.kind === v ? " selected" : "") + ">" + t + "</option>").join("") + "</select>") +
+      fld(T("រូបិយប័ណ្ណ", "Currency"), '<select data-fa="currency"><option value="USD"' + (a?.currency === "USD" ? " selected" : "") + ">" + T("ដុល្លារ", "US dollar") + ' ($)</option><option value="KHR"' + (a?.currency === "KHR" ? " selected" : "") + ">" + T("រៀល", "Riel") + " (៛)</option></select>") +
+      fld(T("សមតុល្យចាប់ផ្ដើម", "Starting balance"), '<input data-fa="opening" inputmode="decimal" value="' + (a ? a.opening : "") + '">') +
+      '<p class="t-cap1 sec">' + T("សមតុល្យចាប់ផ្ដើម គឺលុយដែលមានក្នុងគណនីនេះ នៅថ្ងៃដែលអ្នកចាប់ផ្ដើមកត់ត្រា។", "The starting balance is the money in this account on the day you start recording.") + "</p></div>" +
+      '<div class="card shcard"><span class="t-cap1 sb sec">' + T("ពណ៌កាត", "Card colour") + '</span><div class="row" style="gap:10px">' + FCOL.map((c, i) => '<button class="fswatch' + ((a?.color ?? 0) === i ? " on" : "") + '" data-fcol="' + i + '" style="background:' + c + '" aria-label="' + T("ពណ៌ទី " + kh(i + 1), "Colour " + (i + 1)) + '"></button>').join("") + "</div></div>" +
+      (a ? '<div class="card shcard"><div class="row"><span class="grow t-body">' + T("សមតុល្យបច្ចុប្បន្ន", "Current balance") + '</span><b class="num">' + money(fbal(d, a), a.currency) + '</b></div><button class="btn secondary press" data-fin="hideacct">' + T("លាក់គណនីនេះ", "Hide this account") + '</button><p class="t-cap1 sec">' + T("គណនីដែលលាក់ នៅតែរក្សាប្រតិបត្តិការចាស់ៗរបស់វា។", "A hidden account keeps its old transactions.") + "</p></div>" : "") + "</div>", null);
+    $app.dataset.facct = id; $app.dataset.fcol = String(a?.color ?? 0);
+  }
+  function finGoals() {
+    const d = FD();
+    page('<div class="stack12">' + finBack("#/fin", T("គោលដៅសន្សំ", "Savings goals"), '<a class="hbtn press" href="#/fin/goal/new" aria-label="' + T("បន្ថែមគោលដៅ", "Add goal") + '">' + icon("plus") + "</a>") +
+      (d.goals.length ? d.goals.map(goalRow).join("") : '<div class="card soon">' + tileHTML("flagChecker", "var(--brand-color)", 52) + '<p class="t-headline">' + T("មិនទាន់មានគោលដៅសន្សំ", "No savings goals yet") + '</p><p class="t-sub sec">' + T("សន្សំសម្រាប់ថ្លៃសិក្សាកូន ផ្ទះ ឬម៉ូតូ។ កំណត់គោលដៅ ហើយតាមដានការសន្សំ។", "Save for school fees, a home or a motorbike. Set a goal and track" + NB + "it.") + '</p><a class="pill fsave press" href="#/fin/goal/new">' + icon("plus") + T("បន្ថែមគោលដៅ", "Add goal") + "</a></div>") + "</div>", null);
+  }
+  function finGoal(id) {
+    const d = FD(), g = id === "new" ? null : d.goals.find((x) => x.id === id);
+    const fld = (label, inner) => '<label class="shf"><span class="t-cap1 sb sec">' + label + "</span>" + inner + "</label>";
+    page('<div class="stack12">' + finBack("#/fin/goals", g ? T("កែគោលដៅ", "Edit goal") : T("គោលដៅថ្មី", "New goal"), '<button class="pill fsave press" data-fin="savegoal" style="min-height:40px">' + T("រក្សាទុក", "Save") + "</button>") +
+      '<div class="card shcard">' + fld(T("ឈ្មោះ", "Name"), '<input data-fg="name" placeholder="' + T("ឧ. ថ្លៃសាលា", "e.g. School fees") + '" value="' + esc(g?.name || "") + '">') +
+      fld(T("រូបិយប័ណ្ណ", "Currency"), '<select data-fg="currency"><option value="USD"' + (g?.currency === "USD" ? " selected" : "") + ">" + T("ដុល្លារ", "US dollar") + ' ($)</option><option value="KHR"' + (g?.currency === "KHR" ? " selected" : "") + ">" + T("រៀល", "Riel") + " (៛)</option></select>") +
+      fld(T("ចំនួនគោលដៅ", "Target amount"), '<input data-fg="target" inputmode="decimal" value="' + (g ? g.target : "") + '">') + fld(T("បានសន្សំរួច", "Already saved"), '<input data-fg="saved" inputmode="decimal" value="' + (g ? g.saved : "") + '">') + "</div>" +
+      (g ? '<div class="row" style="gap:10px"><input class="grow fadd" data-fg="add" inputmode="decimal" placeholder="' + T("ចំនួន", "Amount") + '"><button class="pill fsave press" data-fin="goaladd">' + T("បន្ថែមប្រាក់សន្សំ", "Add to savings") + '</button></div><button class="btn secondary press" style="color:var(--wrong)" data-fin="delgoal">' + T("លុប", "Delete") + "</button>" : "") + "</div>", null);
+    $app.dataset.fgoal = id;
+  }
+  function finBudgets() {
+    const d = FD();
+    page('<div class="stack12">' + finBack("#/fin", T("ថវិកាប្រចាំខែ", "Monthly budgets"), '<button class="pill fsave press" data-fin="savebud" style="min-height:40px">' + T("រក្សាទុក", "Save") + "</button>") +
+      '<div class="group" style="--div:66px">' + FCATS.filter((c) => !c.inc).map((c) => '<label class="frow">' + ftile(c.ic, c.color) + '<span class="grow t-sub b">' + T(c.km, c.en) + '</span><input class="fbud num" data-fb="' + c.id + '" inputmode="decimal" placeholder="' + (d.base === "USD" ? "$" : "៛") + '" value="' + (d.budgets[c.id] || "") + '"></label>').join("") + "</div>" +
+      '<p class="t-cap1 sec">' + T("ចំនួនក្នុងមួយខែ ជា" + (d.base === "USD" ? "ដុល្លារ" : "រៀល") + "។ ទុកទទេ បើមិនចង់កំណត់។", "Amount per month, in " + (d.base === "USD" ? "US dollars" : "riel") + ". Leave empty for no budget.") + "</p></div>", null);
+  }
+  function finAll() {
+    const d = FD(), groups = {};
+    d.transactions.forEach((t) => (groups[ym(t.date)] = groups[ym(t.date)] || []).push(t));
+    page('<div class="stack12">' + finBack("#/fin", T("ប្រតិបត្តិការទាំងអស់", "All transactions")) +
+      (d.transactions.length ? Object.keys(groups).sort().reverse().map((m) => '<p class="t-cap1 b sec" style="margin-top:8px">' + fmonth(m) + '</p><div class="group" style="--div:66px">' + groups[m].map((t) => txRow(d, t)).join("") + "</div>").join("")
+        : '<div class="card soon">' + tileHTML("note", "var(--brand-color)", 52) + '<p class="t-headline">' + T("មិនទាន់មានប្រតិបត្តិការ", "No transactions yet") + "</p></div>") + "</div>", null);
+  }
+  function finReports() {
+    const d = FD(), months = [5, 4, 3, 2, 1, 0].map((n) => shiftMonth(todayISO().slice(0, 7), -n));
+    const rows = months.map((m) => [m, ftotal(d, "income", m), ftotal(d, "expense", m)]), mx = Math.max(1, ...rows.flatMap((r) => [r[1], r[2]]));
+    const cats = FCATS.filter((c) => !c.inc).map((c) => [c, fspent(d, c.id, todayISO().slice(0, 7))]).filter(([, v]) => v > 0).sort((a, z) => z[1] - a[1]);
+    page('<div class="stack12">' + finBack("#/fin", T("របាយការណ៍", "Reports")) + sectionTitle(T("ចំណូល និងចំណាយ ៦" + NB + "ខែចុងក្រោយ", "Income and spending, last 6" + NB + "months")) +
+      '<div class="card" style="padding:16px"><div class="fchart">' + rows.map(([m, i, e]) => '<div class="fcol"><div class="fbars"><i style="height:' + (i / mx) * 100 + '%;background:var(--correct)"></i><i style="height:' + (e / mx) * 100 + '%;background:#556179"></i></div><span class="t-cap2 sec">' + fmonth(m).split(" ")[0] + "</span></div>").join("") + '</div><div class="row" style="gap:14px;margin-top:10px"><span class="t-cap1"><i class="fdot" style="background:var(--correct)"></i> ' + T("ចំណូល", "Income") + '</span><span class="t-cap1"><i class="fdot" style="background:#556179"></i> ' + T("ចំណាយ", "Expense") + "</span></div></div>" +
+      sectionTitle(T("ចំណាយច្រើនបំផុតខែនេះ", "Top spending this month")) + '<div class="card shcard">' + (cats.length ? cats.map(([c, v]) => '<div class="row" style="gap:10px">' + ftile(c.ic, c.color) + '<span class="grow t-sub">' + T(c.km, c.en) + '</span><b class="num">' + money(v, d.base) + "</b></div>").join("") : '<p class="t-sub sec">' + T("មិនទាន់មានចំណាយក្នុងខែនេះទេ", "No spending this month yet") + "</p>") + "</div></div>", null);
+  }
+  function finSettings() {
+    const d = FD();
+    page('<div class="stack12">' + finBack("#/fin", T("ការកំណត់", "Settings")) +
+      '<p class="t-cap1 b sec">' + T("រូបិយប័ណ្ណ", "Currency") + '</p><div class="card shcard">' + seg("fbase", d.base, [["USD", T("ដុល្លារ", "US dollar")], ["KHR", T("រៀល", "Riel")]]) +
+      '<div class="row" style="gap:10px"><span class="grow t-body">' + T("អត្រាប្ដូរប្រាក់ ១$ =", "Exchange rate $1 =") + '</span><input class="fbud num" data-fin-rate inputmode="decimal" value="' + d.rate + '"> ៛</div></div>' +
+      '<p class="t-cap1 b sec">' + T("សមាជិកគ្រួសារ", "Family members") + '</p><div class="card shcard">' + d.members.map((x, i) => '<div class="row"><span class="grow t-body">' + esc(x) + '</span><button class="life" style="color:var(--wrong)" data-fin="delmem" data-i="' + i + '" aria-label="' + T("លុប", "Delete") + '">' + icon("x") + "</button></div>").join("") +
+      '<div class="row" style="gap:10px"><input class="grow fadd" data-fin-mem placeholder="' + T("បន្ថែមឈ្មោះ", "Add a name") + '"><button class="pill fsave press" data-fin="addmem">' + T("បន្ថែម", "Add") + "</button></div></div>" +
+      '<p class="t-cap1 b sec">' + T("ទិន្នន័យ", "Data") + '</p><div class="group">' + '<button class="entry press" data-fin="csv">' + tileHTML("note", "#218C4D", 44) + '<span class="grow"><span class="tt">' + T("នាំចេញជា Excel (CSV)", "Export to Excel (CSV)") + '</span><span class="ss">' + T("ប្រតិបត្តិការ " + kh(d.transactions.length), d.transactions.length + " transactions") + "</span></span></button></div>" +
+      '<p class="t-cap1 sec">' + T("ទិន្នន័យទាំងអស់រក្សាទុកតែនៅលើឧបករណ៍នេះប៉ុណ្ណោះ។", "All data stays only on this device.") + "</p></div>", null);
+  }
+  function finRoute(p) {
+    if (!p[1]) return financePage();
+    if (p[1] === "new") return finTx(p[2] || "expense");
+    if (p[1] === "tx") return finTx(null, p[2]);
+    if (p[1] === "acct") return finAcct(p[2] || "new");
+    if (p[1] === "goals") return finGoals();
+    if (p[1] === "goal") return finGoal(p[2] || "new");
+    if (p[1] === "budgets") return finBudgets();
+    if (p[1] === "all") return finAll();
+    if (p[1] === "reports") return finReports();
+    if (p[1] === "settings") return finSettings();
+    return financePage();
+  }
+  document.addEventListener("click", (e) => {
+    const sg = e.target.closest('[data-seg="fkind"],[data-seg="fbase"]');
+    if (sg) { e.stopPropagation(); if (sg.dataset.seg === "fkind") location.replace("#/fin/new/" + sg.dataset.val); else { const d = FD(); d.base = sg.dataset.val; fsave(d); finSettings(); } return; }
+    const fc = e.target.closest("[data-fcat]"); if (fc) { $app.dataset.fcat = fc.dataset.fcat; $app.querySelectorAll("[data-fcat]").forEach((b) => b.classList.toggle("on", b === fc)); return; }
+    const sw = e.target.closest("[data-fcol]"); if (sw) { $app.dataset.fcol = sw.dataset.fcol; $app.querySelectorAll("[data-fcol]").forEach((b) => b.classList.toggle("on", b === sw)); return; }
+    const b = e.target.closest("[data-fin]"); if (!b) return;
+    const a = b.dataset.fin, d = FD(), v = (sel) => $app.querySelector(sel)?.value ?? "";
+    if (a === "mprev" || a === "mnext") { FMONTH = shiftMonth(FMONTH, a === "mprev" ? -1 : 1); financePage(); }
+    if (a === "savetx") {
+      const amt = parseMoney(v('[data-ff="amount"]')); if (!amt || amt <= 0) { $app.querySelector('[data-ff="amount"]').focus(); return; }
+      const k = $app.dataset.fkind, id = $app.dataset.fedit || "t" + Date.now();
+      const t = { id, kind: k, amount: amt, account: v('[data-ff="account"]'), date: v('[data-ff="date"]') || todayISO(), note: v('[data-ff="note"]').trim(), member: v('[data-ff="member"]') || undefined };
+      if (k === "transfer") { t.toAccount = v('[data-ff="toAccount"]'); if (t.toAccount === t.account) return alert(T("សូមជ្រើសគណនីពីរខុសគ្នា។", "Choose two different accounts.")); const ta = parseMoney(v('[data-ff="toAmount"]')); if (ta) t.toAmount = ta; } else t.category = $app.dataset.fcat;
+      d.transactions = d.transactions.filter((x) => x.id !== id); d.transactions.push(t); d.transactions.sort((x, z) => z.date.localeCompare(x.date)); fsave(d); location.hash = "#/fin";
+    }
+    if (a === "deltx" && confirm(T("លុបប្រតិបត្តិការនេះ?", "Delete this transaction?"))) { d.transactions = d.transactions.filter((x) => x.id !== $app.dataset.fedit); fsave(d); location.hash = "#/fin"; }
+    if (a === "saveacct") {
+      const name = v('[data-fa="name"]').trim(); if (!name) { $app.querySelector('[data-fa="name"]').focus(); return; }
+      const id = $app.dataset.facct, old = facc(d, id), acc = { ...(old || { id: "a" + Date.now() }), name, kind: v('[data-fa="kind"]'), currency: v('[data-fa="currency"]'), opening: parseMoney(v('[data-fa="opening"]')) || 0, color: Number($app.dataset.fcol) };
+      if (old) d.accounts = d.accounts.map((x) => (x.id === id ? acc : x)); else d.accounts.push(acc); fsave(d); location.hash = "#/fin";
+    }
+    if (a === "hideacct") { const x = facc(d, $app.dataset.facct); if (x) { x.archived = true; fsave(d); } location.hash = "#/fin"; }
+    if (a === "savegoal") {
+      const name = v('[data-fg="name"]').trim(), target = parseMoney(v('[data-fg="target"]')); if (!name || !target) return;
+      const id = $app.dataset.fgoal, g = { id: id === "new" ? "g" + Date.now() : id, name, target, saved: parseMoney(v('[data-fg="saved"]')) || 0, currency: v('[data-fg="currency"]') };
+      d.goals = id === "new" ? d.goals.concat([g]) : d.goals.map((x) => (x.id === id ? g : x)); fsave(d); location.hash = "#/fin/goals";
+    }
+    if (a === "goaladd") { const g = d.goals.find((x) => x.id === $app.dataset.fgoal), add = parseMoney(v('[data-fg="add"]')); if (g && add) { g.saved += add; fsave(d); finGoal(g.id); } }
+    if (a === "delgoal" && confirm(T("លុបគោលដៅនេះ?", "Delete this goal?"))) { d.goals = d.goals.filter((x) => x.id !== $app.dataset.fgoal); fsave(d); location.hash = "#/fin/goals"; }
+    if (a === "savebud") { const bu = {}; $app.querySelectorAll("[data-fb]").forEach((el) => { const n = parseMoney(el.value); if (n > 0) bu[el.dataset.fb] = n; }); d.budgets = bu; fsave(d); location.hash = "#/fin"; }
+    if (a === "addmem") { const n = v("[data-fin-mem]").trim(); if (n && !d.members.includes(n)) { d.members.push(n); fsave(d); } finSettings(); }
+    if (a === "delmem") { d.members.splice(Number(b.dataset.i), 1); fsave(d); finSettings(); }
+    if (a === "csv") {
+      const q = (s) => '"' + String(s ?? "").replace(/"/g, '""') + '"';
+      const rows = ["Date,Type,Amount,Currency,Account,To account,Category,Member,Note"].concat(d.transactions.slice().sort((x, z) => x.date.localeCompare(z.date)).map((t) => { const ac = facc(d, t.account); return [t.date, t.kind, t.amount, ac?.currency, ac?.name, facc(d, t.toAccount)?.name, t.category ? fcat(t.category).en : "", t.member, t.note].map(q).join(","); }));
+      const url = URL.createObjectURL(new Blob(["﻿" + rows.join("\n")], { type: "text/csv" })), l = document.createElement("a"); l.href = url; l.download = "family-finance.csv"; l.click(); setTimeout(() => URL.revokeObjectURL(url), 2000);
+    }
+  });
+  document.addEventListener("change", (e) => { if (e.target.matches("[data-fin-rate]")) { const d = FD(), r = parseMoney(e.target.value); if (r > 0) { d.rate = r; fsave(d); } } });
+
   // ---------- Me ----------
   function me() {
     const answered = stats.answered, acc = answered ? Math.round(stats.correct / answered * 100) : 0;
@@ -1945,7 +2148,7 @@
         '<div class="stats3"><div><b>' + icon("flame") + kh(quizStreak()) + "</b><span>" + T("ថ្ងៃលេងជាប់គ្នា", "Quiz streak") + "</span></div><i></i><div><b>" + icon("checkCircle") + khCount(stats.correct) + "</b><span>" + T("ចម្លើយត្រូវ", "Correct") +
         "</span></div><i></i><div><b>" + icon("bookOpen") + kh((stats.readStories || []).length) + "</b><span>" + T("រឿងបានអាន", "Stories") + "</span></div></div></div>" +
       '</div><div><div class="group" style="--div:72px">' + entryRow("#/iphone/family", "house", "var(--brand-color)", T("គ្រួសារយើង", "Our family"), T("មែកធាងគ្រួសារ និងដំណើរជីវិតយើង", "Family tree and our life journey")) +
-        entryRow("#/iphone/finance", "pie", "var(--brand-solid)", T("ហិរញ្ញវត្ថុគ្រួសារ", "Family finance"), T("គណនី ថវិកា និងគោលដៅ", "Accounts, budgets and goals")) +
+        entryRow("#/fin", "pie", "var(--brand-solid)", T("ហិរញ្ញវត្ថុគ្រួសារ", "Family finance"), T("គណនី ថវិកា និងគោលដៅ", "Accounts, budgets and goals")) +
         entryRow("#/notepad", "note", "var(--navy)", T("សៀវភៅកត់ត្រា", "Notepad"), T("គំនិត សេចក្ដីអធិស្ឋាន បញ្ជី និងគំរូ", "Thoughts, prayers, lists and templates")) + "</div></div></div>" +
       '<div class="stack12">' + sectionTitle(T("សកម្មភាពរបស់ខ្ញុំ", "My activity")) + '<div class="card"><div class="statgrid">' +
         cell("qCircle", khCount(answered), T("សំណួរបានឆ្លើយ", "Answered")) + cell("target", kh(acc) + "%", T("ភាពត្រឹមត្រូវ", "Accuracy")) + cell("flame", kh(stats.bestStreak), T("ថ្ងៃជាប់គ្នាល្អបំផុត", "Best streak")) +
@@ -2071,6 +2274,7 @@
         case "practice": return practicePage();
         case "churches": return churchesPage();
         case "sermons": return sermonsPage();
+        case "fin": return finRoute(p);
         case "sermon": return sermonEdit(p[1]);
         case "preach": return preachPage(p[1]);
         default: return home();
