@@ -2627,13 +2627,13 @@
     posts.forEach((p) => { if (!FEED.some((q) => q.id === p.id)) FEED.push(p); });
     const row = (ic, v) => v ? '<span class="t-sub row" style="gap:8px">' + icon(ic) + esc(v) + "</span>" : "";
     box.innerHTML = '<div class="stack12"><div class="card pcard">' + cavatar(uid, prof.name || "", 88) + '<p class="t-title2 b">' + esc(prof.name || T("សមាជិក", "Member")) + "</p>" + row("house", prof.church) + row("map", prof.city) + row("people", prof.ministry) + (prof.verse ? '<p class="t-sub brandc" style="font-style:italic">' + esc(prof.verse) + "</p>" : "") + (prof.bio ? '<p class="t-sub" style="white-space:pre-wrap">' + esc(prof.bio) + "</p>" : "") +
-      (isMe ? '<a class="pill grey press" style="min-height:36px;font-size:14px" href="#/person/me/edit">' + icon("pencil") + T("កែប្រវត្តិរូប", "Edit profile") + "</a>" : "") + "</div>" + sectionTitle(T("ផុស", "Posts")) + (posts.length ? posts.map((p) => postCard(p)).join("") : '<p class="t-sub sec">' + T("មិនទាន់មានផុសនៅឡើយទេ", "No posts yet") + "</p>") + "</div>";
+      (isMe ? '<a class="pill grey press" style="min-height:36px;font-size:14px" href="#/person/me/edit">' + icon("pencil") + T("កែប្រវត្តិរូប", "Edit profile") + "</a>" : '<a class="pill fsave press" style="min-height:40px" href="#/chat/' + uid + '">' + icon("qBubble") + T("ផ្ញើសារ", "Message") + "</a>") + "</div>" + sectionTitle(T("ផុស", "Posts")) + (posts.length ? posts.map((p) => postCard(p)).join("") : '<p class="t-sub sec">' + T("មិនទាន់មានផុសនៅឡើយទេ", "No posts yet") + "</p>") + "</div>";
   }
   async function communityPage() {
     page('<div class="stack12">' + header(T("សហគមន៍", "Community"), T("ផុស ការអធិស្ឋាន និងព្រះវិហារ", "Posts, prayer and churches")) +
       '<a class="card ccompose press" href="#/post/new">' + '<span id="cme"></span><span class="grow t-sub sec">' + T("តើមានអ្វីថ្មីក្នុងជីវិត ឬក្រុមជំនុំរបស់អ្នក?", "What’s new in your life or church?") + '</span><span class="tile" style="width:36px;height:36px;border-radius:10px;background:var(--correct)">' + icon("camera") + "</span></a>" +
       '<div id="feed" class="stack12">' + (FEED.length ? "" : '<div class="card fempty"><p class="t-sub sec">' + T("កំពុងផ្ទុក…", "Loading…") + "</p></div>") + "</div>" +
-      '<div class="group" style="--div:72px">' + entryRow("#/churches", "map", "var(--brand-solid)", T("រកព្រះវិហារ", "Find a church"), T("ព្រះវិហារនៅទូទាំងកម្ពុជា នៅលើផែនទី", "Churches across Cambodia on the map")) + "</div></div>", "community");
+      '<div class="group" style="--div:72px">' + entryRow("#/chats", "qBubble", "var(--brand-color)", T("ការជជែក", "Chats"), T("សារឯកជនជាមួយសមាជិក", "Private messages with members")) + entryRow("#/churches", "map", "var(--brand-solid)", T("រកព្រះវិហារ", "Find a church"), T("ព្រះវិហារនៅទូទាំងកម្ពុជា នៅលើផែនទី", "Churches across Cambodia on the map")) + "</div></div>", "community");
     const draw = () => { const f = document.getElementById("feed"); if (f) f.innerHTML = FEED.length ? FEED.map((p) => postCard(p)).join("") + '<button class="btn secondary press" data-c="more">' + T("មើលបន្ថែម", "See more") + "</button>" : '<div class="card fempty"><p class="t-sub sec">' + T("មិនទាន់មានផុសនៅឡើយទេ", "No posts yet") + "</p></div>"; const me = document.getElementById("cme"); if (me) me.innerHTML = cavatar(myUid(), MY_NAME || "", 40); };
     if (FEED.length) draw();
     try { const r = await fsReq(":runQuery", "POST", { structuredQuery: { from: [{ collectionId: "posts" }], orderBy: [{ field: { fieldPath: "created" }, direction: "DESCENDING" }], limit: 20 } });
@@ -2926,6 +2926,56 @@
   }
   document.addEventListener("click", (e) => { const b = e.target.closest("[data-bi-again]"); if (b) blockPlay(b.dataset.biAgain); });
 
+  // ---------- Chats (Chat.swift + ChatStore.swift: private 1:1 chats, same Firestore as the iPhone app) ----------
+  const chatId = (a, b) => [a, b].sort().join("_");
+  let CHAT_POLL = null;
+  async function chatsPage() {
+    clearInterval(CHAT_POLL);
+    page('<div class="stack12">' + finBack("#/community", T("ការជជែក", "Chats")) + '<div id="chats"><div class="card fempty"><p class="t-sub sec">' + T("កំពុងផ្ទុក…", "Loading…") + "</p></div></div>" +
+      '<p class="t-cap1 sec center">' + T("ចុចរូប ឬឈ្មោះមនុស្សក្នុងសហគមន៍ ដើម្បីផ្ញើសារ។", "Tap a person’s photo or name in Community to send a message.") + "</p></div>", null);
+    const me = myUid(); let list = [];
+    try { const r = await fsReq(":runQuery", "POST", { structuredQuery: { from: [{ collectionId: "chats" }], where: { fieldFilter: { field: { fieldPath: "members" }, op: "ARRAY_CONTAINS", value: { stringValue: me } } }, limit: 200 } });
+      list = r.filter((x) => x.document).map((x) => fdoc(x.document)).filter((c) => c.lastBy).sort((a, z) => String(z.updated || "").localeCompare(String(a.updated || "")));
+      await loadProfiles(list.map((c) => (c.members || []).find((m) => m !== me) || me));
+    } catch (e) { const b = document.getElementById("chats"); if (b) b.innerHTML = '<div class="card fempty"><p class="t-sub b">' + T("មិនអាចផ្ទុកការជជែកបានទេ", "Couldn’t load chats") + '</p><p class="t-cap1 sec">' + T("សូមពិនិត្យអ៊ីនធឺណិត ហើយសាកម្ដងទៀត។", "Check your internet connection and try again.") + "</p></div>"; return; }
+    const box = document.getElementById("chats"); if (!box) return;
+    box.innerHTML = list.length ? '<div class="group" style="--div:72px">' + list.map((c) => { const other = (c.members || []).find((m) => m !== me) || me, name = other === me ? T("សារដែលបានរក្សាទុក", "Saved Messages") : (PROFILES[other] || {}).name || (c.names || {})[other] || T("សមាជិក", "Member"), unread = c.lastBy !== me && (!(c.seen || {})[me] || (c.seen || {})[me] < c.updated);
+      return '<a class="entry press" href="#/chat/' + other + '">' + cavatar(other, name, 48) + '<span class="grow" style="min-width:0"><span class="tt' + (unread ? "" : "") + '" style="display:block">' + esc(name) + '</span><span class="ss ell" style="' + (unread ? "color:var(--label);font-weight:700" : "") + '">' + (c.lastBy === me ? T("អ្នក៖ ", "You: ") : "") + esc(c.last || "") + '</span></span><span class="t-cap2 sec">' + (c.updated ? ago(c.updated) : "") + "</span>" + (unread ? '<span class="udot"></span>' : "") + "</a>"; }).join("") + "</div>"
+      : '<div class="card soon">' + tileHTML("qBubble", "var(--brand-color)", 52) + '<p class="t-headline">' + T("មិនទាន់មានការជជែកនៅឡើយទេ", "No chats yet") + "</p></div>";
+  }
+  async function chatPage(other) {
+    clearInterval(CHAT_POLL);
+    const me = myUid(), cid = chatId(me, other); await Promise.all([loadProfiles([other, me]), myName()]);
+    const name = other === me ? T("សារដែលបានរក្សាទុក", "Saved Messages") : (PROFILES[other] || {}).name || T("សមាជិក", "Member");
+    page('<div class="chatwrap">' + finBack("#/chats", esc(name), '<a href="#/person/' + other + '" aria-label="' + T("ប្រវត្តិរូប", "Profile") + '">' + cavatar(other, name, 40) + "</a>") + '<div id="msgs" class="msgs" aria-live="polite"><p class="t-sub sec center">' + T("កំពុងផ្ទុកសារ", "Loading messages") + '</p></div>' +
+      '<div class="chatbar"><textarea class="fadd grow" rows="1" maxlength="2000" data-chat-text placeholder="' + T("សរសេរសារ…", "Write a message…") + '"></textarea><button class="pill fsave press" style="min-height:44px" data-chat-send="' + other + '">' + T("ផ្ញើ", "Send") + "</button></div></div>", null);
+    let lastKey = "";
+    const load = async (seen) => {
+      try { const r = await fsReq("/chats/" + cid + ":runQuery", "POST", { structuredQuery: { select: { fields: ["author", "text", "created", "photo", "replyText", "verse", "edited", "hasVoice"].map((f) => ({ fieldPath: f })) }, from: [{ collectionId: "messages" }], orderBy: [{ field: { fieldPath: "created" }, direction: "DESCENDING" }], limit: 60 } });
+        const ms = r.filter((x) => x.document).map((x) => fdoc(x.document)).reverse(), key = ms.map((m) => m.id).join(); const box = document.getElementById("msgs"); if (!box) { clearInterval(CHAT_POLL); return; }
+        if (key !== lastKey) { lastKey = key; let day = "";
+          box.innerHTML = ms.length ? ms.map((m) => { const d = (m.created || "").slice(0, 10), sep = d && d !== day ? '<p class="t-cap2 sec center msgday">' + ytDate(m.created) + "</p>" : ""; day = d || day; return sep + '<div class="msg ' + (m.author === me ? "me" : "them") + '">' + (m.photo ? '<img src="data:image/jpeg;base64,' + m.photo + '" alt="' + T("រូបថត", "Photo") + '">' : "") + (m.replyText ? '<span class="mreply">' + esc(m.replyText) + "</span>" : "") + (m.text ? '<span class="mtext">' + esc(m.text) + "</span>" : m.hasVoice ? '<span class="mtext">' + icon("speaker") + " " + T("សារជាសំឡេង (បើកក្នុង iPhone)", "Voice message (open on iPhone)") + "</span>" : "") + '<span class="mtime">' + (m.created ? new Date(m.created).toLocaleTimeString(S.lang === "km" ? "km-KH" : "en-GB", { hour: "2-digit", minute: "2-digit" }) : "") + (m.edited ? T(" · បានកែ", " · edited") : "") + "</span></div>"; }).join("")
+            : '<p class="t-sub sec center">' + T("ផ្ញើសារដំបូង", "Send the first message") + "</p>"; box.scrollTop = box.scrollHeight; }
+        if (seen && ms.length && ms[ms.length - 1].author !== me) fsReq(":commit", "POST", { writes: [{ transform: { document: FS_BASE + "/chats/" + cid, fieldTransforms: [{ fieldPath: "seen.`" + me + "`", setToServerValue: "REQUEST_TIME" }] }, currentDocument: { exists: true } }] }).catch(() => {});
+      } catch (e) { const box = document.getElementById("msgs"); if (box && !lastKey) box.innerHTML = '<p class="t-sub sec center">' + T("ផ្ញើសារដំបូង", "Send the first message") + "</p>"; }
+    };
+    await load(true); CHAT_POLL = setInterval(() => { if (!document.getElementById("msgs")) return clearInterval(CHAT_POLL); if (!document.hidden) load(true); }, 6000);
+    $app.dataset.chatLoad = "1"; window.__chatReload = () => load(true);
+  }
+  document.addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-chat-send]"); if (!b) return;
+    const ta = document.querySelector("[data-chat-text]"), text = ta.value.trim(); if (!text) return;
+    const me = myUid(), other = b.dataset.chatSend, cid = chatId(me, other), names = { [me]: { stringValue: await myName() } }; if (other !== me) names[other] = { stringValue: (PROFILES[other] || {}).name || "" };
+    b.disabled = true;
+    try { await fsReq(":commit", "POST", { writes: [
+        { update: { name: FS_BASE + "/chats/" + cid, fields: { members: { arrayValue: { values: [me, other].sort().map((x) => ({ stringValue: x })) } }, names: { mapValue: { fields: names } }, last: { stringValue: text.slice(0, 140) }, lastBy: { stringValue: me } } }, updateMask: { fieldPaths: ["members", "names", "last", "lastBy", "lastExpires"] }, updateTransforms: [{ fieldPath: "updated", setToServerValue: "REQUEST_TIME" }, { fieldPath: "seen.`" + me + "`", setToServerValue: "REQUEST_TIME" }] },
+        { update: { name: FS_BASE + "/chats/" + cid + "/messages/" + newId(), fields: { author: { stringValue: me }, text: { stringValue: text } } }, updateTransforms: [{ fieldPath: "created", setToServerValue: "REQUEST_TIME" }], currentDocument: { exists: false } }] });
+      ta.value = ""; if (window.__chatReload) window.__chatReload();
+    } catch (err) { alert(T("មិនអាចផ្ញើបានទេ។ សូមព្យាយាមម្ដងទៀត។", "Couldn’t send. Please try again.")); }
+    b.disabled = false; ta.focus();
+  });
+  document.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey && e.target.matches("[data-chat-text]")) { e.preventDefault(); const b = document.querySelector("[data-chat-send]"); if (b) b.click(); } });
+
   // ---------- Me ----------
   function me() {
     const answered = stats.answered, acc = answered ? Math.round(stats.correct / answered * 100) : 0;
@@ -3021,6 +3071,7 @@
     document.body.classList.remove("gate");
     const p = (location.hash || "#/home").replace(/^#\/?/, "").split("/");
     if (p[0] !== "quiz") stopTimer();
+    if (p[0] !== "chat") clearInterval(CHAT_POLL);
     if (!(p[0] === "runner" && p[1] === "play")) RUN = null;
     if (!(p[0] === "block" && p[2] === "play")) BI = null;
     aStop();
@@ -3037,6 +3088,8 @@
         case "community": return communityPage();
         case "post": return postPage(p[1]);
         case "person": return personPage(p[1], p[2] === "edit");
+        case "chats": return chatsPage();
+        case "chat": return chatPage(p[1]);
         case "learn":
           if (p[1] === "books") return quizBooks(p[2]);
           if (p[1] === "stories") return storyLibrary();

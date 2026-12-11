@@ -826,3 +826,19 @@ body.gate { padding-top: 0 !important; }
 .pcard .i { width: 16px; height: 16px; color: var(--secondary); }
 #offline { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom) + 96px); z-index: 60; background: #1c1c1e; color: #fff; border-radius: 999px; padding: 8px 16px; font-size: 14px; font-weight: 600; max-width: calc(100vw - 32px); text-align: center; }
 @media (min-width: 1024px) { #offline { bottom: 24px; } }
+/* Chats */
+.udot { width: 10px; height: 10px; border-radius: 50%; background: var(--brand-color); flex: none; }
+.chatwrap { display: flex; flex-direction: column; gap: 10px; height: calc(100dvh - 40px); }
+@media (min-width: 1024px) { .chatwrap { height: calc(100dvh - 120px); } }
+.msgs { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding: 8px 2px; }
+.msg { max-width: 78%; display: flex; flex-direction: column; gap: 3px; padding: 8px 12px; border-radius: 18px; }
+.msg.me { align-self: flex-end; background: var(--brand-solid); color: #fff; border-bottom-right-radius: 6px; }
+.msg.them { align-self: flex-start; background: var(--card); color: var(--label); border-bottom-left-radius: 6px; }
+.msg img { max-width: 240px; border-radius: 12px; }
+.mtext { white-space: pre-wrap; word-break: break-word; font-size: 16px; line-height: 1.5; }
+.mtext .i { width: 14px; height: 14px; vertical-align: -2px; }
+.mreply { font-size: 13px; opacity: .8; border-left: 3px solid currentColor; padding-left: 8px; }
+.mtime { font-size: 11px; opacity: .7; align-self: flex-end; }
+.msgday { margin: 8px 0 2px; }
+.chatbar { display: flex; gap: 8px; align-items: flex-end; padding-bottom: env(safe-area-inset-bottom); }
+.chatbar textarea { max-height: 140px; resize: none; }
