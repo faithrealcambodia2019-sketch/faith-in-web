@@ -2581,23 +2581,53 @@
   }
   async function markMine(list) {
     if (!list.length) return; const me = myUid();
-    const names = list.map((p) => FS_BASE + "/posts/" + p.id + "/likes/" + me).concat(list.filter((p) => p.kind === "prayer").map((p) => FS_BASE + "/posts/" + p.id + "/prayers/" + me));
-    try { const r = await fsReq(":batchGet", "POST", { documents: names }); r.forEach((x) => { if (!x.found) return; const n = x.found.name, pid = n.split("/posts/")[1].split("/")[0]; MINE[pid] = MINE[pid] || {}; if (n.includes("/likes/")) MINE[pid].r = fv(x.found.fields?.r) || "amen"; else MINE[pid].prayed = true; }); } catch (e) {}
+    const names = list.map((p) => FS_BASE + "/posts/" + p.id + "/likes/" + me).concat(list.filter((p) => p.kind === "prayer").map((p) => FS_BASE + "/posts/" + p.id + "/prayers/" + me)).concat(list.filter((p) => p.pollOptions).map((p) => FS_BASE + "/posts/" + p.id + "/votes/" + me)).concat(list.filter((p) => p.eventAt).map((p) => FS_BASE + "/posts/" + p.id + "/rsvp/" + me));
+    try { const r = await fsReq(":batchGet", "POST", { documents: names }); r.forEach((x) => { if (!x.found) return; const n = x.found.name, pid = n.split("/posts/")[1].split("/")[0]; MINE[pid] = MINE[pid] || {}; if (n.includes("/likes/")) MINE[pid].r = fv(x.found.fields?.r) || "amen"; else if (n.includes("/votes/")) MINE[pid].vote = fv(x.found.fields?.o); else if (n.includes("/rsvp/")) MINE[pid].rsvp = fv(x.found.fields?.s); else MINE[pid].prayed = true; }); } catch (e) {}
   }
   function postCard(p, full) {
     const k = PKIND()[p.kind] || PKIND().life, mine = MINE[p.id] || {}, me = myUid(), photos = [p.photo].concat(p.morePhotos || []).filter(Boolean);
     const shownComments = p.author === me ? p.comments || 0 : Math.max(0, (p.comments || 0) - (p.hiddenComments || []).length);
-    return '<article class="card cpost" data-post="' + p.id + '"><div class="row" style="gap:10px">' + cavatar(p.author, p.name) + '<span class="grow" style="min-width:0"><span class="t-sub b ell">' + esc((PROFILES[p.author] || {}).name || p.name || T("សមាជិក", "Member")) + (p.feeling ? "" : "") + '</span><span class="t-cap1 sec">' + ago(p.created) + (p.edited ? T(NB + "· បានកែ", NB + "· edited") : "") + "</span></span>" +
+    return '<article class="card cpost" data-post="' + p.id + '"><div class="row" style="gap:10px"><a href="#/person/' + p.author + '" aria-label="' + esc((PROFILES[p.author] || {}).name || p.name || "") + '">' + cavatar(p.author, p.name) + '</a><span class="grow" style="min-width:0"><a class="t-sub b ell" style="color:inherit" href="#/person/' + p.author + '">' + esc((PROFILES[p.author] || {}).name || p.name || T("សមាជិក", "Member")) + '</a><span class="t-cap1 sec">' + ago(p.created) + (p.edited ? T(NB + "· បានកែ", NB + "· edited") : "") + "</span></span>" +
       '<span class="ckind" style="color:' + k[1] + '">' + icon(k[2]) + k[0] + "</span>" + (p.author === me ? '<button class="life" data-c="delpost" data-id="' + p.id + '" aria-label="' + T("លុប", "Delete") + '">' + icon("more") + "</button>" : "") + "</div>" +
       (p.text ? '<p class="ctext' + (!full && p.text.length > 400 ? " clamp6" : "") + '">' + esc(p.text) + "</p>" : "") +
       (p.answered ? '<p class="t-cap1 b" style="color:var(--correct)">' + icon("checkCircle") + " " + T("ព្រះបានឆ្លើយតប", "Answered prayer") + "</p>" : "") +
       (p.shared ? '<div class="cshared t-cap1 sec">' + icon("share") + " " + T("បានចែករំលែកផុសមួយ", "shared a post") + "</div>" : "") +
-      (photos.length ? '<div class="cphotos n' + Math.min(photos.length, 4) + '">' + photos.slice(0, 4).map((b) => '<img src="data:image/jpeg;base64,' + b + '" alt="' + esc(p.photoAlt || "") + '" loading="lazy">').join("") + "</div>" : "") +
+      pollHTML(p) + eventHTML(p) + (photos.length ? '<div class="cphotos n' + Math.min(photos.length, 4) + '">' + photos.slice(0, 4).map((b) => '<img src="data:image/jpeg;base64,' + b + '" alt="' + esc(p.photoAlt || "") + '" loading="lazy">').join("") + "</div>" : "") +
       '<div class="row t-cap1 sec" style="gap:8px">' + (p.likes ? '<span class="row" style="gap:4px">' + rbadge(mine.r || "amen", 18) + kh(p.likes) + "</span>" : "") + '<span class="grow"></span>' + (p.kind === "prayer" && p.prayed ? "<span>" + T("បានអធិស្ឋាន " + kh(p.prayed), p.prayed + " prayed") + "</span>" : "") + (shownComments ? '<a href="#/post/' + p.id + '">' + T("មតិ " + kh(shownComments), shownComments + (shownComments === 1 ? " comment" : " comments")) + "</a>" : "") + "</div>" +
       '<div class="cacts"><button class="cact' + (mine.r ? " on" : "") + '" style="' + (mine.r ? "color:" + rinfo(mine.r)[2] : "") + '" data-c="react" data-id="' + p.id + '">' + (mine.r ? rbadge(mine.r, 20) + rinfo(mine.r)[1] : icon("cross") + T("អាម៉ែន", "Amen")) + "</button>" +
       (p.commentsOff ? "" : '<a class="cact" href="#/post/' + p.id + '">' + icon("qBubble") + T("មតិ", "Comment") + "</a>") +
       (p.kind === "prayer" ? '<button class="cact' + (mine.prayed ? " on" : "") + '" data-c="pray" data-id="' + p.id + '">' + icon("heart") + (mine.prayed ? T("បានអធិស្ឋាន", "Prayed") : T("ខ្ញុំបានអធិស្ឋាន", "I prayed")) + "</button>" : "") + "</div>" +
       '<div class="cpicker" hidden>' + REACT().map(([kk, t]) => '<button data-c="pick" data-id="' + p.id + '" data-r="' + kk + '" title="' + t + '" aria-label="' + t + '">' + rbadge(kk, 36) + "</button>").join("") + "</div></article>";
+  }
+
+  function pollHTML(p) {
+    if (!p.pollOptions || p.pollOptions.length < 2) return ""; const mine = (MINE[p.id] || {}).vote, votes = p.pollOptions.map((_, i) => Math.max(0, p["votes" + i] || 0)), total = votes.reduce((a, b) => a + b, 0), ended = p.pollEnds && new Date(p.pollEnds) < new Date();
+    return '<div class="cpoll">' + p.pollOptions.map((o, i) => { const pc = total ? Math.round((votes[i] / total) * 100) : 0; return '<button class="cpopt' + (mine === i ? " on" : "") + '" ' + (ended ? "disabled" : "") + ' data-c="vote" data-id="' + p.id + '" data-o="' + i + '"><i style="width:' + pc + '%"></i><span class="grow">' + (mine === i ? icon("checkCircle") + " " : "") + esc(o) + '</span><b>' + kh(pc) + "%</b></button>"; }).join("") +
+      '<span class="t-cap1 sec">' + T("សំឡេង " + kh(total), total + (total === 1 ? " vote" : " votes")) + (ended ? NB + "· " + T("បានបញ្ចប់", "Ended") : "") + "</span></div>";
+  }
+  function eventHTML(p) {
+    if (!p.eventAt) return ""; const d = new Date(p.eventAt), mine = (MINE[p.id] || {}).rsvp, past = d.getTime() + 3 * 3600000 < Date.now();
+    const when = T(kh(d.getDate()) + " " + KMM[d.getMonth()] + " " + kh(d.getFullYear()) + " ម៉ោង " + kh(d.getHours() + ":" + String(d.getMinutes()).padStart(2, "0")), d.toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }));
+    return '<div class="cevent"><span class="t-cap1 b" style="color:var(--correct)">' + icon("calendar") + " " + T("កម្មវិធីក្រុមជំនុំ", "Church event") + '</span><span class="t-headline">' + when + "</span>" + (p.place ? '<a class="t-sub brandc" target="_blank" rel="noopener" href="https://www.google.com/maps/search/' + encodeURIComponent(p.place) + '">' + icon("map") + " " + esc(p.place) + "</a>" : "") + (p.link && /^https?:\/\//.test(p.link) ? '<a class="t-sub brandc ell" target="_blank" rel="noopener" href="' + esc(p.link) + '">' + esc(p.link) + "</a>" : "") +
+      '<span class="t-cap1 sec">' + T("ទៅ " + kh(p.going || 0) + NB + "នាក់", (p.going || 0) + " going") + NB + "· " + T("ប្រហែល " + kh(p.maybe || 0) + NB + "នាក់", (p.maybe || 0) + " maybe") + "</span>" +
+      (past ? '<span class="t-cap1 sec">' + T("កម្មវិធីនេះបានកន្លងផុតហើយ", "This event has ended") + "</span>" : '<div class="row" style="gap:6px">' + [["going", T("ទៅ", "Going")], ["maybe", T("ប្រហែល", "Maybe")], ["no", T("មិនអាចទៅ", "Can’t go")]].map(([k, t]) => '<button class="pill grey' + (mine === k ? " on" : "") + '" style="min-height:34px;font-size:14px" data-c="rsvp" data-id="' + p.id + '" data-s="' + k + '">' + t + "</button>").join("") + "</div>") + "</div>";
+  }
+  async function personPage(uid, edit) {
+    if (uid === "me") uid = myUid();
+    page('<div class="stack12">' + finBack("#/community", T("ប្រវត្តិរូប", "Profile")) + '<div id="person"><div class="card fempty"><p class="t-sub sec">' + T("កំពុងផ្ទុក…", "Loading…") + "</p></div></div></div>", null);
+    let prof = {}; try { prof = fdoc(await fsReq("/profiles/" + uid)); PROFILES[uid] = prof; } catch (e) {}
+    const isMe = uid === myUid(), box = document.getElementById("person"); if (!box) return;
+    if (edit && isMe) {
+      const f = (k, label, max, rows) => '<label class="shf"><span class="t-cap1 sb sec">' + label + "</span>" + (rows ? '<textarea data-pf="' + k + '" maxlength="' + max + '" rows="' + rows + '">' + esc(prof[k] || "") + "</textarea>" : '<input data-pf="' + k + '" maxlength="' + max + '" value="' + esc(prof[k] || (k === "name" ? MY_NAME || "" : "")) + '">') + "</label>";
+      box.innerHTML = '<div class="stack12"><div class="card shcard">' + f("name", T("ឈ្មោះ", "Name"), 60) + f("church", T("ព្រះវិហារ", "Church"), 80) + f("city", T("ទីក្រុង", "City"), 60) + f("ministry", T("ព័ន្ធកិច្ច", "Ministry"), 80) + f("verse", T("ខគម្ពីរដែលខ្ញុំស្រឡាញ់", "Favourite verse"), 200, 2) + f("bio", T("អំពីខ្ញុំ", "About me"), 300, 3) +
+        '<p class="t-cap1 sec">' + T("អ្នកដទៃនឹងឃើញឈ្មោះនេះ។", "Others will see this name.") + '</p></div><button class="btn primary press" data-c="saveprof">' + T("រក្សាទុក", "Save") + '</button><p class="t-sub b" id="pmsg" style="color:var(--wrong)"></p></div>';
+      return;
+    }
+    let posts = []; try { const r = await fsReq(":runQuery", "POST", { structuredQuery: { from: [{ collectionId: "posts" }], where: { fieldFilter: { field: { fieldPath: "author" }, op: "EQUAL", value: { stringValue: uid } } }, limit: 60 } }); posts = r.filter((x) => x.document).map((x) => fdoc(x.document)).sort((a, z) => String(z.created).localeCompare(String(a.created))).slice(0, 20); await markMine(posts); } catch (e) {}
+    posts.forEach((p) => { if (!FEED.some((q) => q.id === p.id)) FEED.push(p); });
+    const row = (ic, v) => v ? '<span class="t-sub row" style="gap:8px">' + icon(ic) + esc(v) + "</span>" : "";
+    box.innerHTML = '<div class="stack12"><div class="card pcard">' + cavatar(uid, prof.name || "", 88) + '<p class="t-title2 b">' + esc(prof.name || T("សមាជិក", "Member")) + "</p>" + row("house", prof.church) + row("map", prof.city) + row("people", prof.ministry) + (prof.verse ? '<p class="t-sub brandc" style="font-style:italic">' + esc(prof.verse) + "</p>" : "") + (prof.bio ? '<p class="t-sub" style="white-space:pre-wrap">' + esc(prof.bio) + "</p>" : "") +
+      (isMe ? '<a class="pill grey press" style="min-height:36px;font-size:14px" href="#/person/me/edit">' + icon("pencil") + T("កែប្រវត្តិរូប", "Edit profile") + "</a>" : "") + "</div>" + sectionTitle(T("ផុស", "Posts")) + (posts.length ? posts.map((p) => postCard(p)).join("") : '<p class="t-sub sec">' + T("មិនទាន់មានផុសនៅឡើយទេ", "No posts yet") + "</p>") + "</div>";
   }
   async function communityPage() {
     page('<div class="stack12">' + header(T("សហគមន៍", "Community"), T("ផុស ការអធិស្ឋាន និងព្រះវិហារ", "Posts, prayer and churches")) +
@@ -2646,6 +2676,17 @@
     const b = e.target.closest("[data-c]"); if (!b) return;
     const a = b.dataset.c, id = b.dataset.id, me = myUid();
     const upd = (pid) => { const p = FEED.find((x) => x.id === pid); const card = document.querySelector('[data-post="' + pid + '"]'); if (p && card) card.outerHTML = postCard(p, !!document.getElementById("onepost")); };
+    if (a === "vote") { const o = Number(b.dataset.o), m = (MINE[id] = MINE[id] || {}), old = m.vote, next = old === o ? undefined : o, p = FEED.find((x) => x.id === id); if (!p) return;
+      const t = []; if (old !== undefined) { t.push({ fieldPath: "votes" + old, increment: { integerValue: "-1" } }); p["votes" + old] = Math.max(0, (p["votes" + old] || 0) - 1); } if (next !== undefined) { t.push({ fieldPath: "votes" + next, increment: { integerValue: "1" } }); p["votes" + next] = (p["votes" + next] || 0) + 1; } m.vote = next; upd(id);
+      const doc = FS_BASE + "/posts/" + id + "/votes/" + me; try { await fsReq(":commit", "POST", { writes: [next !== undefined ? { update: { name: doc, fields: { o: { integerValue: String(next) }, at: { timestampValue: new Date().toISOString() } } } } : { delete: doc }, { transform: { document: FS_BASE + "/posts/" + id, fieldTransforms: t } }] }); } catch (err) { alert(T("មិនបានសម្រេច", "Something went wrong")); communityPage(); } }
+    if (a === "rsvp") { const k = b.dataset.s, m = (MINE[id] = MINE[id] || {}), old = m.rsvp, next = old === k ? undefined : k, p = FEED.find((x) => x.id === id); if (!p) return;
+      let dg = 0, dm = 0; if (old === "going") dg--; if (old === "maybe") dm--; if (next === "going") dg++; if (next === "maybe") dm++; p.going = Math.max(0, (p.going || 0) + dg); p.maybe = Math.max(0, (p.maybe || 0) + dm); m.rsvp = next; upd(id);
+      const t = []; if (dg) t.push({ fieldPath: "going", increment: { integerValue: String(dg) } }); if (dm) t.push({ fieldPath: "maybe", increment: { integerValue: String(dm) } });
+      const doc = FS_BASE + "/posts/" + id + "/rsvp/" + me, writes = [next ? { update: { name: doc, fields: { s: { stringValue: next }, at: { timestampValue: new Date().toISOString() } } } } : { delete: doc }]; if (t.length) writes.push({ transform: { document: FS_BASE + "/posts/" + id, fieldTransforms: t } });
+      try { await fsReq(":commit", "POST", { writes }); } catch (err) { alert(T("មិនបានសម្រេច", "Something went wrong")); communityPage(); } }
+    if (a === "saveprof") { const val = (k) => (document.querySelector('[data-pf="' + k + '"]') || {}).value?.trim() || "", name = val("name"), msg = document.getElementById("pmsg"); if (!name) { msg.textContent = T("សូមបញ្ចូលឈ្មោះ", "Please enter a name"); return; }
+      const keys = ["name", "church", "city", "ministry", "verse", "bio"], fields = {}; keys.forEach((k) => { const v = val(k); if (v || k === "name") fields[k] = { stringValue: v }; });
+      b.disabled = true; try { await fsReq("/profiles/" + me + "?" + keys.map((k) => "updateMask.fieldPaths=" + k).join("&"), "PATCH", { fields }); MY_NAME = name; delete PROFILES[me]; location.hash = "#/person/" + me; } catch (err) { b.disabled = false; msg.textContent = T("មិនបានសម្រេច", "Something went wrong"); } }
     if (a === "rmphoto") { CPHOTO = null; document.getElementById("cphoto").innerHTML = ""; }
     if (a === "react") { const card = b.closest(".cpost"), pk = card.querySelector(".cpicker"); if ((MINE[id] || {}).r) return setReaction(id, null); pk.hidden = !pk.hidden; }
     if (a === "pick") { b.closest(".cpicker").hidden = true; setReaction(id, b.dataset.r); }
@@ -2899,6 +2940,7 @@
         "</span></div><i></i><div><b>" + icon("bookOpen") + kh((stats.readStories || []).length) + "</b><span>" + T("រឿងបានអាន", "Stories") + "</span></div></div></div>" +
       '</div><div><div class="group" style="--div:72px">' + entryRow("#/family", "house", "var(--brand-color)", T("គ្រួសារយើង", "Our family"), T("មែកធាងគ្រួសារ និងដំណើរជីវិតយើង", "Family tree and our life journey")) +
         entryRow("#/fin", "pie", "var(--brand-solid)", T("ហិរញ្ញវត្ថុគ្រួសារ", "Family finance"), T("គណនី ថវិកា និងគោលដៅ", "Accounts, budgets and goals")) +
+        entryRow("#/person/me", "person", "var(--navy)", T("ប្រវត្តិរូបសហគមន៍", "Community profile"), T("ឈ្មោះ ព្រះវិហារ និងខគម្ពីរ ដែលអ្នកដទៃឃើញ", "Name, church and verse others see")) +
         '<button class="entry press" data-auth="signout">' + tileHTML("person", "#8E8E93", 44) + '<span class="grow" style="text-align:left"><span class="tt">' + T("ចាកចេញ", "Sign out") + '</span><span class="ss">' + esc((AUTH() || {}).email || "") + "</span></span></button>" +
         entryRow("#/notepad", "note", "var(--navy)", T("សៀវភៅកត់ត្រា", "Notepad"), T("គំនិត សេចក្ដីអធិស្ឋាន បញ្ជី និងគំរូ", "Thoughts, prayers, lists and templates")) + "</div></div></div>" +
       '<div class="stack12">' + sectionTitle(T("សកម្មភាពរបស់ខ្ញុំ", "My activity")) + '<div class="card"><div class="statgrid">' +
@@ -2994,6 +3036,7 @@
           return bible(p[1]);
         case "community": return communityPage();
         case "post": return postPage(p[1]);
+        case "person": return personPage(p[1], p[2] === "edit");
         case "learn":
           if (p[1] === "books") return quizBooks(p[2]);
           if (p[1] === "stories") return storyLibrary();

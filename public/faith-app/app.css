@@ -814,3 +814,13 @@ body.gate { padding-top: 0 !important; }
 .bipad button { pointer-events: auto; width: 68px; height: 68px; border-radius: 50%; border: 0; background: rgba(255,255,255,.75); color: #1c1c1e; font-size: 26px; touch-action: none; user-select: none; -webkit-user-select: none; cursor: pointer; }
 .bipad .bij { width: 80px; height: 80px; background: rgba(41,87,189,.85); color: #fff; }
 @media (hover: hover) and (pointer: fine) { .bipad { opacity: .6; } }
+.cpoll { display: flex; flex-direction: column; gap: 6px; }
+.cpopt { position: relative; overflow: hidden; display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 12px; border-radius: 12px; border: 1.5px solid var(--separator); background: var(--card); color: var(--label); font: inherit; font-size: 15px; text-align: left; cursor: pointer; }
+.cpopt i { position: absolute; left: 0; top: 0; bottom: 0; background: rgba(230,120,51,.16); }
+.cpopt > span, .cpopt > b { position: relative; }
+.cpopt.on { border-color: #E67833; }
+.cpopt .i { width: 15px; height: 15px; color: #E67833; vertical-align: -2px; }
+.cevent { display: flex; flex-direction: column; gap: 4px; padding: 12px; border-radius: 14px; background: var(--bg); }
+.cevent .i { width: 14px; height: 14px; vertical-align: -2px; }
+.pcard { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 22px 16px; text-align: center; }
+.pcard .i { width: 16px; height: 16px; color: var(--secondary); }
