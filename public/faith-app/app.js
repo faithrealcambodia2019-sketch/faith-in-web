@@ -1195,7 +1195,7 @@
     aShow(); aRun();
   }
   function aRun() {
-    aStop(); tStop(); if (p[0] !== "balloons") { cancelAnimationFrame(bRaf); BG = null; }
+    aStop(); tStop(); clearInterval(PT); if (p[0] !== "balloons") { cancelAnimationFrame(bRaf); BG = null; }
     aTick = setInterval(() => {
       A.left = Math.max(0, A.left - 0.1);
       const el = document.getElementById("atimer"); if (el) { const tot = A.mode === "speed" ? 60 : A.mode === "ladder" ? 30 : 15; el.querySelector("i").style.width = A.left / tot * 100 + "%"; el.querySelector(".sec").textContent = kh(Math.ceil(A.left - 1e-9)); el.classList.toggle("low", A.left / tot <= 0.25); }
@@ -1558,7 +1558,7 @@
   }
   function churchGroup() {
     return '<div class="stack12">' + sectionTitle(T("សម្រាប់ក្រុមជំនុំ", "For the church")) + '<div class="group" style="--div:72px">' +
-      entryRow("#/iphone/sermons", "bookClosed", "var(--brand-color)", T("ជំនួយការអធិប្បាយ", "Sermon Helper"), T("សរសេរសេចក្ដីអធិប្បាយ និងខចងចាំ", "Write sermons and memory verses")) +
+      entryRow("#/sermons", "bookClosed", "var(--brand-color)", T("ជំនួយការអធិប្បាយ", "Sermon Helper"), T("សេចក្ដីអធិប្បាយ " + kh(SERMONS().length) + NB + "· ខចងចាំ " + kh(MEM().length), SERMONS().length + " sermons" + NB + "· " + MEM().length + " memory verses")) +
       entryRow("#/iphone/pdfs", "note", "var(--navy)", T("អាន PDF និងកត់ចំណាំ", "Sermon PDFs and notes"), T("អាន គូសពណ៌ និងកត់ចំណាំ", "Read, highlight and take notes")) +
       entryRow("#/iphone/audio", "speaker", "var(--teal)", T("សេចក្ដីអធិប្បាយជាសំឡេង", "Audio sermons"), T("ស្ដាប់បន្តពីកន្លែងដែលឈប់", "Listen and pick up where you stopped")) +
       entryRow("#/iphone/churchhistory", "stack", "var(--navy)", T("ប្រវត្តិក្រុមជំនុំ", "Church history"), T("១២" + NB + "សម័យ ពីដំណឹងល្អ រហូតដល់សព្វថ្ងៃ", "12" + NB + "eras, from the Gospel to today")) +
@@ -1873,6 +1873,65 @@
     navigator.geolocation.getCurrentPosition((p) => window.open(mapsURL(p.coords.latitude.toFixed(4), p.coords.longitude.toFixed(4)), "_blank"), () => window.open("https://www.google.com/maps/search/church", "_blank"), { timeout: 8000 });
   });
 
+  // ---------- Sermon Helper (SermonHelperApp: sermons with an outline, on this device) ----------
+  const SERMONS = () => store.get("sermons", []);
+  const saveSermons = (l) => store.set("sermons", l);
+  const SSTAT = () => ({ draft: [T("សេចក្ដីព្រាង", "Draft"), "var(--secondary)"], ready: [T("រួចរាល់", "Ready"), "var(--brand-color)"], preached: [T("បានអធិប្បាយ", "Preached"), "var(--correct)"] });
+  let SH_FILTER = "all";
+  function sermonsPage() {
+    const all = SERMONS().slice().sort((a, z) => (z.date || "").localeCompare(a.date || "")), list = all.filter((s) => SH_FILTER === "all" || s.status === SH_FILTER);
+    page('<div class="stack12"><div class="row" style="padding-top:8px"><a class="hbtn press" href="#/learn/3" aria-label="' + T("ថយក្រោយ", "Back") + '">' + icon("chevLeft") + '</a><span class="grow"></span><a class="hbtn press" href="#/sermon/new" aria-label="' + T("សេចក្ដីអធិប្បាយថ្មី", "New sermon") + '">' + icon("plus") + "</a></div>" +
+      header(T("ជំនួយការអធិប្បាយ", "Sermon Helper"), T("សេចក្ដីអធិប្បាយ " + kh(all.length), all.length + (all.length === 1 ? " sermon" : " sermons"))) +
+      seg("shf", SH_FILTER, [["all", T("ទាំងអស់", "All")], ["draft", SSTAT().draft[0]], ["ready", SSTAT().ready[0]], ["preached", SSTAT().preached[0]]]) +
+      (list.length ? '<div class="group" style="--div:16px">' + list.map((s) => '<a class="entry press" href="#/sermon/' + s.id + '" style="flex-direction:column;align-items:flex-start;gap:3px"><span class="row" style="width:100%;gap:8px"><span class="tt grow">' + esc(s.title || T("គ្មានចំណងជើង", "Untitled Sermon")) + '</span><span class="t-cap1 b" style="color:' + SSTAT()[s.status || "draft"][1] + '">' + SSTAT()[s.status || "draft"][0] + "</span></span>" +
+        '<span class="ss">' + esc([s.scripture, s.date].filter(Boolean).join(" · ")) + "</span>" + (s.bigIdea ? '<span class="t-sub sec" style="line-height:1.5">' + esc(s.bigIdea) + "</span>" : "") + "</a>").join("") + "</div>"
+        : '<a class="card soon press" href="#/sermon/new">' + tileHTML("bookClosed", "var(--brand-color)", 52) + '<p class="t-headline">' + T("សេចក្ដីអធិប្បាយថ្មី", "New sermon") + '</p><p class="t-sub sec">' + T("ចំណងជើង បទគម្ពីរ គំនិតធំ ចំណុច និងការអនុវត្ត", "Title, scripture, big idea, points and application") + "</p></a>") +
+      '<p class="t-cap1 sec">' + T("រក្សាទុកនៅលើឧបករណ៍នេះប៉ុណ្ណោះ។", "Kept on this device only.") + "</p></div>", null);
+  }
+  let SHC = null;
+  function sermonEdit(id) {
+    let s = SERMONS().find((x) => x.id === id);
+    if (!s) s = { id: "s" + Date.now(), title: "", scripture: "", bigIdea: "", intro: "", points: [{ h: "", e: "", v: "", i: "", a: "" }], conclusion: "", invitation: "", status: "draft", date: new Date().toISOString().slice(0, 10), minutes: 30 };
+    SHC = s;
+    const f = (key, label, rows, ph) => '<label class="shf"><span class="t-cap1 sb sec">' + label + "</span>" + (rows ? '<textarea data-sk="' + key + '" rows="' + rows + '" placeholder="' + esc(ph || "") + '">' + esc(s[key] || "") + "</textarea>" : '<input data-sk="' + key + '" placeholder="' + esc(ph || "") + '" value="' + esc(s[key] || "") + '">') + "</label>";
+    const pf = (i, key, label, rows) => '<label class="shf"><span class="t-cap1 sb sec">' + label + '</span><textarea data-pk="' + i + ":" + key + '" rows="' + rows + '">' + esc(s.points[i][key] || "") + "</textarea></label>";
+    page('<div class="stack12"><div class="row" style="padding-top:8px;gap:8px"><a class="hbtn press" href="#/sermons" aria-label="' + T("រួចរាល់", "Done") + '">' + icon("chevLeft") + '</a><span class="grow"></span><a class="pill grey press" style="min-height:40px" href="#/preach/' + s.id + '">' + icon("play") + T("អធិប្បាយ", "Preach") + "</a>" +
+      '<button class="hbtn press" style="color:var(--wrong)" data-sh="del" aria-label="' + T("លុប", "Delete") + '">' + icon("x") + "</button></div>" +
+      '<input data-sk="title" class="ntitle" placeholder="' + T("ចំណងជើងសេចក្ដីអធិប្បាយ", "Sermon title") + '" value="' + esc(s.title) + '">' +
+      seg("shs", s.status, [["draft", SSTAT().draft[0]], ["ready", SSTAT().ready[0]], ["preached", SSTAT().preached[0]]]) +
+      '<div class="card shcard">' + f("scripture", T("បទគម្ពីរសំខាន់", "Main scripture"), 0, T("ឧ. យ៉ូហាន ១០:១-១៨", "e.g. John 10:1-18")) + f("date", T("កាលបរិច្ឆេទ", "Date"), 0) + f("minutes", T("រយៈពេល (នាទី)", "Length (minutes)"), 0) + f("bigIdea", T("គំនិតធំ (មួយប្រយោគ)", "Big idea (one sentence)"), 2) + f("intro", T("សេចក្ដីផ្ដើម", "Introduction"), 4) + "</div>" +
+      s.points.map((p, i) => '<div class="card shcard"><div class="row"><span class="t-headline grow">' + T("ចំណុចទី " + kh(i + 1), "Point " + (i + 1)) + "</span>" + (i > 0 ? '<button class="life" data-sh="up" data-i="' + i + '">↑</button>' : "") + (s.points.length > 1 ? '<button class="life" style="color:var(--wrong)" data-sh="rm" data-i="' + i + '">' + icon("x") + "</button>" : "") + "</div>" +
+        pf(i, "h", T("ចំណងជើងចំណុច", "Heading"), 1) + pf(i, "e", T("ការពន្យល់", "Explanation"), 3) + pf(i, "v", T("ខគម្ពីរគាំទ្រ", "Supporting verses"), 2) + pf(i, "i", T("រឿងឧទាហរណ៍", "Illustration"), 2) + pf(i, "a", T("ការអនុវត្ត", "Application"), 2) + "</div>").join("") +
+      '<button class="btn secondary press" data-sh="add">' + icon("plus") + T("បន្ថែមចំណុច", "Add a point") + "</button>" +
+      '<div class="card shcard">' + f("conclusion", T("សេចក្ដីបញ្ចប់", "Conclusion"), 4) + f("invitation", T("ការអញ្ជើញ ឬសេចក្ដីអធិស្ឋានបញ្ចប់", "Invitation or closing prayer"), 3) + "</div></div>", null);
+    const save = () => { s.minutes = Number(s.minutes) || 30; const l = SERMONS().filter((x) => x.id !== s.id); l.push(s); saveSermons(l); };
+    $app.querySelectorAll("[data-sk]").forEach((el) => el.addEventListener("input", () => { s[el.dataset.sk] = el.value; save(); }));
+    $app.querySelectorAll("[data-pk]").forEach((el) => el.addEventListener("input", () => { const [i, k] = el.dataset.pk.split(":"); s.points[Number(i)][k] = el.value; save(); }));
+    SHC.save = save;
+  }
+  let PT = null;
+  function preachPage(id) {
+    const s = SERMONS().find((x) => x.id === id); if (!s) { location.hash = "#/sermons"; return; }
+    clearInterval(PT); const t0 = Date.now();
+    const block = (h, t) => t ? '<div class="pblock"><p class="t-cap1 b brandc">' + esc(h) + '</p><p class="ptext2">' + esc(t) + "</p></div>" : "";
+    page('<div class="stack12"><div class="row" style="padding-top:8px"><a class="hbtn press" href="#/sermon/' + id + '" aria-label="' + T("បិទ", "Close") + '">' + icon("x") + '</a><span class="grow"></span><span class="score" id="ptimer">0:00 / ' + (s.minutes || 30) + ":00</span></div>" +
+      '<h1 class="t-title1" style="line-height:1.4">' + esc(s.title || T("គ្មានចំណងជើង", "Untitled Sermon")) + "</h1>" + (s.scripture ? '<p class="t-headline brandc">' + esc(s.scripture) + "</p>" : "") +
+      block(T("គំនិតធំ", "Big idea"), s.bigIdea) + block(T("សេចក្ដីផ្ដើម", "Introduction"), s.intro) +
+      s.points.map((p, i) => '<div class="pblock" style="border-left:4px solid var(--brand-color);padding-left:14px"><p class="t-title3 b">' + kh(i + 1) + ". " + esc(p.h) + '</p><p class="ptext2">' + esc(p.e) + "</p>" + (p.v ? '<p class="t-sub brandc">' + esc(p.v) + "</p>" : "") + (p.i ? '<p class="ptext2 sec">' + esc(p.i) + "</p>" : "") + (p.a ? '<p class="ptext2"><b>' + T("អនុវត្ត៖ ", "Apply: ") + "</b>" + esc(p.a) + "</p>" : "") + "</div>").join("") +
+      block(T("សេចក្ដីបញ្ចប់", "Conclusion"), s.conclusion) + block(T("ការអញ្ជើញ", "Invitation"), s.invitation) + "</div>", null);
+    PT = setInterval(() => { const el = document.getElementById("ptimer"); if (!el) return clearInterval(PT); const sec = Math.floor((Date.now() - t0) / 1000), lim = (s.minutes || 30) * 60; el.textContent = Math.floor(sec / 60) + ":" + String(sec % 60).padStart(2, "0") + " / " + (s.minutes || 30) + ":00"; el.style.color = sec > lim ? "var(--wrong)" : ""; }, 1000);
+  }
+  document.addEventListener("click", (e) => {
+    const sg = e.target.closest('[data-seg="shf"],[data-seg="shs"]');
+    if (sg) { e.stopPropagation(); if (sg.dataset.seg === "shf") { SH_FILTER = sg.dataset.val; sermonsPage(); } else if (SHC) { SHC.status = sg.dataset.val; SHC.save(); sg.parentNode.querySelectorAll("button").forEach((b) => b.classList.toggle("on", b === sg)); } return; }
+    const b = e.target.closest("[data-sh]"); if (!b || !SHC) return;
+    const a = b.dataset.sh, i = Number(b.dataset.i);
+    if (a === "add") { SHC.points.push({ h: "", e: "", v: "", i: "", a: "" }); SHC.save(); sermonEdit(SHC.id); }
+    if (a === "rm" && confirm(T("លុបចំណុចនេះ?", "Remove this point?"))) { SHC.points.splice(i, 1); SHC.save(); sermonEdit(SHC.id); }
+    if (a === "up") { const p = SHC.points; [p[i - 1], p[i]] = [p[i], p[i - 1]]; SHC.save(); sermonEdit(SHC.id); }
+    if (a === "del" && confirm(T("លុបសេចក្ដីអធិប្បាយនេះ?", "Delete this sermon?"))) { saveSermons(SERMONS().filter((x) => x.id !== SHC.id)); location.hash = "#/sermons"; }
+  });
+
   // ---------- Me ----------
   function me() {
     const answered = stats.answered, acc = answered ? Math.round(stats.correct / answered * 100) : 0;
@@ -2011,6 +2070,9 @@
         case "balloons": return balloonIntro();
         case "practice": return practicePage();
         case "churches": return churchesPage();
+        case "sermons": return sermonsPage();
+        case "sermon": return sermonEdit(p[1]);
+        case "preach": return preachPage(p[1]);
         default: return home();
       }
     } catch (e) {
