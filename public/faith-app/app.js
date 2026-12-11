@@ -2757,7 +2757,12 @@
   function toggleSaved(id) { stats.saved = stats.saved.includes(id) ? stats.saved.filter((x) => x !== id) : stats.saved.concat(id); saveStats(); }
 
   // ---------- Pages by address ----------
+  const TITLES = () => ({ home: T("ទំព័រដើម", "Home"), bible: T("ព្រះគម្ពីរ", "Bible"), stories: T("រឿងព្រះគម្ពីរ", "Bible stories"), story: T("រឿងព្រះគម្ពីរ", "Bible stories"), community: T("សហគមន៍", "Community"), post: T("សហគមន៍", "Community"), learn: T("សិក្សា", "Learn"), me: T("ខ្ញុំ", "Me"),
+    quiz: T("សំណួរ", "Quiz"), plan: T("ផែនការអាន", "Reading plans"), games: T("ហ្គេមព្រះគម្ពីរ", "Bible games"), journey: T("ហ្គេមព្រះគម្ពីរ", "Bible games"), words: T("ពាក្យក្នុងព្រះគម្ពីរ", "Bible words"), word: T("ពាក្យក្នុងព្រះគម្ពីរ", "Bible words"), search: T("ស្វែងរក", "Search"), goal: T("គោលដៅប្រចាំថ្ងៃ", "Daily goal"),
+    notepad: T("សៀវភៅកត់ត្រា", "Notepad"), churches: T("រកព្រះវិហារ", "Find a church"), sermons: T("ជំនួយការអធិប្បាយ", "Sermon Helper"), fin: T("ហិរញ្ញវត្ថុគ្រួសារ", "Family finance"), family: T("គ្រួសារយើង", "Our family"), audio: T("សេចក្ដីអធិប្បាយជាសំឡេង", "Audio sermons"), pdfs: T("សេចក្ដីអធិប្បាយ PDF", "Sermon PDFs"), maths: T("គណិតវិទ្យា ថ្នាក់ទី ១", "Maths Grade 1") });
+  function setTitle() { const k = (location.hash || "#/home").replace(/^#\/?/, "").split("/")[0] || "home", t = TITLES()[k]; document.title = signedIn() ? (t ? t + " · Faith App" : "Faith App") : T("ចូលគណនី", "Sign in") + " · Faith App"; document.documentElement.lang = S.lang; }
   async function route() {
+    setTitle();
     if (!signedIn()) return authPage();
     document.body.classList.remove("gate");
     const p = (location.hash || "#/home").replace(/^#\/?/, "").split("/");

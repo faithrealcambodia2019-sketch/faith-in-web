@@ -1,13 +1,20 @@
 {
+  "id": "/faith-app",
   "name": "Faith App",
   "short_name": "Faith App",
-  "description": "Bible, quizzes and a daily verse in Khmer and English.",
+  "description": "Read the Bible, play Bible quizzes and games, and grow with your church, in Khmer and English.",
+  "categories": ["books", "education", "lifestyle"],
   "lang": "km",
   "start_url": "/faith-app",
   "scope": "/faith-app",
   "display": "standalone",
   "background_color": "#F2F2F7",
   "theme_color": "#2957BD",
+  "shortcuts": [
+    { "name": "Bible", "url": "/faith-app#/bible", "icons": [{ "src": "/faith-app/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Daily quiz", "url": "/faith-app#/quiz/daily", "icons": [{ "src": "/faith-app/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Community", "url": "/faith-app#/community", "icons": [{ "src": "/faith-app/icons/icon-192.png", "sizes": "192x192" }] }
+  ],
   "icons": [
     { "src": "/faith-app/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "/faith-app/icons/icon-512.png", "sizes": "512x512", "type": "image/png" }
