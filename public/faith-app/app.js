@@ -2536,6 +2536,143 @@
     } else if (!MQS.wrong.includes(i)) { MQS.wrong.push(i); drawMath(c); }
   });
 
+  // ---------- Community (Community.swift: same Firestore feed as the iPhone app) ----------
+  const FS_BASE = "projects/faith-app-ddce6/databases/(default)/documents";
+  async function idToken() {
+    const a = AUTH(); if (!a) throw new Error("signed-out");
+    if (a.idToken && a.exp > Date.now() + 60000) return a.idToken;
+    const r = await fetch("https://securetoken.googleapis.com/v1/token?key=" + FB_KEY, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: "grant_type=refresh_token&refresh_token=" + encodeURIComponent(a.refreshToken) });
+    const j = await r.json(); if (!r.ok) { const m = j.error?.message || "token"; if (/TOKEN|USER_NOT_FOUND|USER_DISABLED/.test(m)) { store.set("auth", null); authPage(T("សូមចូលម្ដងទៀត រួចព្យាយាមម្ដងទៀត។", "Please sign in again, then try again.")); } throw new Error(m); }
+    a.idToken = j.id_token; a.refreshToken = j.refresh_token || a.refreshToken; a.exp = Date.now() + Number(j.expires_in || 3600) * 1000; store.set("auth", a); return a.idToken;
+  }
+  async function fsReq(path, method, body) {
+    const r = await fetch("https://firestore.googleapis.com/v1/" + FS_BASE + path, { method: method || "GET", headers: { Authorization: "Bearer " + (await idToken()), "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined });
+    const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error?.message || "firestore " + r.status); return j;
+  }
+  const fv = (v) => !v ? undefined : "stringValue" in v ? v.stringValue : "integerValue" in v ? Number(v.integerValue) : "booleanValue" in v ? v.booleanValue : "timestampValue" in v ? v.timestampValue : "bytesValue" in v ? v.bytesValue : "doubleValue" in v ? v.doubleValue : "arrayValue" in v ? (v.arrayValue.values || []).map(fv) : "mapValue" in v ? Object.fromEntries(Object.entries(v.mapValue.fields || {}).map(([k, x]) => [k, fv(x)])) : null;
+  const fdoc = (d) => { const o = { id: d.name.split("/").pop() }; Object.entries(d.fields || {}).forEach(([k, v]) => (o[k] = fv(v))); return o; };
+  const myUid = () => (AUTH() || {}).uid;
+  let MY_NAME = null, FEED = [], PROFILES = {}, MINE = {};
+  async function myName() {
+    if (MY_NAME) return MY_NAME;
+    try { const d = fdoc(await fsReq("/profiles/" + myUid())); if (d.name) return (MY_NAME = d.name); } catch (e) {}
+    const a = AUTH() || {}; return (MY_NAME = S.name || a.name || (a.email || "").split("@")[0] || T("សមាជិក", "Member"));
+  }
+  const PKIND = () => ({ life: [T("ជីវិតរស់នៅ", "Life"), "#C8961E", "star"], church: [T("ក្រុមជំនុំ", "Church"), "var(--brand-color)", "house"], prayer: [T("សំណូមពរអធិស្ឋាន", "Prayer"), "var(--wrong)", "heart"], testimony: [T("ទីបន្ទាល់", "Testimony"), "var(--teal)", "qBubble"], verse: [T("ខគម្ពីរ", "Verse"), "var(--navy)", "bookClosed"], event: [T("កម្មវិធី", "Event"), "var(--correct)", "calendar"], poll: [T("ការស្ទង់មតិ", "Poll"), "#E67833", "pie"] });
+  const REACT = () => [["like", T("ចូលចិត្ត", "Like"), "#2957BD"], ["love", T("ស្រឡាញ់", "Love"), "#DB364A"], ["care", T("យកចិត្តទុកដាក់", "Care"), "#8557C7"], ["haha", T("សើច", "Haha"), "#BD7300"], ["wow", T("អស្ចារ្យ", "Wow"), "#1A8C9E"], ["sad", T("ព្រួយ", "Sad"), "#596B94"], ["pray", T("អធិស្ឋាន", "Pray"), "#CC660D"], ["amen", T("អាម៉ែន", "Amen"), "#244085"]];
+  const rinfo = (k) => { k = k === "support" ? "care" : k === "joy" ? "haha" : k; return REACT().find((x) => x[0] === k) || REACT()[7]; };
+  function rbadge(k, size) {
+    const [kk, , c] = rinfo(k), z = size || 20; let art;
+    if (kk === "like") art = '<path d="M7 11v8H5v-8zM9 19h7.5a2 2 0 0 0 2-1.6l1-5A2 2 0 0 0 17.5 10H14l.6-3.2A1.5 1.5 0 0 0 12 5.5L9 11z" fill="#fff"/>';
+    else if (kk === "love") art = '<path d="M12 18.5s-6-3.7-6-8A3.4 3.4 0 0 1 12 8.6a3.4 3.4 0 0 1 6 1.9c0 4.3-6 8-6 8z" fill="#fff"/>';
+    else if (kk === "pray") art = '<path d="M11.4 5.5 9 12l-1.5 3.5L9 19h2.4zM12.6 5.5 15 12l1.5 3.5L15 19h-2.4z" fill="#fff"/>';
+    else if (kk === "amen") art = '<path d="M11 5h2v4h3.5v2H13v8h-2v-8H7.5V9H11z" fill="#fff"/>';
+    else { const mouth = kk === "haha" ? '<path d="M8.6 12.6h6.8a3.4 3.4 0 0 1-6.8 0z" fill="' + c + '"/>' : kk === "wow" ? '<ellipse cx="12" cy="14.3" rx="1.6" ry="2" fill="' + c + '"/>' : kk === "sad" ? '<path d="M9.3 15.6a3.2 3.2 0 0 1 5.4 0" stroke="' + c + '" stroke-width="1.4" fill="none" stroke-linecap="round"/>' : '<path d="M9.2 13.2a3.3 3.3 0 0 0 5.6 0" stroke="' + c + '" stroke-width="1.4" fill="none" stroke-linecap="round"/>';
+      const eyes = kk === "haha" ? '<path d="M8.6 10.2l1.4-.8M15.4 10.2l-1.4-.8" stroke="' + c + '" stroke-width="1.3" stroke-linecap="round"/>' : '<circle cx="9.8" cy="10" r="1" fill="' + c + '"/><circle cx="14.2" cy="10" r="1" fill="' + c + '"/>';
+      art = '<circle cx="12" cy="12" r="7" fill="#fff"/>' + eyes + mouth; }
+    return '<svg class="rb" width="' + z + '" height="' + z + '" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="' + c + '"/>' + art + "</svg>";
+  }
+  const ago = (iso) => { const s = (Date.now() - new Date(iso).getTime()) / 1000; if (s < 60) return T("ឥឡូវនេះ", "Just now"); if (s < 3600) return T(kh(Math.floor(s / 60)) + " នាទីមុន", Math.floor(s / 60) + " min"); if (s < 86400) return T(kh(Math.floor(s / 3600)) + " ម៉ោងមុន", Math.floor(s / 3600) + " h"); if (s < 7 * 86400) return T(kh(Math.floor(s / 86400)) + " ថ្ងៃមុន", Math.floor(s / 86400) + " d"); return ytDate(iso); };
+  const cavatar = (uid, name, size) => { const p = PROFILES[uid]; const z = size || 40; return p && p.photo ? '<img class="cav" style="width:' + z + "px;height:" + z + 'px" src="data:image/jpeg;base64,' + p.photo + '" alt="">' : '<span class="cav" style="width:' + z + "px;height:" + z + "px;font-size:" + Math.round(z * 0.42) + 'px">' + esc((name || "?").trim().charAt(0).toUpperCase()) + "</span>"; };
+  async function loadProfiles(uids) {
+    const need = [...new Set(uids)].filter((u) => u && !(u in PROFILES)); if (!need.length) return;
+    need.forEach((u) => (PROFILES[u] = null));
+    try { const r = await fsReq(":batchGet", "POST", { documents: need.map((u) => FS_BASE + "/profiles/" + u), mask: { fieldPaths: ["name", "photo", "church"] } }); r.forEach((x) => { if (x.found) { const d = fdoc(x.found); PROFILES[d.id] = d; } }); } catch (e) {}
+  }
+  async function markMine(list) {
+    if (!list.length) return; const me = myUid();
+    const names = list.map((p) => FS_BASE + "/posts/" + p.id + "/likes/" + me).concat(list.filter((p) => p.kind === "prayer").map((p) => FS_BASE + "/posts/" + p.id + "/prayers/" + me));
+    try { const r = await fsReq(":batchGet", "POST", { documents: names }); r.forEach((x) => { if (!x.found) return; const n = x.found.name, pid = n.split("/posts/")[1].split("/")[0]; MINE[pid] = MINE[pid] || {}; if (n.includes("/likes/")) MINE[pid].r = fv(x.found.fields?.r) || "amen"; else MINE[pid].prayed = true; }); } catch (e) {}
+  }
+  function postCard(p, full) {
+    const k = PKIND()[p.kind] || PKIND().life, mine = MINE[p.id] || {}, me = myUid(), photos = [p.photo].concat(p.morePhotos || []).filter(Boolean);
+    const shownComments = p.author === me ? p.comments || 0 : Math.max(0, (p.comments || 0) - (p.hiddenComments || []).length);
+    return '<article class="card cpost" data-post="' + p.id + '"><div class="row" style="gap:10px">' + cavatar(p.author, p.name) + '<span class="grow" style="min-width:0"><span class="t-sub b ell">' + esc((PROFILES[p.author] || {}).name || p.name || T("សមាជិក", "Member")) + (p.feeling ? "" : "") + '</span><span class="t-cap1 sec">' + ago(p.created) + (p.edited ? T(NB + "· បានកែ", NB + "· edited") : "") + "</span></span>" +
+      '<span class="ckind" style="color:' + k[1] + '">' + icon(k[2]) + k[0] + "</span>" + (p.author === me ? '<button class="life" data-c="delpost" data-id="' + p.id + '" aria-label="' + T("លុប", "Delete") + '">' + icon("more") + "</button>" : "") + "</div>" +
+      (p.text ? '<p class="ctext' + (!full && p.text.length > 400 ? " clamp6" : "") + '">' + esc(p.text) + "</p>" : "") +
+      (p.answered ? '<p class="t-cap1 b" style="color:var(--correct)">' + icon("checkCircle") + " " + T("ព្រះបានឆ្លើយតប", "Answered prayer") + "</p>" : "") +
+      (p.shared ? '<div class="cshared t-cap1 sec">' + icon("share") + " " + T("បានចែករំលែកផុសមួយ", "shared a post") + "</div>" : "") +
+      (photos.length ? '<div class="cphotos n' + Math.min(photos.length, 4) + '">' + photos.slice(0, 4).map((b) => '<img src="data:image/jpeg;base64,' + b + '" alt="' + esc(p.photoAlt || "") + '" loading="lazy">').join("") + "</div>" : "") +
+      '<div class="row t-cap1 sec" style="gap:8px">' + (p.likes ? '<span class="row" style="gap:4px">' + rbadge(mine.r || "amen", 18) + kh(p.likes) + "</span>" : "") + '<span class="grow"></span>' + (p.kind === "prayer" && p.prayed ? "<span>" + T("បានអធិស្ឋាន " + kh(p.prayed), p.prayed + " prayed") + "</span>" : "") + (shownComments ? '<a href="#/post/' + p.id + '">' + T("មតិ " + kh(shownComments), shownComments + (shownComments === 1 ? " comment" : " comments")) + "</a>" : "") + "</div>" +
+      '<div class="cacts"><button class="cact' + (mine.r ? " on" : "") + '" style="' + (mine.r ? "color:" + rinfo(mine.r)[2] : "") + '" data-c="react" data-id="' + p.id + '">' + (mine.r ? rbadge(mine.r, 20) + rinfo(mine.r)[1] : icon("cross") + T("អាម៉ែន", "Amen")) + "</button>" +
+      (p.commentsOff ? "" : '<a class="cact" href="#/post/' + p.id + '">' + icon("qBubble") + T("មតិ", "Comment") + "</a>") +
+      (p.kind === "prayer" ? '<button class="cact' + (mine.prayed ? " on" : "") + '" data-c="pray" data-id="' + p.id + '">' + icon("heart") + (mine.prayed ? T("បានអធិស្ឋាន", "Prayed") : T("ខ្ញុំបានអធិស្ឋាន", "I prayed")) + "</button>" : "") + "</div>" +
+      '<div class="cpicker" hidden>' + REACT().map(([kk, t]) => '<button data-c="pick" data-id="' + p.id + '" data-r="' + kk + '" title="' + t + '" aria-label="' + t + '">' + rbadge(kk, 36) + "</button>").join("") + "</div></article>";
+  }
+  async function communityPage() {
+    page('<div class="stack12">' + header(T("សហគមន៍", "Community"), T("ផុស ការអធិស្ឋាន និងព្រះវិហារ", "Posts, prayer and churches")) +
+      '<a class="card ccompose press" href="#/post/new">' + '<span id="cme"></span><span class="grow t-sub sec">' + T("តើមានអ្វីថ្មីក្នុងជីវិត ឬក្រុមជំនុំរបស់អ្នក?", "What’s new in your life or church?") + '</span><span class="tile" style="width:36px;height:36px;border-radius:10px;background:var(--correct)">' + icon("camera") + "</span></a>" +
+      '<div id="feed" class="stack12">' + (FEED.length ? "" : '<div class="card fempty"><p class="t-sub sec">' + T("កំពុងផ្ទុក…", "Loading…") + "</p></div>") + "</div>" +
+      '<div class="group" style="--div:72px">' + entryRow("#/churches", "map", "var(--brand-solid)", T("រកព្រះវិហារ", "Find a church"), T("ព្រះវិហារនៅទូទាំងកម្ពុជា នៅលើផែនទី", "Churches across Cambodia on the map")) + "</div></div>", "community");
+    const draw = () => { const f = document.getElementById("feed"); if (f) f.innerHTML = FEED.length ? FEED.map((p) => postCard(p)).join("") + '<button class="btn secondary press" data-c="more">' + T("មើលបន្ថែម", "See more") + "</button>" : '<div class="card fempty"><p class="t-sub sec">' + T("មិនទាន់មានផុសនៅឡើយទេ", "No posts yet") + "</p></div>"; const me = document.getElementById("cme"); if (me) me.innerHTML = cavatar(myUid(), MY_NAME || "", 40); };
+    if (FEED.length) draw();
+    try { const r = await fsReq(":runQuery", "POST", { structuredQuery: { from: [{ collectionId: "posts" }], orderBy: [{ field: { fieldPath: "created" }, direction: "DESCENDING" }], limit: 20 } });
+      FEED = r.filter((x) => x.document).map((x) => fdoc(x.document)); await Promise.all([markMine(FEED), loadProfiles(FEED.map((p) => p.author).concat([myUid()])), myName()]); draw();
+    } catch (e) { const f = document.getElementById("feed"); if (f) f.innerHTML = '<div class="card fempty"><p class="t-sub b">' + T("មិនអាចផ្ទុកផុសបានទេ", "Couldn’t load posts") + '</p><p class="t-cap1 sec">' + T("សូមពិនិត្យអ៊ីនធឺណិត ហើយសាកម្ដងទៀត។", "Check your internet connection and try again.") + "</p></div>"; }
+  }
+  async function postPage(id) {
+    if (id === "new") return composePage();
+    page('<div class="stack12">' + finBack("#/community", T("ផុស", "Post")) + '<div id="onepost"><div class="card fempty"><p class="t-sub sec">' + T("កំពុងផ្ទុក…", "Loading…") + "</p></div></div></div>", null);
+    try {
+      const p = fdoc(await fsReq("/posts/" + id)); const cr = await fsReq("/posts/" + id + ":runQuery", "POST", { structuredQuery: { from: [{ collectionId: "comments" }], orderBy: [{ field: { fieldPath: "created" }, direction: "DESCENDING" }], limit: 300 } });
+      const cs = cr.filter((x) => x.document).map((x) => fdoc(x.document)).reverse().filter((c) => !(p.hiddenComments || []).includes(c.id) || c.author === myUid() || p.author === myUid());
+      await Promise.all([markMine([p]), loadProfiles([p.author, myUid()].concat(cs.map((c) => c.author))), myName()]);
+      const i = FEED.findIndex((x) => x.id === id); if (i >= 0) FEED[i] = p;
+      const top = cs.filter((c) => !c.parent), kids = (cid) => cs.filter((c) => c.parent === cid);
+      const one = (c, reply) => '<div class="ccom' + (reply ? " reply" : "") + '">' + cavatar(c.author, c.name, reply ? 28 : 34) + '<div class="grow" style="min-width:0"><div class="cbub"><span class="t-cap1 b">' + esc((PROFILES[c.author] || {}).name || c.name) + '</span><span class="t-sub" style="white-space:pre-wrap">' + esc(c.text || (c.hasPhoto ? T("រូបថត", "Photo") : "")) + '</span></div><span class="t-cap2 sec">' + ago(c.created) + (c.edited ? T(NB + "· បានកែ", NB + "· edited") : "") + ((c.likedBy || []).length ? NB + "· " + rbadge("amen", 14) + " " + kh(c.likedBy.length) : "") + "</span></div></div>";
+      document.getElementById("onepost").innerHTML = '<div class="stack12">' + postCard(p, true) + '<div class="card shcard">' + (cs.length ? top.map((c) => one(c) + kids(c.id).map((r) => one(r, true)).join("")).join("") : '<p class="t-sub sec">' + T("មិនទាន់មានមតិនៅឡើយទេ", "No comments yet") + "</p>") +
+        (p.commentsOff ? '<p class="t-cap1 sec">' + T("ការសរសេរមតិត្រូវបានបិទ", "Commenting is turned off") + "</p>" : '<div class="row" style="gap:8px;align-items:flex-end">' + cavatar(myUid(), MY_NAME, 34) + '<textarea class="fadd grow" rows="1" data-c-text placeholder="' + T("សរសេរមតិ…", "Write a comment…") + '"></textarea><button class="pill fsave press" style="min-height:40px" data-c="comment" data-id="' + id + '">' + T("ផ្ញើ", "Send") + "</button></div>") + "</div></div>";
+    } catch (e) { const o = document.getElementById("onepost"); if (o) o.innerHTML = '<div class="card fempty"><p class="t-sub b">' + T("មិនអាចបើកផុសនេះបានទេ", "Couldn’t open this post") + "</p></div>"; }
+  }
+  let CKIND = "life", CPHOTO = null;
+  function composePage() {
+    const ph = { life: T("តើមានអ្វីថ្មីក្នុងជីវិត ឬក្រុមជំនុំរបស់អ្នក?", "What’s new in your life or church?"), church: T("តើមានអ្វីថ្មីក្នុងជីវិត ឬក្រុមជំនុំរបស់អ្នក?", "What’s new in your life or church?"), prayer: T("តើយើងអាចអធិស្ឋានសម្រាប់អ្វី?", "What can we pray for?"), testimony: T("ចែករំលែកអ្វីដែលព្រះបានធ្វើ…", "Share what God has done…"), verse: T("សរសេរខគម្ពីរ និងសេចក្ដីយោង ដូចជា យ៉ូហាន" + NB + "៣:១៦", "Type a verse and its reference, like John" + NB + "3:16") };
+    page('<div class="stack12">' + finBack("#/community", T("ផុសថ្មី", "New post"), '<button class="pill fsave press" style="min-height:40px" data-c="post">' + T("ផុស", "Post") + "</button>") +
+      '<div class="row" style="gap:10px">' + cavatar(myUid(), MY_NAME || "", 44) + '<span class="grow"><span class="t-sub b" style="display:block">' + esc(MY_NAME || "") + '</span><span class="t-cap1 sec">' + T("អ្នកទាំងអស់ដែលបានចូលគណនី អាចមើលឃើញ", "Everyone signed in can see it") + "</span></span></div>" +
+      '<div class="nkinds">' + ["life", "church", "prayer", "testimony", "verse"].map((k) => '<button class="nkind' + (k === CKIND ? " on" : "") + '" style="--c:' + PKIND()[k][1] + '" data-ckind="' + k + '">' + icon(PKIND()[k][2]) + PKIND()[k][0] + "</button>").join("") + "</div>" +
+      '<textarea class="ccomposer" data-c-post maxlength="3000" placeholder="' + ph[CKIND] + '"></textarea><div id="cphoto"></div>' +
+      '<label class="btn secondary press" style="cursor:pointer">' + icon("camera") + T("បន្ថែមរូបថត", "Add photos") + '<input type="file" accept="image/*" data-c-photo hidden></label>' +
+      '<p class="t-cap1 sec">' + T("សូមនិយាយដោយសេចក្ដីស្រឡាញ់" + NB + "· ", "Please speak with love" + NB + "· ") + T("គោលការណ៍សហគមន៍", "Community guidelines") + '</p><p class="t-sub b" id="cmsg" style="color:var(--wrong)"></p></div>', null);
+    myName().then(() => {});
+  }
+  const newId = () => Array.from(crypto.getRandomValues(new Uint8Array(20)), (b) => "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"[b % 62]).join("");
+  document.addEventListener("change", async (e) => {
+    if (!e.target.matches("[data-c-photo]") || !e.target.files[0]) return;
+    let max = 1280, url = await shrink(e.target.files[0], max); while (url && url.length * 0.75 > 650000 && max > 400) { max -= 240; url = await shrink(e.target.files[0], max); }
+    CPHOTO = url ? url.split(",")[1] : null; document.getElementById("cphoto").innerHTML = CPHOTO ? '<div class="fam-thumb" style="max-width:220px"><img class="fam-timg" src="' + url + '" alt=""><button data-c="rmphoto" aria-label="' + T("ដករូបថតចេញ", "Remove photo") + '">' + icon("x") + "</button></div>" : "";
+  });
+  document.addEventListener("click", async (e) => {
+    const ck = e.target.closest("[data-ckind]"); if (ck) { CKIND = ck.dataset.ckind; const t = document.querySelector("[data-c-post]").value; composePage(); document.querySelector("[data-c-post]").value = t; return; }
+    const b = e.target.closest("[data-c]"); if (!b) return;
+    const a = b.dataset.c, id = b.dataset.id, me = myUid();
+    const upd = (pid) => { const p = FEED.find((x) => x.id === pid); const card = document.querySelector('[data-post="' + pid + '"]'); if (p && card) card.outerHTML = postCard(p, !!document.getElementById("onepost")); };
+    if (a === "rmphoto") { CPHOTO = null; document.getElementById("cphoto").innerHTML = ""; }
+    if (a === "react") { const card = b.closest(".cpost"), pk = card.querySelector(".cpicker"); if ((MINE[id] || {}).r) return setReaction(id, null); pk.hidden = !pk.hidden; }
+    if (a === "pick") { b.closest(".cpicker").hidden = true; setReaction(id, b.dataset.r); }
+    if (a === "pray") { const m = (MINE[id] = MINE[id] || {}), on = !m.prayed, p = FEED.find((x) => x.id === id); m.prayed = on; if (p) p.prayed = Math.max(0, (p.prayed || 0) + (on ? 1 : -1)); upd(id);
+      try { const doc = FS_BASE + "/posts/" + id + "/prayers/" + me; await fsReq(":commit", "POST", { writes: [on ? { update: { name: doc, fields: { at: { timestampValue: new Date().toISOString() } } }, currentDocument: { exists: false } } : { delete: doc, currentDocument: { exists: true } }, { transform: { document: FS_BASE + "/posts/" + id, fieldTransforms: [{ fieldPath: "prayed", increment: { integerValue: on ? "1" : "-1" } }] } }] }); }
+      catch (err) { m.prayed = !on; if (p) p.prayed = Math.max(0, (p.prayed || 0) + (on ? -1 : 1)); upd(id); } }
+    if (a === "comment") { const ta = document.querySelector("[data-c-text]"), t = ta.value.trim(); if (!t) return; b.disabled = true;
+      try { await fsReq(":commit", "POST", { writes: [{ update: { name: FS_BASE + "/posts/" + id + "/comments/" + newId(), fields: { author: { stringValue: me }, name: { stringValue: await myName() }, text: { stringValue: t.slice(0, 1000) } } }, updateTransforms: [{ fieldPath: "created", setToServerValue: "REQUEST_TIME" }], currentDocument: { exists: false } }, { transform: { document: FS_BASE + "/posts/" + id, fieldTransforms: [{ fieldPath: "comments", increment: { integerValue: "1" } }] } }] }); postPage(id); }
+      catch (err) { b.disabled = false; alert(T("មានបញ្ហា។ សូមព្យាយាមម្ដងទៀត។", "Something went wrong. Please try again.")); } }
+    if (a === "post") { const t = document.querySelector("[data-c-post]").value.trim(), msg = document.getElementById("cmsg"); if (!t && !CPHOTO) { msg.textContent = T("សូមសរសេរអ្វីមួយ ឬបន្ថែមរូបថត", "Write something or add a photo"); return; }
+      b.disabled = true; b.textContent = T("កំពុងផុស", "Posting");
+      const f = { author: { stringValue: me }, name: { stringValue: await myName() }, text: { stringValue: t.slice(0, 3000) }, kind: { stringValue: CKIND }, likes: { integerValue: "0" }, comments: { integerValue: "0" } }; if (CPHOTO) f.photo = { bytesValue: CPHOTO };
+      try { await fsReq(":commit", "POST", { writes: [{ update: { name: FS_BASE + "/posts/" + newId(), fields: f }, updateTransforms: [{ fieldPath: "created", setToServerValue: "REQUEST_TIME" }], currentDocument: { exists: false } }] }); CPHOTO = null; CKIND = "life"; location.hash = "#/community"; }
+      catch (err) { b.disabled = false; b.textContent = T("ផុស", "Post"); msg.textContent = T("មិនអាចផុសបានទេ។ សូមព្យាយាមម្ដងទៀត។", "Couldn’t post. Please try again."); } }
+    if (a === "delpost" && confirm(T("លុបផុសនេះ?", "Delete this post?"))) { try { await fsReq("/posts/" + id, "DELETE"); FEED = FEED.filter((x) => x.id !== id); location.hash = "#/community"; communityPage(); } catch (err) { alert(T("មានបញ្ហា។ សូមព្យាយាមម្ដងទៀត។", "Something went wrong. Please try again.")); } }
+    if (a === "more") { const last = FEED[FEED.length - 1]; if (!last) return; b.disabled = true;
+      try { const r = await fsReq(":runQuery", "POST", { structuredQuery: { from: [{ collectionId: "posts" }], orderBy: [{ field: { fieldPath: "created" }, direction: "DESCENDING" }], startAt: { values: [{ timestampValue: last.created }], before: false }, limit: 20 } });
+        const more = r.filter((x) => x.document).map((x) => fdoc(x.document)).filter((p) => !FEED.some((q) => q.id === p.id)); await Promise.all([markMine(more), loadProfiles(more.map((p) => p.author))]); FEED = FEED.concat(more); b.outerHTML = more.map((p) => postCard(p)).join("") + (more.length ? '<button class="btn secondary press" data-c="more">' + T("មើលបន្ថែម", "See more") + "</button>" : ""); } catch (err) { b.disabled = false; } }
+    async function setReaction(pid, kind) {
+      const m = (MINE[pid] = MINE[pid] || {}), was = m.r || null, p = FEED.find((x) => x.id === pid); if (was === kind) return;
+      const delta = (kind ? 1 : 0) - (was ? 1 : 0); m.r = kind || undefined; if (p) p.likes = Math.max(0, (p.likes || 0) + delta); upd(pid);
+      const doc = FS_BASE + "/posts/" + pid + "/likes/" + me, writes = [kind ? { update: { name: doc, fields: { at: { timestampValue: new Date().toISOString() }, r: { stringValue: kind } } }, currentDocument: { exists: !!was } } : { delete: doc, currentDocument: { exists: true } }];
+      if (delta) writes.push({ transform: { document: FS_BASE + "/posts/" + pid, fieldTransforms: [{ fieldPath: "likes", increment: { integerValue: String(delta) } }] } });
+      try { await fsReq(":commit", "POST", { writes }); } catch (err) { m.r = was || undefined; if (p) p.likes = Math.max(0, (p.likes || 0) - delta); upd(pid); }
+    }
+  });
+
   // ---------- Me ----------
   function me() {
     const answered = stats.answered, acc = answered ? Math.round(stats.correct / answered * 100) : 0;
@@ -2636,7 +2773,8 @@
           if (p[1] === "read") return reader(p[2], p[3]);
           if (p[1] === "pick") return picker(p[2], p[3]);
           return bible(p[1]);
-        case "community": return community();
+        case "community": return communityPage();
+        case "post": return postPage(p[1]);
         case "learn":
           if (p[1] === "books") return quizBooks(p[2]);
           if (p[1] === "stories") return storyLibrary();
